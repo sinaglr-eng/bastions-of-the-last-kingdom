@@ -1,8 +1,99 @@
 {
-  "sourceCommit": "9a4cd5032d457fc753b586683d987b4f06778712",
-  "version": 36,
-  "versionId": "appgprj_6abe518c2c1c8191a9bc044f418faed8~appgver_95430963a1e08191be4285a0dce89a36",
-  "deploymentId": "appgdep_6afb0dfa9b0c819180e615aa7f9ac197",
+  "version": "0.9.0",
   "status": "succeeded",
-  "environmentRevision": 3
+  "url": "https://forged-alliances.sinagl-r.chatgpt.site/play/",
+  "project_id": "appgprj_6abe518c2c1c8191a9bc044f418faed8",
+  "version_id": "appgprj_6abe518c2c1c8191a9bc044f418faed8~appgver_e73ba6eec2d08191b77907e2fb38d36a",
+  "deployment_id": "appgdep_6b08290e7ae081919289625dabab3ee0",
+  "site_version": 50,
+  "source_commit": "68eb3cdfe80e3923d5d5377c42fa34db04cd1cb7",
+  "backend_source_commit": "439347fa3234e70dacc5a13ec7ded2279a03f87f",
+  "deployment_status_updated_at": "2026-11-26T12:42:04.046064+00:00",
+  "verification": {
+    "checked_at": "2026-11-27",
+    "manifest_url": "https://forged-alliances.sinagl-r.chatgpt.site/play/release.json",
+    "manifest_matches_local_and_github_source": true,
+    "statistics_health_url": "https://forged-alliances.sinagl-r.chatgpt.site/api/health",
+    "statistics_api_edition": "0.8.3",
+    "statistics_api_health": "ok",
+    "scenery_revision": 17,
+    "ruleset_revision": "fr010-v1"
+  },
+  "historical_verification": {
+    "version": "0.8.3",
+    "status": "succeeded",
+    "url": "https://bastions-of-last-kingdom-statistics.sinagl-r.chatgpt.site/play/",
+    "project_id": "appgprj_6abe518c2c1c8191a9bc044f418faed8",
+    "version_id": "appgprj_6abe518c2c1c8191a9bc044f418faed8~appgver_aabfed0b6650819191fd2502a726a2dc",
+    "deployment_id": "appgdep_6b0177587830819195fcba7f495c894f",
+    "source_commit": "a52f02744c3e9792c6358cfc3ed4d17030204fd4",
+    "backend_source_commit": "c617654a00520daec7159e7bee9717b98978136b",
+    "verification": "output/implementation/offline-commander-current/release-result.json",
+    "progressionReset": false,
+    "githubWorkflow": {
+      "id": 44896244046,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sinaglr-eng/bastions-of-the-last-kingdom/actions/runs/44896244046"
+    },
+    "commanderSkillDetail": {
+      "status": "verified",
+      "testsPassed": 2625,
+      "desktopHeightPx": [
+        647,
+        272
+      ],
+      "mobileHeightPx": [
+        887,
+        469
+      ],
+      "publicArtifacts": {
+        "/play/assets/game-B2I65GBQ.js": "a6023b7292a20a5d67776824415fb09fce187a327f895c1ae2c82c0c9d9ef1f2",
+        "/play/assets/game-DO4u9FFz.css": "267ce8ea7342f5bdbc56b2c544f5008dc90b474d79188c5d7ffceabec96ac9f3"
+      },
+      "offlinePackHash": "e360c7dd54d467b30565c107e85ae4c6d24617b4ba5edd4bbd30f61d54bb8ac3"
+    },
+    "commanderRanksAndDraft": {
+      "status": "verified",
+      "siteVersion": 43,
+      "testsPassed": 2627,
+      "verifiedElfProfiles": 86,
+      "publicUIWidths": [
+        390,
+        1827
+      ],
+      "publicAssets": {
+        "/play/assets/game-DLE-P2wp.js": "dfd2ccc93e46211a4bcd3c7065645e9bbf70adb12d8a985c4ed0b2f4269c304c",
+        "/play/assets/game-CIuYvcEM.css": "70916bb2c59d5a02a318b82a097eca24958cd99cfa8e65ab064c6b425c7fb05c",
+        "/play/assets/ui/war-table/ui-icons/merge.webp": "fd2826d23a267c1b1d9ab56f17034c3b56f952d4fca5850eac2c595303b9e7a8",
+        "/play/assets/ui/war-table/ui-icons/combine.webp": "6f79bcd5e2b67e8dbbe15c70d5eb25ab6ec6b3f56aad3e2cd8465a0393a56ca6"
+      },
+      "offlinePackHash": "ee274ccb81e7f4feb0366c6e2b9ff5e1abab564cabab45de05818f2ea9e0ad79"
+    },
+    "chestRewards": {
+      "status": "verified",
+      "siteVersion": 44,
+      "testsPassed": 2627,
+      "promotionChestsPerLevel": 1,
+      "dustOnlyByTier": [
+        10,
+        20,
+        30,
+        40,
+        50
+      ],
+      "verifiedPublicWidths": [
+        390,
+        1827
+      ],
+      "public": {
+        "status": "passed",
+        "url": "https://bastions-of-last-kingdom-statistics.sinagl-r.chatgpt.site/play/",
+        "entry": "/play/assets/game-D-tsE2Nt.js",
+        "entryHash": "1f9983c01b6a256c7d3ac89ccaf94f2fcd711c3df6a9ca11d1b08d7728dc4286",
+        "offlinePackHash": "d84b1dff76c85d28024f1a25d2bdc9dfa314b6da9bc23b6991ef735733ef0734",
+        "health": "0.8.3"
+      }
+    }
+  }
 }
