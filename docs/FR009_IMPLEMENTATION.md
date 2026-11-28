@@ -28,6 +28,6 @@ Current detailed verification is maintained locally under `output/implementation
 
 ## Delivery
 
-The maintained release remains **0.6.12**, with attack revision `fr009-weapon-materials-and-secondary-events-20261113` and status revision `fr009-layered-body-status-20261113`. The [current release receipt](../output/implementation/release-current/deployment.json) records the exact publicly verified source commit and deployment checks for the [public game](https://sinaglr-eng.github.io/bastions-of-the-last-kingdom/).
+This implementation used release **0.6.12**, attack revision `fr009-weapon-materials-and-secondary-events-20261113` and status revision `fr009-layered-body-status-20261113`. See [current state](CURRENT_STATE.md) for the active production release and [deployment](DEPLOYMENT.md) for hosting and verification.
 
 The single canonical English gallery remains local only. Its current attack metadata describes the implemented effects, including weapon-consistent Ricochet and dedicated Fire Splash; its eight protected source datasets, original art, prompts and approval records remain unchanged. The complete FR009 requirement and per-profile production prompts remain local. Publication uses only the reviewed game, tests, audit helpers and implementation documentation, without uploading gallery files or new model/audio binaries.

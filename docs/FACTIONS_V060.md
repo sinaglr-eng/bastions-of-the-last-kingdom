@@ -14,7 +14,7 @@ The Start/Skip tutorial invitation remains per run. Choose your maze shape remai
 
 All 258 model and portrait copies were matched to the immutable V3 approval lock before import. The original modeling delivery is read only. Production GLBs use gzip transport: 1,520,147,544 original bytes become 546,449,696 transport bytes. Every decoded SHA-256 matches its approved original. Vertex, skin, texture, material and animation samples are unchanged. A native asynchronous decoder has a portable gzip fallback.
 
-Only the selected faction's required models load during play. Actual V3 clips use private mixers and skeletons; source clips and peer instances stay unchanged. Combat events trigger visual attacks; visual animation does not cause damage. Current enemy models retain their original decoded hashes and memory-sharing fixes. Production excludes retired modeling review media and the prior atelier, which returns to the current game. Historical source assets remain available locally and in the 0.5.2 backup.
+Only the selected faction's required models load during play. Actual V3 clips use private mixers and skeletons; source clips and peer instances stay unchanged. Combat events trigger visual attacks; visual animation does not cause damage. The release retained the enemy models' original decoded hashes and memory-sharing fixes and excluded retired modeling review media. Approved source assets remain local under the [retention policy](RELEASE_RETENTION.md).
 
 ## Results and compatibility
 

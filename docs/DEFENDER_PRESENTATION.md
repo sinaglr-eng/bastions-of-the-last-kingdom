@@ -1,6 +1,6 @@
 # Current battlefield defender sizing
 
-Current game **0.6.11**, presentation revision **defender-size-feedback-20261106**. This visual adjustment follows the user's review of the running game on 6 November 2026. The sizing adjustment itself changes no combat rules. Release 0.6.11 separately includes FR-007 revision 3 and uses its own score cohort.
+This sizing adjustment shipped in **0.6.11**, presentation revision **defender-size-feedback-20261106**, after the user's review on 6 November 2026. The sizing adjustment itself changed no combat rules. Release 0.6.11 also included FR-007 revision 3 and used its own score cohort. See [current state](CURRENT_STATE.md) for the active release.
 
 All **258 approved V3 defender profiles** use an additional uniform **0.8** battlefield multiplier, making them at least 20% smaller than the preceding local presentation. This includes draft ranks, champions, all three factions and shared Lady Claire. It does not affect enemies, walls, combat ranges, grid occupancy or UI portraits.
 

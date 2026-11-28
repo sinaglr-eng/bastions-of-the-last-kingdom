@@ -1,6 +1,6 @@
 # Ornamental command interface
 
-Current game version: **0.7.0**. Presentation revision: `maze-builder-icon-20261115`.
+This record covers the **0.7.0** interface and presentation revision `maze-builder-icon-20261115`. See [current state](CURRENT_STATE.md) for the active release.
 
 The approved parchment, emerald enamel and antique brass style remains the visual foundation. Buttons use real accessible text and native interactions; generated transparent WebP art supplies the illustrations. All 18 assets, original prompt records, source hashes and alpha checks are listed in `public/assets/ui/ornate/manifest.json`. Exact generated originals and prompts are retained locally under `artifacts/ornate-ui/`; the design gallery is neither edited nor published.
 

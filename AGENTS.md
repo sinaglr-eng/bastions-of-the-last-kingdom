@@ -30,12 +30,12 @@
 - Změny ukládání a účtů posuzuj na klientu i serveru. Zachovej kompatibilitu uložených her, pořadí příkazů při replay a serverové ověřování odměn. Měníš-li schéma, prověř migrace pro lokální SQLite i hostované D1.
 - Upravuj zdroje a generátory, ne ručně obsah `dist/`. Verzi měň jen při schváleném releasu. Při změně pravidel ověř dotčené regresní testy; před vydáním ověř kompletní testy a build podle CI.
 
-## Povinná synchronizace Codex ↔ Gemini
+## Povinná synchronizace Codex ↔ Google Antigravity / Gemini
 
-1. **Začátek každé relace:** přečti `AGENTS.md` a `docs/CURRENT_STATE.md`, spusť `git status` a `git log -n 5`. Ověř větev a výchozí commit. Načtený stav má být porovnán se skutečnými soubory a Git historií.
-2. **Během práce:** vlastníkem stejných souborů má být v danou chvíli jeden agent. Při souběhu rozdělte soubory nebo pracujte v oddělených pracovních stromech a změny následně zkontrolujte při sloučení. Cizí rozpracované změny nepřepisuj, nerestartuj ani automaticky neukládej do vlastního commitu.
-3. **Konec každé relace:** znovu načti `docs/CURRENT_STATE.md` a doplň datum, agenta, výsledek práce, přesné cesty upravených souborů, provedené kontroly, aktuální stav a zbývající úkol či blokaci. Uveď větev nebo dostupný commit a rozliš pracovní změny, commit a veřejné nasazení. Zachovej otevřené body druhého agenta a průběžně zkracuj nahrazené záznamy.
-4. **Předání:** ve stejné pracovní kopii jsou změny viditelné na disku a v `git status`. Mezi různými kopiemi si předejte konkrétní commit a větev schváleným postupem. Kontroluj předaný diff a přidávej jen cílové cesty. Push na `main` může spustit publikaci podle `.github/workflows/pages.yml`.
+1. **Před každým úkolem** znovu načti tento soubor a [aktuální stav](docs/CURRENT_STATE.md). Spusť `git status --short --branch`, `git log -n 5 --oneline` a při rozdílných kopiích ověř výchozí commit na obou stranách. Rozliš obsah disku, historii Gitu a skutečné nasazení.
+2. **Před první úpravou** ověř sekci „Rozpracováno / Známé chyby“ a diff cílových cest. U práce rozložené do více kroků nebo při souběhu zapiš do této sekce vlastníka, cílové cesty a stav `rozpracováno`. Každý soubor a každý cíl nasazení má v daný čas jednoho vlastníka. Při překryvu nejprve domluv předání konkrétního rozsahu, případně použij oddělený Git worktree s vlastní větví a zkontroluj diff před sloučením. Nejasné či cizí změny zachovej. Současně může pokračovat práce na nezávislých cestách.
+3. **Po každé dokončené změně** znovu načti `docs/CURRENT_STATE.md` a doplň datum, agenta, výsledek, přesné cesty, provedené kontroly, dostupný commit a stav nasazení. Průběžně aktualizuj rozpracované položky a zavírej jen ty, které skutečně předáváš. Při změně ovládání, nastavení, verze či nasazení synchronizuj také příslušný provozní dokument. Zachovej otevřené záznamy druhého agenta. Nahrazené podrobnosti přesuň do [historie předání](docs/HANDOFF_HISTORY.md), pokud jsou potřeba jako evidence.
+4. **Při předání zkontroluj** cílený diff a znovu ověř `git status`. Stejná pracovní kopie sdílí i nepotvrzené změny. Oddělené kopie si předají konkrétní commit a větev schváleným postupem. Dřívější body v historii samy o sobě nepřenášejí vlastnictví ani neopravňují k přepsání zdrojů. Push na `main` může spustit GitHub Pages. Hlavní doména a staging mají samostatný [postup nasazení](docs/DEPLOYMENT.md).
 
 # Gallery language
 

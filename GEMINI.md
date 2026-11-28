@@ -1,7 +1,8 @@
-# Gemini CLI
+# Google Antigravity a Gemini CLI
 
 @./AGENTS.md
 @./docs/CURRENT_STATE.md
 
-- U návrhů balancu, vln i refaktoringu dodržuj konvence v `AGENTS.md`. Ověř, kde vznikají skutečná pravidla jednotlivých frakcí, a návrh odliš od schválené a provedené změny.
-- Na konci každé relace aktualizuj `docs/CURRENT_STATE.md` podle protokolu. V běžící relaci použij `/memory reload` a `/memory show` pro obnovení a kontrolu kontextu.
+- Otevři kořen repozitáře. Antigravity načítá kořenová pravidla a soubory uvedené výše používej podle protokolu v `AGENTS.md`. Před první úpravou načti aktuální stav přímo z disku a ověř vlastnictví cílových cest. [Pravidla pracovního prostoru Antigravity](https://antigravity.google/docs/rules/).
+- Po každé dokončené změně doplň `docs/CURRENT_STATE.md`, výsledky kontrol a stav předání. Při návrhu balancu, vln nebo modelů rozliš návrh, schválení, integraci do hry a veřejné nasazení.
+- V Gemini CLI lze kontext obnovit příkazy `/memory reload` a `/memory show`. Při souběhu rozhoduje aktuální obsah souborů a Git.

@@ -1,5 +1,9 @@
 # Statistiky hry a žebříček
 
+Účty, měsíční Hall of Fame a provozní API aktuální hry najdeš na `forgedalliances.com`. [Aktuální nasazení](DEPLOYMENT.md) rozlišuje produkční a testovací D1. [Aktuální stav](CURRENT_STATE.md) uvádí ověřené verze obou prostředí.
+
+## Historie statistické služby
+
 Od verze **0.2.6 · Guided Kingdoms** hra na GitHub Pages odesílá statistiky samostatné službě [Bastions Statistics](https://bastions-of-last-kingdom-statistics.sinagl-r.chatgpt.site). Její nasazení bylo potvrzeno 1. října 2026; HTTP kontroly ověřily zdraví databáze, veřejný žebříček a chráněný vlastnický report. `backend/worker.js` používá Cloudflare D1; `backend/server.mjs` stejnou logiku spouští lokálně nad trvalou databází SQLite. Samotný statický web databázi nehostuje.
 
 ## Lokální spuštění
@@ -31,7 +35,7 @@ pnpm dev
 
 `VITE_STATISTICS_API` je veřejná adresa API zabalená do frontendového sestavení. Záložní adresa je `STATISTICS_API_URL` v `game/statistics-config.js`. Po změně adresy je nutné frontend znovu sestavit. `ADMIN_TOKEN` ani `STATISTICS_ADMIN_TOKEN` nikdy nevkládej do proměnných s prefixem `VITE_`, zdrojů frontendu, GitHub Pages ani veřejného repozitáře.
 
-## Samostatné veřejné API
+## Původní samostatné veřejné API
 
 Veřejná služba používá samostatný projekt Sites s D1 bindingem `DB`. Její databázové migrace vznikají ze schématu `backend/sites-db-schema.ts`; nasazení musí přibalit vygenerované migrace i jejich metadata. Tajný `ADMIN_TOKEN` patří pouze do serverového prostředí. `GAME_ORIGINS` musí obsahovat origin publikované hry. Frontend používá veřejnou HTTPS adresu služby v `game/statistics-config.js`, případně ji lze při sestavení přepsat pomocí `VITE_STATISTICS_API`. Dokud chybí platná adresa, online sběr je vypnutý; samotné lokální záznamy nejsou společnou databází hráčů.
 

@@ -10,11 +10,11 @@ In a new Elf defense, every recruit rank and champion can attack flying enemies 
 
 **Commander artifacts.** The vault contains 106 Commander artifacts in 17 sets, with Common/Uncommon/Rare/Epic/Legendary sets requiring 2/4/6/8/10 pieces. Five new lower-rarity sets, capped Vampire recovery, revised army bonuses, clear set stories and effects, manual Claim All and a Relic Dust forge use the existing account authority. Saved defenses retain their original artifact rules. [Current artifact implementation](docs/FR011_IMPLEMENTATION.md).
 
-**Release 0.7.0 adds FR-010:** a main menu, optional verified accounts, exact saved continuation, medal achievements, a three-slot general and seeded Endless waves beyond 50. Guest runs remain fully playable without account statistics. Start locally with `START_GAME.cmd`; account verification links use a private local mailbox during local development. [Implementation, configuration and verification](docs/FR010_IMPLEMENTATION.md).
+**Player accounts and progression (FR-010).** Verified accounts support exact saved continuation, medal achievements and a three-slot general. Seeded Endless waves continue beyond 50. Guests can play and save locally. Account verification uses a private test mailbox during local development. [Original implementation](docs/FR010_IMPLEMENTATION.md).
 
 The release retains FR-008 and the complete defender voices. Dwarf Sky Hunt applies its normal Slow multiplied by the strongest covering Physical Rune transmission against Physically immune flyers. Basic ranks have no decorative underfoot ring; champion classification auras and rank-VI glow/stars remain. Wave 38 uses the recovered Blood-Leech Troll reference alongside the Knifeman reference. The 628 scheduled-weapon regressions preserve existing ground-wave damage and regeneration. [Implementation and verification](docs/FR008_IMPLEMENTATION.md).
 
-Every one of the 136 character families has two recorded lines. The complete voice bank contains 272 active clips, including 190 new ElevenLabs v4 recordings with the requested Scottish/British directions and gender-aware, distinct casting. [Defender voices](docs/DEFENDER_VOICES.md). Public deployment identity is recorded in [the current publication receipt](output/implementation/release-current/deployment.json).
+Every one of the 136 character families has two recorded lines. The complete voice bank contains 272 active clips, including 190 new ElevenLabs v4 recordings with the requested Scottish/British directions and gender-aware, distinct casting. [Defender voices](docs/DEFENDER_VOICES.md).
 
 FR009 refines attack effects around every current native weapon and damage element: material ammunition, controlled contact shapes, bright forked lightning, layered continuous fire and typed busy-wave effects. Ricochet retains the originating weapon's appearance, and actual Fire Splash procs receive a dedicated eruption. Visible conditions use procedural flames and Poison clouds, partial ice and distinct healing-denial markers; Slow remains mechanically active without an automatic body or clock effect. All factions retain the current 30-effect sound bank and score version. [Implementation and verification](docs/FR009_IMPLEMENTATION.md).
 
@@ -69,7 +69,9 @@ The maze is a construction guide; selecting it does not build walls or spend res
 
 ## Current release and development
 
-The current local and [public game](https://forged-alliances.sinagl-r.chatgpt.site/play/) is release **0.9** (`0.9.0` in the game manifest). The hosted statistics API reports its own edition, `0.8.3`, as recorded in the [deployment metadata](backend/SITES_DEPLOYMENT.json). For sign-in setup, see [public accounts](docs/PUBLIC_ACCOUNTS_SETUP.md). The [retention policy](docs/RELEASE_RETENTION.md) covers game packages and Git history.
+Release **0.9** (`0.9.0` in the manifest) is maintained locally and publicly at [forgedalliances.com](https://forgedalliances.com/). Production and staging each have a Cloudflare Worker and D1 database. Active deployment details, account setup and release retention are documented in [deployment](docs/DEPLOYMENT.md), [public accounts](docs/PUBLIC_ACCOUNTS_SETUP.md) and [retention](docs/RELEASE_RETENTION.md).
+
+Codex, Google Antigravity and Gemini CLI share [AGENTS.md](AGENTS.md) and the [current state and work ownership](docs/CURRENT_STATE.md). Open the repository root and read both before editing. Update the handoff after each completed change.
 
 FR-006 and FR-007 revision 3 supply the recipe and final-boss rules, retaining FR-005 abilities and the FR-004 primary values and immunity auras alongside FR-008. [Current changes and verification](docs/FR006_FR007_IMPLEMENTATION.md). The single English design gallery remains local only.
 
