@@ -93,3 +93,40 @@ test('FR010 choosing a divergent cloud save atomically discards stale local comm
 test('FR010 account removal clears only its local continuation and pending batches',async()=>{
  const storage=store(),a=new PlayerClient({store:storage,fetcher:guestFetch});await a.initialize();const guest=await a.newRun('crown');await a.attach(guest.game,guest);a.user={id:'delete-owner'};const g=new Game(currentFactionData('grove'),{accountId:'delete-owner',runId:crypto.randomUUID()});await a.attach(g);g.place(18,18);await a.save();assert.ok(await storage.batch(g.runId,1));a.fetcher=async()=>Response.json({deleted:true});await a.deleteAccount();assert.equal(await storage.get('delete-owner'),null);assert.equal(await storage.batch(g.runId,1),null);assert.ok(await storage.get('guest'));assert.equal(a.user,null);storage.close();
 });
+
+test('Checkpoint outbox survives an outage and retries the same final result without transmitting journal commands',async()=>{
+ const storage=store(),calls=[],owner='checkpoint-owner';let online=false;
+ const game=new Game(currentFactionData('crown'),{runId:crypto.randomUUID(),accountId:owner});
+ const receipt={kind:'end',status:'confirmed',xpAfter:8,revision:7};
+ game.confirmationProtocol=1;game.phase='lost';
+ const player=new PlayerClient({store:storage,fetcher:async(url,options)=>{
+  if(url.endsWith('/results')&&!options.body)return Response.json({receipts:[]});
+  calls.push([url,JSON.parse(options.body)]);
+  if(!online)throw Error('Network offline');
+  return Response.json({sequence:1,profile:{revision:7,xpTotal:8,grants:[]},receipts:[receipt]});
+ }});
+ player.user={id:owner};player.profile={revision:0,xpTotal:0,grants:[]};
+ await player.attach(game,{fresh:true});await player.save();
+ const pending=await storage.batch(game.runId,1);
+ assert.ok(pending.snapshot);assert.equal(pending.commands,undefined);
+ await player.flush();assert.ok(await storage.batch(game.runId,1));assert.equal(player.profile.xpTotal,0);
+ online=true;player.nextRetry=0;await player.flush();
+ assert.ok(calls.every(([url])=>url.endsWith('/checkpoint')));
+ assert.deepEqual(calls[0][1],calls[1][1]);assert.equal(await storage.batch(game.runId,1),null);
+ assert.deepEqual(player.resultReceipt('end'),{...receipt,acknowledged:false});
+ assert.equal(player.profile.xpTotal,8);storage.close();
+});
+test('Checkpoint: legacy recovery does not discard unsent commands until the new server acknowledges the result',async()=>{
+ const storage=store(),owner='legacy-checkpoint',sent=[];let online=false;
+ const game=new Game(currentFactionData('forge'),{runId:crypto.randomUUID(),accountId:owner});
+ game.place(18,18);game.end(false);
+ const player=new PlayerClient({store:storage,fetcher:async(url,options)=>{
+  assert.ok(url.endsWith('/checkpoint'));sent.push(JSON.parse(options.body));if(!online)throw Error('Offline');
+  return Response.json({sequence:1,profile:{revision:2,xpTotal:8,grants:[]},receipts:[{kind:'end',status:'confirmed'}]});
+ }});
+ player.user={id:owner};player.checkpointProtocol=1;await player.attach(game,{fresh:true});player.game=null;
+ assert.equal(await player.recoverFinishedRun(),null);assert.ok(await storage.batch(game.runId,1));
+ online=true;assert.equal((await player.recoverFinishedRun({strict:true})).status,'confirmed');
+ assert.deepEqual(sent[0],sent[1]);assert.equal(await storage.batch(game.runId,1),null);
+ assert.equal((await storage.get(owner)).meta.phase,'lost');storage.close();
+});

@@ -502,3 +502,61 @@ test('existing fully purchased skills backfill mastery eligibility without autom
   assert.equal((await f.call('/api/player/achievements/claim',{requestId:crypto.randomUUID(),revision:p.revision,achievementId:'skill-mastery:global:deep-refit'},a.cookie)).r.status,409);
  }finally{f.db.sqlite.close();}
 });
+
+function checkpointFixture(run,wave,phase,defeated){
+ const game=restoreRun(currentFactionData(run.factionId),run.snapshot);
+ game.round=wave;game.phase=phase;game.completedWaves=wave-1;
+ game.progress.highestWave=game.completedWaves;game.progress.kills=250;
+ for(const n of defeated){const id=n+100,bossId='host_'+n;game.artifactState.loot[id]={spawnId:id,bossId,wave:n};game.progress.bosses.add(bossId);game.progress.bossKills++;}
+ game.scoreExact='122000';return serializeRun(game);
+}
+test('Checkpoint: boss rewards and terminal score are accepted once without replaying commands',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const owner=await f.account();
+  const created=await f.call('/api/player/runs',{factionId:'crown',checkpointProtocol:1,artifactVersion:4},owner.cookie);
+  assert.equal(created.r.status,201,JSON.stringify(created.value));const run=created.value.run;
+  const path='/api/player/runs/'+run.id+'/checkpoint';
+  const boss={batchId:crypto.randomUUID(),sequence:0,snapshot:checkpointFixture(run,40,'combat',[10,20,30,40])};
+  const first=await f.call(path,boss,owner.cookie);
+  assert.equal(first.r.status,200,JSON.stringify(first.value));assert.equal(first.value.sequence,1);
+  assert.equal(first.value.profile.artifacts.chests.filter(c=>c.runId===run.id).length,4);
+  const old=await f.call('/api/player/runs/'+run.id+'/commands',{batchId:crypto.randomUUID(),sequence:1,commands:[]},owner.cookie);
+  assert.equal(old.r.status,409);
+  const terminal={batchId:crypto.randomUUID(),sequence:1,snapshot:checkpointFixture(run,49,'lost',[10,20,30,40])};
+  const a=await f.call(path,terminal,owner.cookie);
+  assert.equal(a.r.status,200,JSON.stringify(a.value));assert.equal(a.value.highestWave,48);assert.equal(a.value.score,'122000');
+  assert.equal(a.value.receipts.find(r=>r.kind==='end').amount,8);
+  assert.equal(a.value.profile.artifacts.chests.filter(c=>c.runId===run.id&&c.status==='ready').length,4);
+  const b=await f.call(path,terminal,owner.cookie);
+  assert.equal(b.r.status,200,JSON.stringify(b.value));assert.equal(b.value.profile.xpTotal,a.value.profile.xpTotal);
+  assert.equal(b.value.profile.artifacts.chests.filter(c=>c.runId===run.id).length,4);
+  const hall=await f.call('/api/player/hall?season=current');assert.ok(hall.value.top.some(r=>r.id===run.id));
+ }finally{f.db.sqlite.close();}
+});
+test('Checkpoint: a previously stuck terminal save can recover, while default runs still reject ordinary checkpoints',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const a=await f.account();
+  const run=(await f.call('/api/player/runs',{factionId:'forge',artifactVersion:4},a.cookie)).value.run;
+  const path='/api/player/runs/'+run.id+'/checkpoint',snapshot=checkpointFixture(run,49,'lost',[10,20,30,40]);
+  const b={batchId:crypto.randomUUID(),sequence:0,snapshot};
+  assert.equal((await f.call(path,b,a.cookie)).r.status,409);
+  const r=await f.call(path,{...b,recover:true},a.cookie);
+  assert.equal(r.r.status,200,JSON.stringify(r.value));assert.ok(r.value.receipts.find(x=>x.kind==='end'));
+  assert.ok(r.value.profile.eligible.some(x=>x.id==='boss:global:host_40'));
+ }finally{f.db.sqlite.close();}
+});
+test('Checkpoint recovery returns the existing receipt if the server saved the final result but the client did not receive confirmation',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const owner=await f.account();
+  const run=(await f.call('/api/player/runs',{factionId:'crown',checkpointProtocol:1,artifactVersion:4},owner.cookie)).value.run;
+  const path='/api/player/runs/'+run.id+'/checkpoint',snapshot=checkpointFixture(run,49,'lost',[10,20,30,40]);
+  const first=(await f.call(path,{batchId:crypto.randomUUID(),sequence:0,snapshot},owner.cookie)).value;
+  const retry=await f.call(path,{batchId:crypto.randomUUID(),sequence:0,snapshot,recover:true},owner.cookie);
+  assert.equal(retry.r.status,200,JSON.stringify(retry.value));assert.equal(retry.value.sequence,first.sequence);
+  assert.deepEqual(retry.value.receipts,first.receipts);assert.equal(retry.value.profile.xpTotal,first.profile.xpTotal);
+  assert.equal(retry.value.profile.artifacts.chests.filter(c=>c.runId===run.id).length,4);
+ }finally{f.db.sqlite.close();}
+});
