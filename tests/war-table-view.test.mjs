@@ -6,6 +6,7 @@ import {PlayerClient} from '../game/player-client.js';
 import {currentFactionData} from '../game/core/current-data.js';
 import {achievementCatalog} from '../game/core/achievements.js';
 import {achievementArtwork} from '../ui/progression-art.js';
+import {siteUrl} from '../game/site-url.js';
 import {GENERAL_SKILLS} from '../game/core/general.js';
 
 test('Album separates verified eligibility, claimed rewards and unverified milestones',()=>{
@@ -21,7 +22,7 @@ test('Collection progress and secret reveal use verified discoveries before Clai
  const html=achievementsView(player,{status:'ready',focusId:secret.id});assert.match(html,/Lady Claire/);assert.equal(player.profile.balance,0);
 });
 test('Champion achievements keep their approved unit icon or their own illustrated secret discovery',()=>{
- for(const f of ['crown','forge','grove']){const d=currentFactionData(f);for(const a of achievementCatalog(d).filter(a=>a.kind==='champion')){const id=a.id.split(':').at(-1),asset=d.defenderAssets.find(x=>x.family===id&&x.tier===1);assert.ok(asset?.portrait,a.id);const image=achievementArtwork(a,d,true);assert.ok(a.secret?image.endsWith('/discovery-'+f+'.webp'):image.includes(asset.portrait));assert.ok(fs.existsSync('public'+image));}}
+ for(const f of ['crown','forge','grove']){const d=currentFactionData(f);for(const a of achievementCatalog(d).filter(a=>a.kind==='champion')){const id=a.id.split(':').at(-1),asset=d.defenderAssets.find(x=>x.family===id&&x.tier===1);assert.ok(asset?.portrait,a.id);const image=achievementArtwork(a,d,true);assert.ok(a.secret?image.endsWith('/discovery-'+f+'.webp'):image===siteUrl(asset.portrait));assert.ok(fs.existsSync('public'+image));}}
 });
 test('General shows one selected detail, all current skills and distinct CP versus medal costs',()=>{
  const html=generalView({xpTotal:330,balance:14,skills:{'morale-boost':1},equipped:['morale-boost']},true,{selected:'morale-boost'});
@@ -30,7 +31,7 @@ test('General shows one selected detail, all current skills and distinct CP vers
  assert.match(html,/Upgrade to Rank II · 10 medals/);
  assert.match(html,/4 medals after upgrade/);
  assert.match(html,/20 combat seconds · 3 CP/);
- assert.match(html,/Applies to your next defense/);
+ assert.match(html,/Save Loadout/);assert.doesNotMatch(html,/Applies to your next defense/);
 });
 test('Hall empty state never invents winners, exact big scores stay legible and ties are explicit',()=>{
  assert.match(hallView({top:[],podium:[],factionId:'all'}),/Set the first record/);

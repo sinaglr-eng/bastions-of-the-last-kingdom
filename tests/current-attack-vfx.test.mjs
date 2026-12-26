@@ -59,7 +59,7 @@ test('electricity has a thick white core, wider corona, real forks and a single 
   let time=1;const stats=readTowerStats({family:'stormcaller',tier:1},datasets.crown),fx=new CombatEffects(new THREE.Scene(),{getStats:()=>stats,camera:()=>camera,getViewport:()=>({height:720}),getSimulationTime:()=>time}),shot=packet('stormcaller',stats);
   const record=fx.shot(shot),root=record.object;assert.equal(root.userData.electric,true);assert.equal(root.children.length,2);
   const [corona,core]=root.children;assert.equal(core.count,15);assert.equal(corona.count,15);assert.equal(core.material.color.getHexString(),'f4fdff');assert.equal(core.material.toneMapped,false);assert.equal(corona.material.depthWrite,false);
-  const a=new THREE.Matrix4(),b=new THREE.Matrix4();core.getMatrixAt(0,a);corona.getMatrixAt(0,b);assert.ok(new THREE.Vector3().setFromMatrixScale(b).x>new THREE.Vector3().setFromMatrixScale(a).x*4);
+  const a=new THREE.Matrix4(),b=new THREE.Matrix4();core.getMatrixAt(0,a);corona.getMatrixAt(0,b);assert.ok(new THREE.Vector3().setFromMatrixScale(b).x>new THREE.Vector3().setFromMatrixScale(a).x*3);
   const frozen=signature(root);fx.syncProjectiles([shot],200);assert.deepEqual(signature(root),frozen,'paused simulation clock freezes geometry and intensity');
   assert.ok(electricRadius(new THREE.Vector3(),new THREE.Vector3(6,1,4),camera,720)>.03,'overview width is measured in screen pixels');
   const pulses=Array.from({length:101},(_,i)=>electricPulse(i/100));assert.ok(pulses.every((v,i)=>v>=.62&&v<=1&&(i===0||v<=pulses[i-1])),'one monotone pulse cannot become a repeating strobe');assert.equal(electricPulse(0,false),electricPulse(.9,false));

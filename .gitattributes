@@ -26,3 +26,16 @@ docs/evidence/ui-phase-request-20261013-v1/** -text
 # FR-001 approval and frozen input hashes refer to exact original bytes.
 output/releases/v0.6.2/fr001/authority/** -text
 output/releases/v0.6.2/fr001/inputs/** -text
+
+# The offline worker body and the following runtime files are copied verbatim.
+# Preserve the deployed bytes on both Windows and Linux checkouts.
+game/offline-worker.js text eol=crlf
+public/assets/audio/selection/catalogue.json text eol=crlf
+public/assets/geometric/geometric-enemies.json text eol=crlf
+public/assets/ui/account-progression/generated-rank-prompts.json text eol=crlf
+public/assets/ui/account-progression/manifest.json text eol=crlf
+public/assets/ui/ornate/manifest.json text eol=crlf
+public/assets/ui/reference-enemy-fronts/blood-leech-reference.json text eol=crlf
+public/assets/ui/reference-enemy-fronts/manifest.json text eol=crlf
+public/assets/ui/war-table/fonts/OFL.txt text eol=crlf
+public/assets/ui/war-table/generated-assets.json text eol=crlf

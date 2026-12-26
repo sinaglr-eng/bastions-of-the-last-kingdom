@@ -17,6 +17,7 @@ export class WallInstances {
     for(const peers of groups.values()){
       if(peers.length<2)continue;const first=peers[0].mesh,batch=new THREE.InstancedMesh(first.geometry,first.material,peers.length);
       batch.name='Instanced castle stone';batch.castShadow=first.castShadow;batch.receiveShadow=first.receiveShadow;batch.layers.mask=first.layers.mask;batch.renderOrder=first.renderOrder;batch.raycast=()=>{};
+      batch.customDepthMaterial=first.customDepthMaterial;
       peers.forEach((row,i)=>{batch.setMatrixAt(i,row.matrix);row.mesh.userData.wallInstanceSource=true;row.mesh.userData.wallInstanceVisible=row.visible;row.mesh.visible=false;});
       batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();this.group.add(batch);this.batches.push(batch);
     }

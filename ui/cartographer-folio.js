@@ -11,6 +11,8 @@ export function createFolioLayout(document){
     const focusedBrowserControl=browser.contains(document.activeElement)?document.activeElement:null;
     const {view='unit',inspectedRecipeId=null}=options;
     const preparing=['build','select'].includes(game.phase),folio=get('preparation-folio');
+    const reader=folio.querySelector?.('.battle-reader');
+    if(reader)reader.hidden=!game.selection&&!game.draft.draws.some(draw=>draw.placed);
     folio.hidden=!preparing;folio.dataset.preview='false';
     const retiredPreview=get('folio-preview');
     if(retiredPreview){retiredPreview.hidden=true;retiredPreview.replaceChildren();}

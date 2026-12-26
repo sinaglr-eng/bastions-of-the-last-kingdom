@@ -1,0 +1,132 @@
+{
+  "host_10": [
+    {
+      "id": "boss_mogrok_arrive_a",
+      "cue": "arrive",
+      "wave": 10,
+      "bossName": "Mogrok, the Gatebreaker",
+      "text": "Your walls are brittle stone! I will smash these gates to dust!",
+      "url": "boss_mogrok_arrive_a.mp3",
+      "durationSeconds": 8.04,
+      "bytes": 129837,
+      "sha256": "11284ff1c917878d6818ad0ba12daeff413e582604c9bf8747e8ff2fc0984008",
+      "approved": true
+    },
+    {
+      "id": "boss_mogrok_taunt_b",
+      "cue": "taunt",
+      "wave": 10,
+      "bossName": "Mogrok, the Gatebreaker",
+      "text": "Send all your little archers. None can stop the Gatebreaker!",
+      "url": "boss_mogrok_taunt_b.mp3",
+      "durationSeconds": 7.31,
+      "bytes": 118317,
+      "sha256": "35a1da0b39920443048fed635eeac614e53f65bda0fe9566ab5af6acca871a7f",
+      "approved": true
+    }
+  ],
+  "host_20": [
+    {
+      "id": "boss_gorvash_arrive_a",
+      "cue": "arrive",
+      "wave": 20,
+      "bossName": "Gorvash, the Bone Patriarch",
+      "text": "Rise, my legion of bone. <short pause> Their bastion becomes our crypt tonight.",
+      "url": "boss_gorvash_arrive_a.mp3",
+      "durationSeconds": 11.81,
+      "bytes": 190509,
+      "sha256": "024c116feb01c6a77d0ba8a2752f7a25a53db526aba6da29c48987b75ab098ca",
+      "approved": true
+    },
+    {
+      "id": "boss_gorvash_taunt_b",
+      "cue": "taunt",
+      "wave": 20,
+      "bossName": "Gorvash, the Bone Patriarch",
+      "text": "Strike me down if you dare. Death only strengthens my host.",
+      "url": "boss_gorvash_taunt_b.mp3",
+      "durationSeconds": 9.52,
+      "bytes": 153645,
+      "sha256": "53dc1596c05fb48ee587d3f9b0e15bd149e9380429994b47f4bcf0fbc23949a5",
+      "approved": true
+    }
+  ],
+  "host_30": [
+    {
+      "id": "boss_zaruun_arrive_a",
+      "cue": "arrive",
+      "wave": 30,
+      "bossName": "Zaruun, Lord of Storm Wings",
+      "text": "Look to the clouds, mortals! The storm wings descend upon your keep!",
+      "url": "boss_zaruun_arrive_a.mp3",
+      "durationSeconds": 5.67,
+      "bytes": 92205,
+      "sha256": "c7672ef4fce5474ad7ad3788313072b6139fc66fb2ab1b1c6dc1388533e4d88c",
+      "approved": true
+    },
+    {
+      "id": "boss_zaruun_taunt_b",
+      "cue": "taunt",
+      "wave": 30,
+      "bossName": "Zaruun, Lord of Storm Wings",
+      "text": "Your groundbound shields cannot reach the thunder above!",
+      "url": "boss_zaruun_taunt_b.mp3",
+      "durationSeconds": 4.62,
+      "bytes": 75309,
+      "sha256": "0b1567b11e817ad4a30370c03a75f504956c43e23ed84ee26bebd77a889bf741",
+      "approved": true
+    }
+  ],
+  "host_40": [
+    {
+      "id": "boss_vorlak_arrive_a",
+      "cue": "arrive",
+      "wave": 40,
+      "bossName": "Vorlak, the Hollow Sky King",
+      "text": "Bow before the Hollow Crown. <short pause> The sky itself claims your fortress.",
+      "url": "boss_vorlak_arrive_a.mp3",
+      "durationSeconds": 11.71,
+      "bytes": 188589,
+      "sha256": "c20aa752c12c370cc99a51cd15eeed713a7a0fcf98042c50af87e055e011dc3d",
+      "approved": true
+    },
+    {
+      "id": "boss_vorlak_taunt_b",
+      "cue": "taunt",
+      "wave": 40,
+      "bossName": "Vorlak, the Hollow Sky King",
+      "text": "Arrows pass through shadow, and your hope fades with the light.",
+      "url": "boss_vorlak_taunt_b.mp3",
+      "durationSeconds": 8.93,
+      "bytes": 144429,
+      "sha256": "3b7b71756cff9c2aa1c29ee38ad4cca2526bdfcc1a96a6a4e3dd2ff395ea24b2",
+      "approved": true
+    }
+  ],
+  "host_50": [
+    {
+      "id": "boss_lordbernhard_arrive_a",
+      "cue": "arrive",
+      "wave": 50,
+      "bossName": "Lord Bernhard, the Black Sorcerer on the Wyvern Queen",
+      "text": "At last, the final bastion. <short pause> Witness the Wyvern Queen, and despair!",
+      "url": "boss_lordbernhard_arrive_a.mp3",
+      "durationSeconds": 10.16,
+      "bytes": 205005,
+      "sha256": "9a6b10649f1fb8647944b33a0dabc0c392ee756f89b2e9b1ecca66f79d226bd7",
+      "approved": true
+    },
+    {
+      "id": "boss_lordbernhard_taunt_b",
+      "cue": "taunt",
+      "wave": 50,
+      "bossName": "Lord Bernhard, the Black Sorcerer on the Wyvern Queen",
+      "text": "Three realms forged an alliance, only to burn together in black flame!",
+      "url": "boss_lordbernhard_taunt_b.mp3",
+      "durationSeconds": 11.07,
+      "bytes": 223245,
+      "sha256": "1da78138a14cecd11f986ad8a686ee2d2c392f1694dc54ef1fa8be9239ed67b1",
+      "approved": true
+    }
+  ]
+}

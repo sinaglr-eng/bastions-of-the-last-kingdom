@@ -42,7 +42,7 @@ export function factionAttackVisualKind(family,stats={}){
 export function factionAttackVisualStyle(family,stats={}){
  const p=visuals[family],kind=factionAttackVisualKind(family,stats);
  const damageType=stats.type==='holy'?'holy':['magical','arcane','poison','fire','frost'].includes(stats.type)?'magical':'physical';
- const lightning=['lightning','stormSpear'].includes(kind)||['stormcitadel','royalarsenal'].includes(family);
+ const lightning=['lightning','stormSpear'].includes(kind)||['stormcitadel','royalarsenal'].includes(family)||stats.projectileEffect==='lightning';
  const ember=family==='el_dragon_keeper'||(p?.factionId==='crown'&&stats.factionId==='crown'&&family==='thunderheart');
  const element=ember?'fire':p?.weapon==='jade-sword'?'jade':lightning?'lightning':stats.projectileEffect==='frost'?'frost':stats.projectileEffect==='poison'?'poison':stats.projectileEffect==='fire'||kind==='flame'?'fire':damageType==='holy'?'holy':['moon','web'].includes(kind)||p?.weapon?.includes('crescent')?'lunar':kind==='runic'?'rune':damageType==='magical'?'arcane':'physical';
  return {kind,weapon:p?.weapon??null,motion:p?.motion??null,damageType,element,authored:!!p};

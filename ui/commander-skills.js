@@ -2,7 +2,7 @@ import {GENERAL_SKILLS} from '../game/core/general.js';
 import {skillGate} from '../game/core/account-progression.js';
 import {rankLabel} from '../game/core/recipes.js';
 import {commanderSkillArt} from './commander-art.js';
-import {skillEffect,skillKindLabel,skillPurchaseState} from './general-page.js';
+import {skillSummary,skillKindLabel,skillPurchaseState} from './general-page.js';
 import {escapeProgression as esc,medalAmount,medalIcon} from './progression-art.js';
 
 const formatMedals = value => value.toLocaleString('en-US');
@@ -28,7 +28,7 @@ function slotCard(id, index, owned, enabled) {
 }
 
 function rankTiles(id, profile, purchase) {
- return `<div class="skills-rank-track" aria-label="Skill ranks">${[1, 2, 3].map(rank => {
+ return `<table class="skills-rank-track" aria-label="Skill ranks"><thead><tr><th>Rank</th><th>Effect</th><th>Availability</th></tr></thead><tbody>${[1, 2, 3].map(rank => {
   const gate = skillGate(id, rank, profile);
   const owned = rank <= purchase.level;
   const upcoming = rank === purchase.next;
@@ -36,13 +36,13 @@ function rankTiles(id, profile, purchase) {
   let state = 'Unlock the previous rank first';
   if (owned) state = rank === purchase.level ? '✓ Owned · Current' : '✓ Owned';
   else if (!gate.allowed) state = `${gate.rank.name} · Level ${gate.required}`;
-  else if (upcoming) state = available ? (purchase.level ? 'Next upgrade' : 'Ready to unlock') : purchase.reason;
-  return `<div class="skills-rank-tile" data-skill-rank="${rank}" data-state="${owned ? 'owned' : available ? 'next' : 'locked'}" ${rank === purchase.level ? 'aria-current="true"' : ''}>
-   <b aria-label="Rank ${rankLabel(rank)}">${rankLabel(rank)}</b>
-   <strong>${esc(skillEffect(id, rank))}</strong>
-   <small>${esc(state)}</small>
-  </div>`;
- }).join('')}</div>`;
+  else if (upcoming) state = available ? (purchase.level ? 'Next upgrade' : 'Ready to unlock') : 'Not unlocked';
+  return `<tr class="skills-rank-tile" data-skill-rank="${rank}" data-state="${owned ? 'owned' : available ? 'next' : 'locked'}" ${rank === purchase.level ? 'aria-current="true"' : ''}>
+   <th scope="row" aria-label="Rank ${rankLabel(rank)}">${rankLabel(rank)}</th>
+   <td>${esc(skillSummary(id, rank))}</td>
+   <td>${esc(state)}</td>
+  </tr>`;
+ }).join('')}</tbody></table>`;
 }
 
 function libraryState(item, equipped) {
@@ -50,7 +50,7 @@ function libraryState(item, equipped) {
  const parts = level ? [`Rank ${rankLabel(level)}`] : [];
  if (equipped) parts.push('Equipped');
  if (canBuy) parts.push(level ? 'Upgrade available' : 'Unlock available');
- else if (state === 'rank-locked' || state === 'medal-shortfall') parts.push(reason);
+ else if (state === 'rank-locked') parts.push(reason);
  else if (!level) parts.push('Not unlocked');
  return parts.join(' · ');
 }
@@ -65,15 +65,14 @@ function skillDetail(id, profile, purchase, equipped, enabled, feedback) {
   <header class="skills-detail-header">${skillImage(id)}<div>
    <h2 id="skills-detail-title" tabindex="-1">${esc(skill.name)}</h2>
    <span class="skills-kind">${esc(skillKindLabel(id))}</span>
-   <p>${esc(skill.description)}</p>
   </div></header>
   ${rankTiles(id, profile, purchase)}
   <div class="skills-purchase">
    ${purchase.next ? `<button type="button" class="war-primary" data-buy="${id}" ${purchase.canBuy ? '' : 'disabled'}>
     ${medalIcon()}<span>${buttonText} · ${purchase.cost} medals</span>
    </button>
-   ${rankLocked ? `<p class="skills-purchase-lock"><span>Unlock at Level ${purchase.gate.required}</span><small>${esc(purchase.reason)}</small></p>` : `<small>${purchase.canBuy ? `${formatMedals(purchase.balance - purchase.cost)} medals after ${purchase.level ? 'upgrade' : 'unlock'}` : esc(purchase.reason)}</small>`}` : '<strong>Fully upgraded</strong>'}
-   ${purchase.state === 'rank-locked' && purchase.shortfall ? `<small>${formatMedals(purchase.shortfall)} more medals needed</small>` : ''}
+   ${rankLocked ? `<p class="skills-purchase-lock"><span>Unlock at Level ${purchase.gate.required}</span><small>${esc(purchase.reason)}</small></p>` : `<small>${purchase.canBuy ? `${formatMedals(purchase.balance - purchase.cost)} medals after ${purchase.level ? 'upgrade' : 'unlock'}` : ''}</small>`}` : '<strong>Fully upgraded</strong>'}
+
    <p class="skills-feedback" data-skill-feedback role="status" ${feedback ? '' : 'hidden'}>${esc(feedback)}</p>
   </div>
   ${purchase.level ? `<footer class="skills-equip">
@@ -99,13 +98,13 @@ export function generalView(profile = {}, enabled = true, options = {}) {
  const visible = catalogue.filter(({purchase}) => filter === 'owned' ? purchase.level > 0 : filter === 'available' ? purchase.canBuy : true);
  const active = catalogue.find(row => row.id === selected) || visible[0];
  return `<div class="commander-skills">
-  <header class="skills-heading"><h2>Commander Skills</h2><span data-skills-wallet>${medalAmount(current.balance)}</span></header>
+  <header class="skills-heading"><span data-skills-wallet>${medalAmount(current.balance)}</span></header>
   <form data-form="equipment" class="skills-loadout skills-panel">
-   <header><h2>Next Defense</h2><strong>${equipped.length} / 3 equipped</strong></header>
+   <header><h2>Active Skills</h2><strong>${equipped.length} / 3 equipped</strong></header>
    <div class="skills-slots">${Array.from({length: 3}, (_, index) => slotCard(equipped[index], index, owned, enabled)).join('')}</div>
    <footer>
-    <span data-loadout-feedback role="status">${esc(loadoutFeedback || (dirty ? 'Unsaved changes · Applies to your next defense.' : 'Applies to your next defense.'))}</span>
-    <button type="submit" class="${dirty ? 'war-primary' : ''}" ${enabled && dirty ? '' : 'disabled'}>Save Loadout</button>
+    <span data-loadout-feedback role="status">${esc(loadoutFeedback || (dirty ? 'Unsaved changes · Applies to your next defense.' : ''))}</span>
+    <button type="submit" class="war-primary" ${enabled && dirty ? '' : 'disabled'}>Save Loadout</button>
    </footer>
   </form>
   <div class="skills-layout">

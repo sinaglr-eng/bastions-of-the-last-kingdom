@@ -72,11 +72,13 @@ test('both Commander screens remove refund controls and the old menu action cann
  let resets=0;const menu=Object.assign(Object.create(MainMenu.prototype),{player:{changeProfile:async()=>{resets++;}},starting:false,status(){}});const button={dataset:{menu:'reset-general'},disabled:false,hasAttribute:()=>false};menu.commanderVault??={click:async()=>false};await menu.click({target:{closest:()=>button}});assert.equal(resets,0);
 });
 
-test('Hall view and Achievements retain the same styled native select and correct disabled personal option',()=>{
+test('Hall navigation and achievement filters expose the active view and disable unavailable personal records',()=>{
  const album=achievementsView(playerFixture()),hall=hallView({top:[],podium:[],factionId:'all'});
- assert.match(album,/<label class="war-status-filter war-select-control"><span class="sr-only">Achievement status<\/span><select name="achievement-state">/);
- assert.match(hall,/<label class="war-select-control"><span>Leaderboard view<\/span><select name="hall-view">/);
- assert.match(hall,/<option value="own"[^>]*disabled>My ranking/);
+ const statusFilter=album.match(/<label class="war-status-filter war-select-control">([\s\S]*?)<\/label>/)?.[1]||'';
+ assert.match(statusFilter,/<span class="sr-only">Achievement status<\/span>/);
+ assert.match(statusFilter,/<select name="achievement-state">/);
+ assert.match(hall,/<nav class="rc-hall-tabs" aria-label="Hall of Fame views">/);
+ assert.match(hall,/<button data-hall-mode="own"[^>]*disabled>My ranking/);
  const css=fs.readFileSync(new URL('../ui/war-table.css',import.meta.url),'utf8');assert.match(css,/#main-menu \.war-select-control select:focus-visible/);
 });
 

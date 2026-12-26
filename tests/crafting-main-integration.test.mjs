@@ -17,9 +17,9 @@ const data={...raw,towers:campaignTowers(raw.towers),recipes:campaignRecipes(raw
 const recipe=data.recipes.find(r=>r.id==='thornwarden');
 const main=readFileSync(new URL('../game/main.js',import.meta.url),'utf8');
 function section(start,end){const from=main.indexOf(start),to=main.indexOf(end,from);assert.ok(from>=0&&to>from,`${start} has an explicit source boundary`);return main.slice(from,to);}
-const stampSource=section('function stampCraftButtons(','$(\'battlefield-overlays\')');
+const stampSource=section('function stampCraftButtons(','$(\'quick-commander\')');
 const handlerSource=section('function handleCommand(','function toggleWorld(');
-const browserSource=section('function renderRecipeBrowser(','function renderEconomy(');
+const browserSource=section('function renderRecipeBrowser(','function renderDraft(');
 const snapshot=game=>JSON.stringify({towers:game.towers,draws:game.draft.draws,phase:game.phase,selected:game.selected,gold:game.economy.gold,cp:game.commandPoints.value,occupied:[...game.grid.occupied],discoveries:[...game.discoveries]});
 const noop=()=>{};
 function actualGame({retained=false}={}){

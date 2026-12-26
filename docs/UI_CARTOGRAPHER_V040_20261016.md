@@ -39,4 +39,4 @@ The actual public browser run passed five placements, Keep, one-click Demolish, 
 
 The final visual audit restored the exact 0.3.31 map role colors (cyan pins, violet merges and gold combinations), including cyan overlap stripes and pinned-card labels. Paper ingredient codes use muted ink, and archived DPS retains its prior readable opacity. This follow-up changes CSS only; map geometry, command handlers and simulation remain unchanged. The final source is identified by `v0.4.0-final`; the initial `v0.4.0` tag remains preserved as the earlier reviewed build.
 
-Shared pinned-recipe descriptions, status counts, ingredient chains and disabled recruitment reasons use readable paper ink. The sticky action footer has an opaque paper background, preserving separation from scrolling recipe content. This final adjustment changes only CSS.
+Shared pinned-recipe descriptions, status counts and ingredient chains use readable paper ink, with an opaque sticky action footer. These refinements change CSS only.

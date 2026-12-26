@@ -16,10 +16,11 @@ export class RecipeMarkerActivation {
       Math.hypot(event.clientX-last.x,event.clientY-last.y)<=24;
     if(confirm){this.clear();return craftRecipeFromDock(game,recipe.id,tower.id,current);}
     game.select(tower.id);
-    const key=craftRecipeKey(game,recipe.id,tower.id);if(!key){this.clear();return false;}
+    if(!craftRecipeKey(game,recipe.id,tower.id)){this.clear();return false;}
     game.emit('recipe-inspect',{recipeId:recipe.id,anchorId:tower.id});
-    this.last=pointer&&craftRecipeKey(game,recipe.id,tower.id)===key?{key,recipeId:recipe.id,
-      pointerType:event.pointerType,time:now,x:event.clientX,y:event.clientY}:null;
+    const key=craftRecipeKey(game,recipe.id,tower.id);
+    this.last=pointer&&key?{key,towerId,recipeId:recipe.id,
+      pointerType:event.pointerType,time:this.now(),x:event.clientX,y:event.clientY}:null;
     return false;
   }
   clear(){this.last=null;}

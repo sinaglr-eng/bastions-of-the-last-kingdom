@@ -1,3 +1,4 @@
+import {currentSeason,FIRST_SEASON} from '../game/core/seasons.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,6 +10,7 @@ import worker from '../backend/worker.js';
 import {sqliteDatabase} from '../backend/sqlite-adapter.js';
 import {migrateFr010} from '../backend/migrate-fr010.js';
 import {restoreRun,serializeRun} from '../game/core/run-state.js';
+import {replayCommands} from '../game/core/run-journal.js';
 import {currentFactionData} from '../game/core/current-data.js';
 import {Game} from '../game/core/game.js';
 import {combatTowerStats,towerStats} from '../game/core/math.js';
@@ -165,15 +167,52 @@ test('XP recovery replays an offline final tick through the real Worker after cl
  }finally{storage.close();f.db.sqlite.close();}
 });
 import {eligibleChampion} from '../game/core/account-progression.js';
+// These archived receipt and mastery fixtures predate the first monthly rollover.
+function openingSeasonFixture(t){
+ t.mock.timers.enable({apis:['Date'],now:Date.parse(FIRST_SEASON+'-20T12:00:00Z')});
+ const f=fixture(),prepare=f.db.prepare;
+ f.db.prepare=sql=>prepare(sql.replaceAll("'now'","'"+new Date(Date.now()).toISOString()+"'"));
+ return f;
+}
 let fixtureNumber=0;
+test('season notice preserves the actual XP loss after new gains and is scoped to the signed-in account',async t=>{
+ const f=openingSeasonFixture(t);
+ t.after(()=>f.db.sqlite.close());
+ const boundary=Date.parse('2026-12-01T00:00:00Z');
+ t.mock.timers.setTime(boundary-60000);
+ const a=await f.account(),b=await f.account('other-season@example.test','Other');
+ const profile=async account=>(await f.call('/api/player/profile',null,account.cookie)).value;
+ assert.equal((await profile(a)).seasonReset,null);
+ const setXp=f.db.sqlite.prepare('UPDATE account_progression SET xp_total=? WHERE user_id=?');
+ setXp.run(321,a.user.id);
+ t.mock.timers.setTime(boundary+1000);
+ const receipt={previous:'2026-11',xpBefore:321,xpAfter:64};
+ const first=await profile(a);
+ assert.deepEqual(first.seasonReset,receipt);assert.equal(first.xpTotal,64);
+ setXp.run(80,a.user.id);
+ const refreshed=await profile(a);
+ assert.deepEqual(refreshed.seasonReset,receipt);assert.equal(refreshed.xpTotal,80);
+ assert.deepEqual((await profile(b)).seasonReset,{previous:'2026-11',xpBefore:0,xpAfter:0});
+});
 function fixture(){
  const db=sqliteDatabase();db.sqlite.exec(fs.readFileSync(new URL('../backend/migrations/0000_statistics.sql',import.meta.url),'utf8'));migrateFr010(db);const mail=[];
  const env={DB:db,ADMIN_TOKEN:'test-only-owner',AUTH_SECRET:'test-only-auth-secret-at-least-thirty-two-characters',AUTH_BASE_URL:base,AUTH_MAIL_MODE:'local',AUTH_LOCAL_MAIL:async value=>mail.push(value),GAME_ORIGINS:base};
  const ip=`192.0.2.${++fixtureNumber}`;
- const call=async(path,body,cookie='',method=body?'POST':'GET')=>{const r=await worker.fetch(new Request(base+path,{method,headers:{Origin:base,'X-Forwarded-For':ip,'CF-Connecting-IP':ip,...(cookie?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);let value;try{value=await r.clone().json();}catch{}return {r,value};};
- async function account(email='commander@example.test',name='Commander'){const signup=await call('/api/auth/sign-up/email',{name,email,password:'test-password-for-fr010',callbackURL:base+'/'});assert.ok(signup.r.ok,signup.value?.error||JSON.stringify(signup.value));assert.equal(mail.at(-1).kind,'verify');const verified=await worker.fetch(new Request(mail.at(-1).url,{headers:{Origin:base,'CF-Connecting-IP':ip}}),env);assert.ok([200,302].includes(verified.status));const cookie=verified.headers.getSetCookie().map(v=>v.split(';')[0]).join('; ');assert.ok(cookie);const session=await call('/api/player/session',null,cookie);assert.ok(session.value.user);return {cookie,user:session.value.user};}
+ const call=async(path,body,cookie='',method=body?'POST':'GET')=>{if(body?.achievementId&&path==='/api/player/achievements/claim')body={achievementSeason:currentSeason(),...body};const r=await worker.fetch(new Request(base+path,{method,headers:{Origin:base,'X-Forwarded-For':ip,'CF-Connecting-IP':ip,...(cookie?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);let value;try{value=await r.clone().json();}catch{}return {r,value};};
+ async function account(email='commander@example.test',name='Commander'){const signup=await call('/api/auth/sign-up/email',{name,email,password:'test-password-for-fr010',callbackURL:base+'/'});assert.ok(signup.r.ok,signup.value?.error||JSON.stringify(signup.value));assert.equal(mail.at(-1).kind,'verify');const verified=await worker.fetch(new Request(mail.at(-1).url,{headers:{Origin:base,'CF-Connecting-IP':ip}}),env);assert.ok([200,302].includes(verified.status));const cookie=verified.headers.getSetCookie().map(v=>v.split(';')[0]).join('; ');assert.ok(cookie);const session=await call('/api/player/session',null,cookie);assert.ok(session.value.user);return {cookie,user:session.value.user,revision:session.value.profile.revision};}
  return {db,env,mail,call,account};
 }
+test('An email account changes its password with the current credential',async()=>{
+ const f=fixture();try{
+  const email='password-rotation@example.test',account=await f.account(email);
+  const oldPassword='test-password-for-fr010',newPassword='rotated-local-fixture-password';
+  const change=currentPassword=>f.call('/api/auth/change-password',{newPassword,currentPassword,revokeOtherSessions:true},account.cookie);
+  assert.equal((await change('not-the-current-fixture-password')).r.ok,false);
+  assert.equal((await change(oldPassword)).r.ok,true);
+  assert.equal((await f.call('/api/auth/sign-in/email',{email,password:oldPassword})).r.ok,false);
+  assert.equal((await f.call('/api/auth/sign-in/email',{email,password:newPassword})).r.ok,true);
+ }finally{f.db.sqlite.close();}
+});
 function storedEvidence(f,user,{faction='crown',champions=[],bosses=[],streak=0,highestWave=streak,campaign=false,outcome='abandoned',developer=false,epoch,startedAt,summary=true}={}){
  const marker=f.db.sqlite.prepare('SELECT id,completed_at FROM progression_resets').get(),g=new Game(currentFactionData(faction),{seed:42,runId:crypto.randomUUID(),accountId:user});
  g.progressionEpoch=epoch??marker.id;g.progress.champions=new Set(champions);g.progress.bosses=new Set(bosses);g.progress.bossKills=bosses.length;g.progress.streakBest=streak;g.progress.highestWave=highestWave;g.progress.campaign=campaign;g.developerMode=developer;
@@ -181,8 +220,8 @@ function storedEvidence(f,user,{faction='crown',champions=[],bosses=[],streak=0,
  f.db.sqlite.prepare('INSERT INTO fr010_runs(id,user_id,faction_id,ruleset,seed,snapshot_json,loadout_json,started_at,updated_at,outcome,highest_wave,progress_json) VALUES(?,?,?,?,42,?,\'{}\',?,?,?,?,?)').run(g.runId,user,faction,g.data.rulesetRevision,JSON.stringify(serializeRun(g)),startedAt??Math.max(Date.now(),marker.completed_at),Date.now(),outcome,highestWave,JSON.stringify(progress));return g;
 }
 
-test('global entitlement reconciliation preserves historical payments, receipts, purchases and exact scores',async()=>{
- const f=fixture();try{const a=await f.account(),user=a.user.id;
+test('global entitlement reconciliation preserves historical payments, receipts, purchases and exact scores',async(t)=>{
+ const f=openingSeasonFixture(t);try{const a=await f.account(),user=a.user.id;
   f.db.sqlite.prepare('UPDATE fr010_profiles SET balance=77,skills_json=?,equipped_json=? WHERE user_id=?').run('{"war-horn":1}','["war-horn"]',user);f.db.sqlite.prepare('UPDATE account_progression SET xp_total=887,credited_waves=19 WHERE user_id=?').run(user);
   const originals=[['boss:crown:host_10','crown',2,100],['boss:forge:host_10','forge',2,101],['streak:crown:10','crown',1,102],['streak:grove:10','grove',1,103],['boss-collection:forge','forge',5,104]];
   for(const row of originals)f.db.sqlite.prepare('INSERT INTO fr010_grants VALUES(?,?,?,?,?)').run(user,...row);
@@ -255,14 +294,14 @@ test('FR010 Guest creates no account runs and cannot buy or submit commands',asy
 });
 test('FR010 purchases, equip and reset use real transaction balances and idempotency',async()=>{
  const f=fixture();try{const a=await f.account();await f.call('/api/player/profile',null,a.cookie);f.db.sqlite.prepare('UPDATE fr010_profiles SET balance=100 WHERE user_id=?').run(a.user.id);
- const request={requestId:crypto.randomUUID(),revision:0,skill:'deep-refit'},one=await f.call('/api/player/purchase',request,a.cookie);assert.equal(one.value.balance,95);assert.equal(one.value.skills['deep-refit'],1);const again=await f.call('/api/player/purchase',request,a.cookie);assert.equal(again.value.balance,95);
+ const request={requestId:crypto.randomUUID(),revision:a.revision,skill:'deep-refit'},one=await f.call('/api/player/purchase',request,a.cookie);assert.equal(one.value.balance,95);assert.equal(one.value.skills['deep-refit'],1);const again=await f.call('/api/player/purchase',request,a.cookie);assert.equal(again.value.balance,95);
  const old=await f.call('/api/player/purchase',{...request,requestId:crypto.randomUUID()},a.cookie);assert.equal(old.r.status,409);
- const equip=await f.call('/api/player/equip',{requestId:crypto.randomUUID(),revision:1,equipped:['deep-refit']},a.cookie);assert.deepEqual(equip.value.equipped,['deep-refit']);
- const reset={requestId:crypto.randomUUID(),revision:2},done=await f.call('/api/player/reset',reset,a.cookie);assert.equal(done.value.balance,100);assert.deepEqual(done.value.skills,{});assert.equal((await f.call('/api/player/reset',reset,a.cookie)).value.balance,100);
+ const equip=await f.call('/api/player/equip',{requestId:crypto.randomUUID(),revision:one.value.revision,equipped:['deep-refit']},a.cookie);assert.deepEqual(equip.value.equipped,['deep-refit']);
+ const reset={requestId:crypto.randomUUID(),revision:equip.value.revision},done=await f.call('/api/player/reset',reset,a.cookie);assert.equal(done.value.balance,100);assert.deepEqual(done.value.skills,{});assert.equal((await f.call('/api/player/reset',reset,a.cookie)).value.balance,100);
  }finally{f.db.sqlite.close();}
 });
 test('FR010 concurrent purchases cannot spend the same balance twice',async()=>{
- const f=fixture();try{const a=await f.account();f.db.sqlite.prepare('UPDATE fr010_profiles SET balance=5 WHERE user_id=?').run(a.user.id);const answers=await Promise.all(['deep-refit','quartermaster'].map(skill=>f.call('/api/player/purchase',{requestId:crypto.randomUUID(),revision:0,skill},a.cookie)));assert.equal(answers.filter(x=>x.r.ok).length,1);const p=(await f.call('/api/player/profile',null,a.cookie)).value;assert.equal(p.balance,0);assert.equal(Object.keys(p.skills).length,1);}finally{f.db.sqlite.close();}
+ const f=fixture();try{const a=await f.account();f.db.sqlite.prepare('UPDATE fr010_profiles SET balance=5 WHERE user_id=?').run(a.user.id);const answers=await Promise.all(['deep-refit','quartermaster'].map(skill=>f.call('/api/player/purchase',{requestId:crypto.randomUUID(),revision:a.revision,skill},a.cookie)));assert.equal(answers.filter(x=>x.r.ok).length,1);const p=(await f.call('/api/player/profile',null,a.cookie)).value;assert.equal(p.balance,0);assert.equal(Object.keys(p.skills).length,1);}finally{f.db.sqlite.close();}
 });
 test('FR010 account runs cannot be stolen; canonical replay ignores forged client score',async()=>{
  const f=fixture();try{const a=await f.account(),b=await f.account('other@example.test','Other');const start=await f.call('/api/player/runs',{factionId:'crown'},a.cookie);assert.equal(start.r.status,201);const run=start.value.run,g=restoreRun(currentFactionData('crown'),run.snapshot);for(const[x,z]of [[18,18],[17,18],[19,18],[18,17],[18,19]])g.place(x,z);g.keep();g.startCombat();g.advanceTicks(600,{record:true});const body={batchId:crypto.randomUUID(),sequence:0,commands:g.journal,score:'999999999999'};assert.equal((await f.call(`/api/player/runs/${run.id}/commands`,body,b.cookie)).r.status,404);
@@ -296,7 +335,7 @@ test('FR010 two devices cannot append different commands at the same sequence',a
 });
 
 test('FR010 invalid four-slot equipment has a useful error and cannot alter the wallet',async()=>{
- const f=fixture();try{const a=await f.account();f.db.sqlite.prepare('UPDATE fr010_profiles SET skills_json=? WHERE user_id=?').run(JSON.stringify({'deep-refit':1,'recruitment-focus':1,'field-logistics':1,quartermaster:1}),a.user.id);const r=await f.call('/api/player/equip',{revision:0,requestId:crypto.randomUUID(),equipped:['deep-refit','recruitment-focus','field-logistics','quartermaster']},a.cookie);assert.equal(r.r.status,400);assert.match(r.value.error,/three/);assert.equal((await f.call('/api/player/profile',null,a.cookie)).value.revision,0);
+ const f=fixture();try{const a=await f.account();f.db.sqlite.prepare('UPDATE fr010_profiles SET skills_json=? WHERE user_id=?').run(JSON.stringify({'deep-refit':1,'recruitment-focus':1,'field-logistics':1,quartermaster:1}),a.user.id);const r=await f.call('/api/player/equip',{revision:a.revision,requestId:crypto.randomUUID(),equipped:['deep-refit','recruitment-focus','field-logistics','quartermaster']},a.cookie);assert.equal(r.r.status,400);assert.match(r.value.error,/three/);assert.equal((await f.call('/api/player/profile',null,a.cookie)).value.revision,a.revision);
  }finally{f.db.sqlite.close();}
 });
 
@@ -310,20 +349,41 @@ test('FR010 Google starts a real state-protected flow with basic identity scopes
  }finally{f.db.sqlite.close();}
 });
 
-test('FR010 Facebook starts a state-protected flow requesting only basic identity',async()=>{
- const f=fixture();try{Object.assign(f.env,{FACEBOOK_CLIENT_ID:'isolated-facebook-client',FACEBOOK_CLIENT_SECRET:'isolated-facebook-secret'});const result=await f.call('/api/auth/sign-in/social',{provider:'facebook',callbackURL:base+'/play/',disableRedirect:true});assert.equal(result.r.status,200,JSON.stringify(result.value));const url=new URL(result.value.url);assert.equal(url.hostname,'www.facebook.com');assert.equal(url.searchParams.get('redirect_uri'),base+'/api/auth/callback/facebook');assert.ok(url.searchParams.get('state'));assert.deepEqual(url.searchParams.get('scope').split(' ').sort(),['email','public_profile']);assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM user').get().n,0);}finally{f.db.sqlite.close();}
+test('FR010 rejects retired Facebook OAuth even when legacy credentials remain configured',async()=>{
+ const f=fixture();
+ try{
+  Object.assign(f.env,{FACEBOOK_CLIENT_ID:'isolated-facebook-client',FACEBOOK_CLIENT_SECRET:'isolated-facebook-secret'});
+  const login=await f.call('/api/auth/sign-in/social',{provider:'facebook',callbackURL:base+'/',disableRedirect:true});
+  assert.equal(login.r.status,404,JSON.stringify(login.value));
+  const callback=await f.call('/api/auth/callback/facebook');
+  const redirect=callback.r.headers.get('location');
+  assert.ok(callback.r.status>=400||redirect&&new URL(redirect,base).searchParams.has('error'));
+  assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM user').get().n,0);
+ }finally{f.db.sqlite.close();}
 });
 
-test('FR010 Facebook identity cannot access progress until email ownership is verified',async()=>{
- const f=fixture(),originalFetch=globalThis.fetch;try{
-  Object.assign(f.env,{FACEBOOK_CLIENT_ID:'isolated-facebook-client',FACEBOOK_CLIENT_SECRET:'isolated-facebook-secret'});
-  globalThis.fetch=async input=>{const url=new URL(String(input?.url||input));if(url.hostname==='graph.facebook.com'&&url.pathname==='/debug_token')return Response.json({data:{is_valid:true,app_id:f.env.FACEBOOK_CLIENT_ID,user_id:'isolated-facebook-subject'}});if(url.hostname==='graph.facebook.com'&&url.pathname==='/me')return Response.json({id:'isolated-facebook-subject',name:'Lina Example',email:'facebook@example.test',picture:{data:{url:'https://example.test/avatar'}}});throw Error('Unexpected provider request: '+url.origin+url.pathname);};
-  const login=await f.call('/api/auth/sign-in/social',{provider:'facebook',callbackURL:base+'/play/',idToken:{token:'isolated-facebook-token',accessToken:'isolated-facebook-token'}});
-  assert.equal(f.mail.at(-1)?.kind,'verify',JSON.stringify(login.value));
-  const row=f.db.sqlite.prepare('SELECT emailVerified FROM user WHERE email=?').get('facebook@example.test');assert.equal(row.emailVerified,0);
-  const cookie=login.r.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');assert.equal((await f.call('/api/player/profile',null,cookie)).r.status,401);
-  const verified=await worker.fetch(new Request(f.mail.at(-1).url,{headers:{Origin:base}}),f.env);const verifiedCookie=verified.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');assert.equal((await f.call('/api/player/session',null,verifiedCookie)).value.user.name,'Lina');assert.equal((await f.call('/api/player/profile',null,verifiedCookie)).r.status,200);
- }finally{globalThis.fetch=originalFetch;f.db.sqlite.close();}
+test('FR010 email recovery restores the same profile for a verified Facebook-only account',async()=>{
+ const f=fixture();
+ try{
+  const email='former-social@example.test',owner=await f.account(email);
+  f.db.sqlite.prepare("UPDATE account SET providerId='facebook',password=NULL WHERE userId=?").run(owner.user.id);
+  f.db.sqlite.prepare('UPDATE account_progression SET xp_total=311 WHERE user_id=?').run(owner.user.id);
+  const requested=await f.call('/api/auth/request-password-reset',{email,redirectTo:base+'/?reset=1'});
+  assert.equal(requested.r.status,200);
+  assert.equal(f.mail.at(-1).kind,'reset');
+  const link=await worker.fetch(new Request(f.mail.at(-1).url),f.env);
+  const token=new URL(link.headers.get('location'),base).searchParams.get('token');
+  const newPassword='legacy-account-new-password';
+  const reset=await f.call('/api/auth/reset-password',{token,newPassword});
+  assert.equal(reset.r.status,200,JSON.stringify(reset.value));
+  const login=await f.call('/api/auth/sign-in/email',{email,password:newPassword});
+  assert.equal(login.r.status,200,JSON.stringify(login.value));
+  const cookie=login.r.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ');
+  const session=(await f.call('/api/player/session',null,cookie)).value;
+  assert.equal(session.user.id,owner.user.id);
+  assert.equal(session.profile.xpTotal,311);
+  assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM user').get().n,1);
+ }finally{f.db.sqlite.close();}
 });
 
 test('XP API: Intermediate and Basic champions grant their own medals and XP once',async()=>{
@@ -427,8 +487,8 @@ test('Faction achievements: each thematic trio combines only matching-faction ve
  }finally{f.db.sqlite.close();}
 });
 
-test('Faction achievements: historical verified wave 50 and campaign flags backfill the existing campaign IDs without paying old victories twice',async()=>{
- const f=fixture();try{const a=await f.account(),user=a.user.id;storedEvidence(f,user,{highestWave:49,bosses:['host_50']});storedEvidence(f,user,{faction:'forge',highestWave:50,developer:true});storedEvidence(f,user,{faction:'grove',highestWave:50,epoch:'initial'});storedEvidence(f,user,{highestWave:50,outcome:'reset'});let p=(await f.call('/api/player/profile',null,a.cookie)).value;assert.ok(!p.eligible.some(r=>r.id.startsWith('campaign:')));assert.equal((await f.call('/api/player/achievements/claim',{requestId:crypto.randomUUID(),revision:p.revision,achievementId:'campaign:crown',highestWave:50,campaign:true},a.cookie)).r.status,409);
+test('Faction achievements: historical verified wave 50 and campaign flags backfill the existing campaign IDs without paying old victories twice',async(t)=>{
+ const f=openingSeasonFixture(t);try{const a=await f.account(),user=a.user.id;storedEvidence(f,user,{highestWave:49,bosses:['host_50']});storedEvidence(f,user,{faction:'forge',highestWave:50,developer:true});storedEvidence(f,user,{faction:'grove',highestWave:50,epoch:'initial'});storedEvidence(f,user,{highestWave:50,outcome:'reset'});let p=(await f.call('/api/player/profile',null,a.cookie)).value;assert.ok(!p.eligible.some(r=>r.id.startsWith('campaign:')));assert.equal((await f.call('/api/player/achievements/claim',{requestId:crypto.randomUUID(),revision:p.revision,achievementId:'campaign:crown',highestWave:50,campaign:true},a.cookie)).r.status,409);
   const requestId=crypto.randomUUID(),oldReceipt={receiptId:'achievement:campaign:crown',status:'confirmed',xpBefore:83,xpAfter:91,amount:8,levelBefore:4,levelAfter:4,newSkills:[]};f.db.sqlite.prepare("INSERT INTO fr010_grants VALUES(?,'campaign:crown','crown',5,123)").run(user);f.db.sqlite.prepare("INSERT INTO fr010_ledger VALUES(?,?,0,'claim','campaign:crown',123)").run(user,'request:'+requestId);f.db.sqlite.prepare("INSERT INTO fr010_ledger VALUES(?,'xp-claim:campaign:crown',0,'xp-claim',?,123)").run(user,JSON.stringify(oldReceipt));f.db.sqlite.prepare('UPDATE fr010_profiles SET balance=31 WHERE user_id=?').run(user);f.db.sqlite.prepare('UPDATE account_progression SET xp_total=91 WHERE user_id=?').run(user);
   storedEvidence(f,user,{highestWave:50});storedEvidence(f,user,{faction:'forge',highestWave:49,campaign:true});storedEvidence(f,user,{faction:'grove',highestWave:49,campaign:true,summary:false});p=(await f.call('/api/player/profile',null,a.cookie)).value;assert.deepEqual(p.eligible.filter(r=>r.id.startsWith('campaign:')).map(r=>[r.id,r.factionId,r.reward,r.xp]).sort(),[['campaign:forge','forge',5,8],['campaign:grove','grove',5,8]]);assert.equal(p.balance,31);assert.equal(p.xpTotal,91);
   const retry=await f.call('/api/player/achievements/claim',{requestId,revision:0,achievementId:'campaign:crown'},a.cookie);assert.deepEqual(retry.value.claimReceipt,oldReceipt);assert.equal(retry.value.balance,31);assert.equal(retry.value.xpTotal,91);assert.equal((await f.call('/api/player/achievements/claim',{requestId:crypto.randomUUID(),revision:p.revision,achievementId:'campaign:crown'},a.cookie)).value.balance,31);
@@ -456,7 +516,7 @@ test('achievement claims accept a stale UI revision without scanning historical 
   const a=await f.account(),user=a.user.id,data=currentFactionData('crown'),family=Object.entries(data.towers).find(([,u])=>u.advanced&&u.classification?.toLowerCase()==='intermediate')[0];
   storedEvidence(f,user,{champions:[family]});const before=(await f.call('/api/player/profile',null,a.cookie)).value,row=before.eligible.find(r=>r.id===`champion:crown:${family}`);assert.ok(row);
   f.db.sqlite.prepare('UPDATE fr010_profiles SET revision=revision+7 WHERE user_id=?').run(user);
-  const prepare=f.db.prepare,queries=[];f.db.prepare=query=>{queries.push(query);return prepare(query);};const background=[],body={requestId:crypto.randomUUID(),revision:before.revision,achievementId:row.id};
+  const prepare=f.db.prepare,queries=[];f.db.prepare=query=>{queries.push(query);return prepare(query);};const background=[],body={achievementSeason:before.achievementSeason,requestId:crypto.randomUUID(),revision:before.revision,achievementId:row.id};
   const response=await worker.fetch(new Request(base+'/api/player/achievements/claim',{method:'POST',headers:{Origin:base,Cookie:a.cookie,'Content-Type':'application/json'},body:JSON.stringify(body)}),f.env,{waitUntil:p=>background.push(p)});
   assert.equal(response.status,200);await Promise.all(background);assert.equal(background.length,1);const paid=await response.json();assert.equal(paid.balance,before.balance+row.reward);assert.equal(paid.xpTotal,before.xpTotal+row.xp);
   assert.ok(!queries.some(q=>/SELECT snapshot_json FROM fr010_runs/.test(q)),'Claims use already verified entitlements, not full historical reconciliation');
@@ -465,14 +525,115 @@ test('achievement claims accept a stale UI revision without scanning historical 
 });
 
 
-test('simultaneous end-screen and menu settlement retries share one verified result and XP payment',async()=>{
+test('wave 30 defeat shares one verified 5 XP payment and unlocks two boss chests across the result and menu',async()=>{
  const f=fixture(),store=new RunStore({indexedDB:new IDBFactory()});try{
   const a=await f.account(),created=(await f.call('/api/player/runs',{factionId:'crown'},a.cookie)).value.run,g=restoreRun(currentFactionData('crown'),created.snapshot);
-  g.round=11;g.completedWaves=10;g.progress.highestWave=10;g.progress.bosses=new Set(['host_10']);g.progress.bossKills=1;g.phase='ready';g.lives=1;g.startCombat();g.combat.spawnQueue=[];const enemy=g.combat.spawn('host_01');enemy.pathIndex=enemy.route.length;g.journal=[];
-  f.db.sqlite.prepare('UPDATE fr010_runs SET snapshot_json=?,highest_wave=10,progress_json=? WHERE id=?').run(JSON.stringify(serializeRun(g)),JSON.stringify({bosses:['host_10']}),g.runId);g.advanceTicks(1,{record:true});assert.equal(g.phase,'lost');let posts=0;
-  const player=new PlayerClient({store,fetcher:async(url,options={})=>{if(String(url).endsWith('/results')&&options.method==='POST')posts++;return (await f.call(String(url).replace('./api','/api'),options.body?JSON.parse(options.body):null,a.cookie)).r;}});player.user=a.user;player.online=true;player.progressionEpoch=g.progressionEpoch;player.profile=(await f.call('/api/player/profile',null,a.cookie)).value;await player.attach(g);
-  const results=await Promise.all(Array.from({length:5},()=>player.settleResult('end')));assert.equal(posts,0);assert.equal(new Set(results.map(r=>r.receiptId)).size,1);assert.equal(player.profile.xpTotal,2);assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM account_xp_receipts').get().n,1);assert.equal(await player.continuation(),null);
+  g.round=30;g.completedWaves=29;g.progress.highestWave=29;g.progress.bosses=new Set(['host_10','host_20']);g.progress.bossKills=2;g.phase='ready';g.lives=1;g.startCombat();g.combat.spawnQueue=[];const enemy=g.combat.spawn('host_01');enemy.pathIndex=enemy.route.length;g.journal=[];
+  f.db.sqlite.prepare('UPDATE fr010_runs SET snapshot_json=?,highest_wave=29,progress_json=? WHERE id=?').run(JSON.stringify(serializeRun(g)),JSON.stringify({bosses:['host_10','host_20']}),g.runId);
+  for(const tier of [1,2])f.db.sqlite.prepare("INSERT INTO artifact_chests(id,user_id,run_id,boss_spawn_id,boss_id,wave,tier,seed,status,earned_at) VALUES(?,?,?,?,?,?,?,?,?,?)").run(crypto.randomUUID(),a.user.id,g.runId,'earned-'+tier,'host_'+tier*10,tier*10,tier,42,'locked',Date.now());
+  g.advanceTicks(1,{record:true});assert.equal(g.phase,'lost');
+  let posts=0,release,arrived;const held=new Promise(resolve=>{release=resolve;}),requestStarted=new Promise(resolve=>{arrived=resolve;});const batches=[];
+  const player=new PlayerClient({store,fetcher:async(url,options={})=>{
+   const body=options.body?JSON.parse(options.body):null;
+   if(url.endsWith('/results')&&options.method==='POST')posts++;
+   if(url.endsWith('/commands')){batches.push(body.batchId);arrived();await held;}
+   return (await f.call(url.replace('./api','/api'),body,a.cookie)).r;
+  }});player.user=a.user;player.online=true;player.progressionEpoch=g.progressionEpoch;player.profile=(await f.call('/api/player/profile',null,a.cookie)).value;await player.attach(g);
+  const settlements=Array.from({length:5},()=>player.settleResult('end'));await requestStarted;
+  const local=await store.get(player.owner);
+  assert.equal(local.meta.result.phase,'lost');assert.equal(local.meta.result.wave,30);assert.equal(player.profile.xpTotal,0);
+  assert.equal(player.battleReceipt(g.runId),null);
+  assert.deepEqual(player.profile.artifacts.counts,[{tier:1,status:'locked',count:1},{tier:2,status:'locked',count:1}]);
+  release();
+  const results=await Promise.all(settlements);assert.equal(posts,0);assert.equal(batches.length,1);assert.equal(new Set(results.map(r=>r.receiptId)).size,1);assert.equal(player.profile.xpTotal,5);
+  assert.deepEqual(player.profile.artifacts.counts,[{tier:1,status:'ready',count:1},{tier:2,status:'ready',count:1}]);
+  assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM account_xp_receipts').get().n,1);assert.equal(await player.continuation(),null);
  }finally{store.close();f.db.sqlite.close();}
+});
+
+test('a new account defense opens while an older defeat is waiting for verification',async()=>{
+ const f=fixture(),store=new RunStore({indexedDB:new IDBFactory()});
+ let release;
+ try{
+  const a=await f.account();
+  const created=(await f.call('/api/player/runs',{factionId:'crown'},a.cookie)).value.run;
+  const old=restoreRun(currentFactionData('crown'),created.snapshot);
+  old.round=20;old.completedWaves=19;old.progress.highestWave=19;old.phase='ready';old.lives=1;old.startCombat();old.combat.spawnQueue=[];
+  const enemy=old.combat.spawn('host_01');enemy.pathIndex=enemy.route.length;old.journal=[];
+  f.db.sqlite.prepare('UPDATE fr010_runs SET snapshot_json=?,highest_wave=19 WHERE id=?').run(JSON.stringify(serializeRun(old)),old.runId);
+  old.advanceTicks(1,{record:true});assert.equal(old.phase,'lost');
+  const held=new Promise(resolve=>{release=resolve;});
+  const player=new PlayerClient({store,fetcher:async(url,options)=>{
+   if(url.endsWith(`/${old.runId}/commands`))await held;
+   return (await f.call(url.replace('./api','/api'),options.body?JSON.parse(options.body):null,a.cookie)).r;
+  }});
+  player.user=a.user;player.progressionEpoch=old.progressionEpoch;player.profile=(await f.call('/api/player/profile',null,a.cookie)).value;
+  await player.attach(old);
+  const pending=await store.batch(old.runId,1);
+  const context=await player.newRun('forge');
+  await player.attach(context.game,{...context,fresh:true});
+  assert.notEqual(context.game.runId,old.runId);assert.equal(player.profile.xpTotal,0);
+  assert.equal((await store.finished(a.user.id,old.runId)).meta.phase,'lost');
+  assert.deepEqual(await store.batch(old.runId,1),pending);
+  assert.equal(f.db.sqlite.prepare('SELECT outcome FROM fr010_runs WHERE id=?').get(old.runId).outcome,'verifying');
+  assert.equal(context.game.place(18,18),true);await player.flush();
+  assert.equal(player.sync.sequence,1);
+  release();
+  const receipt=await player.recoverFinishedRun({strict:true});
+  assert.equal(receipt.amount,2);
+  assert.equal(await store.finished(a.user.id,old.runId),null);
+  assert.equal((await store.get(a.user.id)).meta.runId,context.game.runId);
+  assert.equal((await f.call('/api/player/active',null,a.cookie)).value.run.id,context.game.runId);
+  assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM account_xp_receipts WHERE run_id=?').get(old.runId).n,1);
+ }finally{release?.();store.close();f.db.sqlite.close();}
+});
+
+test('server replay advances one immutable batch in checkpoints and pays only once after the final part',async()=>{
+ const f=fixture();try{
+  const a=await f.account(),data=currentFactionData('crown'),created=(await f.call('/api/player/runs',{factionId:'crown'},a.cookie)).value.run;
+  const g=restoreRun(data,created.snapshot);g.round=20;g.completedWaves=19;g.progress.highestWave=19;g.phase='ready';g.lives=1;g.startCombat();g.combat.spawnQueue=[];
+  const enemy=g.combat.spawn('host_01');enemy.recharge=0;enemy.pathIndex=enemy.route.length;
+  f.db.sqlite.prepare('UPDATE fr010_runs SET snapshot_json=?,highest_wave=19 WHERE id=?').run(JSON.stringify(serializeRun(g)),g.runId);
+  f.db.sqlite.prepare("INSERT INTO artifact_chests(id,user_id,run_id,boss_spawn_id,boss_id,wave,tier,seed,status,earned_at) VALUES(?,?,?,?,?,?,?,?,?,?)").run(crypto.randomUUID(),a.user.id,g.runId,41,'host_10',10,1,42,'locked',Date.now());
+  const path=`/api/player/runs/${g.runId}/commands`,body={batchId:crypto.randomUUID(),sequence:0,replayLimit:8,commands:[...Array.from({length:4},()=>({action:'select',args:[null]})),{action:'advance',ticks:1}]};
+  for(let i=0;i<4;i++){
+   const r=await f.call(path,body,a.cookie);assert.equal(r.r.status,200,JSON.stringify(r.value));assert.deepEqual(r.value,{batchId:body.batchId,pending:true});
+   assert.equal(f.db.sqlite.prepare('SELECT sequence FROM fr010_runs WHERE id=?').get(g.runId).sequence,0);
+   assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM account_xp_receipts').get().n,0);
+   assert.equal(f.db.sqlite.prepare('SELECT status FROM artifact_chests').get().status,'locked');
+  }
+  const result=await f.call(path,body,a.cookie);assert.equal(result.r.status,200,JSON.stringify(result.value));assert.equal(result.value.outcome,'lost');assert.equal(result.value.receipts[0].amount,2);
+  assert.equal((await f.call(path,body,a.cookie)).value.receipts[0].receiptId,result.value.receipts[0].receiptId);
+  assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM account_xp_receipts').get().n,1);
+  assert.equal(f.db.sqlite.prepare('SELECT status FROM artifact_chests').get().status,'ready');
+  assert.equal(f.db.sqlite.prepare('SELECT COUNT(*) n FROM fr010_replay_work').get().n,0);
+ }finally{f.db.sqlite.close();}
+});
+
+test('checkpointed combat reaches the same state as continuous replay and a closed run stops accepting that batch',async()=>{
+ const f=fixture();try{
+  const a=await f.account(),data=currentFactionData('crown'),created=(await f.call('/api/player/runs',{factionId:'crown'},a.cookie)).value.run;
+  const game=restoreRun(data,created.snapshot);
+  game.towers.push({id:1,family:'archer',tier:1,state:'active',x:6,z:17,attackClock:0});
+  game.phase='ready';game.startCombat();
+  const initial=serializeRun(game);
+  f.db.sqlite.prepare('UPDATE fr010_runs SET snapshot_json=? WHERE id=?').run(JSON.stringify(initial),game.runId);
+  const path=`/api/player/runs/${game.runId}`,commands=[{action:'advance',ticks:120}],body={batchId:crypto.randomUUID(),sequence:0,replayLimit:17,commands};
+  const expected=replayCommands(restoreRun(data,initial),commands);
+  for(let i=0;i<8;i++){
+   const r=await f.call(path+'/commands',body,a.cookie);assert.equal(r.r.status,200,JSON.stringify(r.value));
+   assert.equal(!!r.value.pending,i<7);
+  }
+  const row=f.db.sqlite.prepare('SELECT snapshot_json FROM fr010_runs WHERE id=?').get(game.runId),actual=restoreRun(data,JSON.parse(row.snapshot_json));
+  assert.equal(actual.rng.getState(),expected.rng.getState());
+  assert.equal(actual.combat.elapsed,expected.combat.elapsed);
+  assert.equal(actual.scoreExact,expected.scoreExact);
+  assert.deepEqual(JSON.parse(JSON.stringify(actual.combat.enemies)),JSON.parse(JSON.stringify(expected.combat.enemies)));
+  f.db.sqlite.prepare("UPDATE fr010_runs SET outcome='closed' WHERE id=?").run(game.runId);
+  assert.equal((await f.call(path+'/commands',body,a.cookie)).r.status,410);
+  assert.equal((await f.call(path+'/results',null,a.cookie)).r.status,410);
+  assert.equal((await f.call('/api/player/active',null,a.cookie)).value.run,null);
+ }finally{f.db.sqlite.close();}
 });
 
 test('skill mastery is verified on the rank III purchase, manually paid once, and survives refunds without farming',async()=>{
@@ -495,10 +656,129 @@ test('skill mastery is verified on the rank III purchase, manually paid once, an
   p=(await f.call('/api/player/profile',null,a.cookie)).value;const retry=(await f.call('/api/player/achievements/claim',{...claim,requestId:crypto.randomUUID()},a.cookie)).value;assert.equal(retry.balance,p.balance);assert.equal(retry.xpTotal,p.xpTotal);
  }finally{f.db.sqlite.close();}
 });
-test('existing fully purchased skills backfill mastery eligibility without automatically paying medals or XP',async()=>{
- const f=fixture();try{const a=await f.account(),user=a.user.id;f.db.sqlite.prepare('UPDATE fr010_profiles SET skills_json=? WHERE user_id=?').run('{"quartermaster":3,"deep-refit":2}',user);
+test('existing fully purchased skills backfill mastery eligibility without automatically paying medals or XP',async(t)=>{
+ const f=openingSeasonFixture(t);try{const a=await f.account(),user=a.user.id;f.db.sqlite.prepare('UPDATE fr010_profiles SET skills_json=? WHERE user_id=?').run('{"quartermaster":3,"deep-refit":2}',user);
   const p=(await f.call('/api/player/profile',null,a.cookie)).value;assert.equal(p.balance,0);assert.equal(p.xpTotal,0);assert.deepEqual(p.eligible.filter(g=>g.id.startsWith('skill-mastery:')).map(g=>[g.id,g.reward,g.xp]),[['skill-mastery:global:quartermaster',3,5]]);assert.equal(p.grants.length,0);
   assert.equal((await f.call('/api/player/profile',null,a.cookie)).value.revision,p.revision);
   assert.equal((await f.call('/api/player/achievements/claim',{requestId:crypto.randomUUID(),revision:p.revision,achievementId:'skill-mastery:global:deep-refit'},a.cookie)).r.status,409);
+ }finally{f.db.sqlite.close();}
+});
+
+function checkpointFixture(run,wave,phase,defeated){
+ const game=restoreRun(currentFactionData(run.factionId),run.snapshot);
+ game.round=wave;game.phase=phase;game.completedWaves=wave-1;
+ game.progress.highestWave=game.completedWaves;game.progress.kills=250;
+ for(const n of defeated){const id=n+100,bossId='host_'+n;game.artifactState.loot[id]={spawnId:id,bossId,wave:n};game.progress.bosses.add(bossId);game.progress.bossKills++;}
+ game.scoreExact='122000';return serializeRun(game);
+}
+test('Checkpoint: boss rewards and terminal score are accepted once without replaying commands',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const owner=await f.account();
+  const created=await f.call('/api/player/runs',{factionId:'crown',checkpointProtocol:1,artifactVersion:4},owner.cookie);
+  assert.equal(created.r.status,201,JSON.stringify(created.value));const run=created.value.run;
+  const path='/api/player/runs/'+run.id+'/checkpoint';
+  const boss={batchId:crypto.randomUUID(),sequence:0,snapshot:checkpointFixture(run,40,'combat',[10,20,30,40])};
+  const first=await f.call(path,boss,owner.cookie);
+  assert.equal(first.r.status,200,JSON.stringify(first.value));assert.equal(first.value.sequence,1);
+  assert.equal(first.value.profile.artifacts.chests.filter(c=>c.runId===run.id).length,4);
+  const old=await f.call('/api/player/runs/'+run.id+'/commands',{batchId:crypto.randomUUID(),sequence:1,commands:[]},owner.cookie);
+  assert.equal(old.r.status,409);
+  const terminal={batchId:crypto.randomUUID(),sequence:1,snapshot:checkpointFixture(run,49,'lost',[10,20,30,40])};
+  const a=await f.call(path,terminal,owner.cookie);
+  assert.equal(a.r.status,200,JSON.stringify(a.value));assert.equal(a.value.highestWave,48);assert.equal(a.value.score,'122000');
+  assert.equal(a.value.receipts.find(r=>r.kind==='end').amount,8);
+  assert.equal(a.value.profile.artifacts.chests.filter(c=>c.runId===run.id&&c.status==='ready').length,4);
+  const b=await f.call(path,terminal,owner.cookie);
+  assert.equal(b.r.status,200,JSON.stringify(b.value));assert.equal(b.value.profile.xpTotal,a.value.profile.xpTotal);
+  assert.equal(b.value.profile.artifacts.chests.filter(c=>c.runId===run.id).length,4);
+  const hall=await f.call('/api/player/hall?season=current');assert.ok(hall.value.top.some(r=>r.id===run.id));
+ }finally{f.db.sqlite.close();}
+});
+test('Checkpoint: a previously stuck terminal save can recover, while default runs still reject ordinary checkpoints',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const a=await f.account();
+  const run=(await f.call('/api/player/runs',{factionId:'forge',artifactVersion:4},a.cookie)).value.run;
+  const path='/api/player/runs/'+run.id+'/checkpoint',snapshot=checkpointFixture(run,49,'lost',[10,20,30,40]);
+  const b={batchId:crypto.randomUUID(),sequence:0,snapshot};
+  assert.equal((await f.call(path,b,a.cookie)).r.status,409);
+  const r=await f.call(path,{...b,recover:true},a.cookie);
+  assert.equal(r.r.status,200,JSON.stringify(r.value));assert.ok(r.value.receipts.find(x=>x.kind==='end'));
+  assert.ok(r.value.profile.eligible.some(x=>x.id==='boss:global:host_40'));
+ }finally{f.db.sqlite.close();}
+});
+test('Checkpoint recovery returns the existing receipt if the server saved the final result but the client did not receive confirmation',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const owner=await f.account();
+  const run=(await f.call('/api/player/runs',{factionId:'crown',checkpointProtocol:1,artifactVersion:4},owner.cookie)).value.run;
+  const path='/api/player/runs/'+run.id+'/checkpoint',snapshot=checkpointFixture(run,49,'lost',[10,20,30,40]);
+  const first=(await f.call(path,{batchId:crypto.randomUUID(),sequence:0,snapshot},owner.cookie)).value;
+  const retry=await f.call(path,{batchId:crypto.randomUUID(),sequence:0,snapshot,recover:true},owner.cookie);
+  assert.equal(retry.r.status,200,JSON.stringify(retry.value));assert.equal(retry.value.sequence,first.sequence);
+  assert.deepEqual(retry.value.receipts,first.receipts);assert.equal(retry.value.profile.xpTotal,first.profile.xpTotal);
+  assert.equal(retry.value.profile.artifacts.chests.filter(c=>c.runId===run.id).length,4);
+ }finally{f.db.sqlite.close();}
+});
+
+test('Checkpoint campaign completion and Endless finish share one ranked run and only pay the remaining rewards',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const owner=await f.account();
+  const run=(await f.call('/api/player/runs',{factionId:'crown',checkpointProtocol:1,artifactVersion:4},owner.cookie)).value.run;
+  const path='/api/player/runs/'+run.id+'/checkpoint';
+  const snapshot=(wave,phase,extra)=>{
+   const s=checkpointFixture(run,wave,phase,[10,20,30,40,50]);
+   const progress=s.graph.nodes[s.graph.nodes[s.graph.root.r].value.progress.r].value;
+   progress.campaign=true;Object.assign(progress,extra);return s;
+  };
+  const campaign={batchId:crypto.randomUUID(),sequence:0,snapshot:snapshot(51,'build',{})};
+  const first=(await f.call(path,campaign,owner.cookie)).value;
+  assert.equal(first.receipts[0].kind,'campaign');assert.equal(first.receipts[0].amount,10);
+  f.env.PLAYER_CHECKPOINTS='false';
+  const end={batchId:crypto.randomUUID(),sequence:1,snapshot:snapshot(52,'lost',{})};
+  const finished=(await f.call(path,end,owner.cookie)).value;
+  assert.equal(finished.receipts.find(r=>r.kind==='end').amount,0);
+  assert.equal(finished.profile.xpTotal,10);assert.equal(finished.profile.artifacts.chests.filter(c=>c.runId===run.id).length,5);
+  assert.deepEqual((await f.call(path,end,owner.cookie)).value.receipts,finished.receipts);
+  const hall=(await f.call('/api/player/hall?season=current')).value;assert.equal(hall.top.filter(r=>r.id===run.id).length,1);
+ }finally{f.db.sqlite.close();}
+});
+
+test('Endless journals credit both distinct boss spawns once and retain the old wave rules for existing saves',async()=>{
+ const f=fixture();f.env.PLAYER_CHECKPOINTS='true';
+ try{
+  const owner=await f.account();
+  const run=(await f.call('/api/player/runs',{factionId:'crown',checkpointProtocol:1,artifactVersion:4,endlessRulesVersion:2},owner.cookie)).value.run;
+  const data=currentFactionData('crown'),game=restoreRun(data,checkpointFixture(run,60,'lost',[10,20,30,40,50]));
+  const legacy={...run.snapshot};delete legacy.endlessRulesVersion;
+  const old=restoreRun(data,legacy);old.round=60;
+  assert.equal(old.wave.groups.reduce((n,g)=>n+g.count,0),28);
+  assert.equal(game.wave.groups.reduce((n,g)=>n+g.count,0),50);
+  game.progress.campaign=true;
+  const bossId=game.wave.groups.find(g=>data.enemies[g.type].boss).type;
+  for(const spawnId of [600,601]){
+   game.artifactState.loot[spawnId]={spawnId,bossId,wave:60};
+   game.progress.bosses.add(bossId);game.progress.bossKills++;
+  }
+  const route='/api/player/runs/'+run.id+'/checkpoint';
+  const batch={batchId:crypto.randomUUID(),sequence:0,snapshot:serializeRun(game)};
+  const first=await f.call(route,batch,owner.cookie);
+  assert.equal(first.r.status,200,JSON.stringify(first.value));
+  assert.equal(first.value.profile.artifacts.chests.filter(c=>c.runId===run.id&&c.wave===60).length,2);
+  assert.deepEqual((await f.call(route,batch,owner.cookie)).value.receipts,first.value.receipts);
+ }finally{f.db.sqlite.close();}
+});
+
+test('bug report stores typed feedback once and keeps the original on conflicting retry',async()=>{
+ const f=fixture();
+ try{
+  const report={id:crypto.randomUUID(),message:'The rewards panel disappeared.',version:'0.9.5'};
+  assert.equal((await f.call('/api/bug-reports',report)).r.status,201);
+  assert.equal((await f.call('/api/bug-reports',report)).r.status,200);
+  assert.equal((await f.call('/api/bug-reports',{...report,message:'Different feedback.'})).r.status,409);
+  assert.equal((await f.call('/api/bug-reports',{...report,message:' '})).r.status,400);
+  assert.equal(f.db.sqlite.prepare('SELECT message FROM bug_reports WHERE id=?').get(report.id).message,report.message);
  }finally{f.db.sqlite.close();}
 });

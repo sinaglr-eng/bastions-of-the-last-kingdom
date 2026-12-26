@@ -14,6 +14,7 @@ import {CHAMPION_AURA_COLORS,createChampionAura,animateChampionAura,disposeChamp
 import {applyDefenderClassificationScale,defenderClassificationMultiplier,defenderPresentationMultiplier} from '../game/render/defender-classification-scale.js';
 import {BATTLEFIELD_UNIT_SCALE,scaleBattlefieldUnit,animateBattlefieldIdleScale} from '../game/render/battlefield-scale.js';
 import {rankAdornment,rankColor,animateRank,disposeRankAdornment} from '../game/render/ranks.js';
+import {foundryLevel,foundryDeckHeight} from '../game/render/bronze-foundry.js';
 import {WALL_DECK_HEIGHT} from '../game/render/walls.js';
 import {disposeGeometricResources} from '../game/render/geometric-resources.js';
 import {cloneDefenderTemplate,disposeDefenderInstance} from '../game/render/defender-assets.js';
@@ -62,11 +63,11 @@ verify('FR008 actual reserved-model sync omits rings for all 144 basic ranks and
       f.field.sync();let model=f.field.models.get(1);assert.ok(model);
       if(profile.advanced){champions++;const aura=createChampionAura(family);assert.ok(aura);ensureColors(aura,family==='archangel'?'#ffe5a3':expectedColors[championClassification(family)]);disposeChampionAura(aura);}
       else{
-        basics++;assert.equal(model.aura,null);const ringGeometries=[];model.actor.traverse(o=>{if(o.geometry?.type==='RingGeometry')ringGeometries.push(o.geometry);});assert.equal(ringGeometries.length,0,`${family} ${tier}`);
+        basics++;assert.equal(model.actor.getObjectByName('Champion classification aura'),undefined);const ringGeometries=[];model.actor.traverse(o=>{if(o.geometry?.type==='RingGeometry')ringGeometries.push(o.geometry);});assert.equal(ringGeometries.length,0,`${family} ${tier}`);
         assert.equal(!!model.actor.getObjectByName('Mythic aura'),tier===6);
       }
-      unit.state='reserved';unit.x=11;f.field.sync();model=f.field.models.get(1);assert.ok(model.actor);assert.equal(model.aura,null);
-      unit.state='ruin';f.field.sync();assert.equal(f.field.models.get(1).aura,null);
+      unit.state='reserved';unit.x=11;f.field.sync();model=f.field.models.get(1);assert.ok(model.actor);assert.equal(model.actor.getObjectByName('Champion classification aura'),undefined);
+      unit.state='ruin';f.field.sync();assert.equal(f.field.models.get(1).actor.getObjectByName('Champion classification aura'),undefined);
       f.game.towers=[];f.field.sync();assert.equal(f.field.models.size,0);
     }finally{f.close();}
   }
@@ -114,22 +115,26 @@ verify('ordinary ranks I–VI have no underfoot ring and retain separate Mythic 
   }
 }));
 
-verify('actual Battlefield sync creates classification aura only for active champions and keeps the wall deck fixed',()=>{
+verify('actual Battlefield sync omits classification auras in every state and seats each class at its deck',()=>{
   const units=['active','draft','reserved','ruin'].map((state,index)=>({id:index+1,family:'highking',tier:1,state,x:8+index*2,z:10,kills:0,cooldown:0})),f=fixture(units);
-  try{f.field.sync();for(const unit of units){const model=f.field.models.get(unit.id);assert.equal(!!model.aura,unit.state==='active');assert.equal(model.actor.position.y,['active','reserved'].includes(unit.state)?WALL_DECK_HEIGHT:0);if(unit.state==='ruin'){assert.equal(model.actor.userData.classificationScale,undefined);near(model.actor.scale.x,1);}else near(model.actor.scale.x,BATTLEFIELD_UNIT_SCALE*1.21);if(unit.state==='reserved')assert.equal(model.attack,null);if(model.aura)ensureColors(model.aura,expectedColors.Advanced);}}
+  try{f.field.sync();for(const unit of units){const model=f.field.models.get(unit.id);assert.equal(model.actor.getObjectByName('Champion classification aura'),undefined);assert.equal(model.actor.position.y,unit.state==='ruin'?0:foundryDeckHeight(foundryLevel(unit.family)));if(unit.state==='ruin'){assert.equal(model.actor.userData.classificationScale,undefined);near(model.actor.scale.x,1);}else near(model.actor.scale.x,BATTLEFIELD_UNIT_SCALE*1.21);if(unit.state==='reserved')assert.equal(model.attack,null);}}
   finally{f.close();}
 });
 
-verify('actual active-to-reserved-to-active-to-ruin lifecycle disposes each classification aura exactly once',()=>{
+verify('a Secret champion remains free of class effects through each battlefield state transition',()=>{
   const unit={id:7,family:'ladyclaire',tier:1,state:'active',x:10,z:10,kills:0,cooldown:0},f=fixture([unit]);
-  try{f.field.sync();const first=f.field.models.get(7).aura,firstEvents=monitor(first);unit.state='reserved';f.field.sync();assert.equal(f.field.models.get(7).aura,null);assert.equal(first.parent,null);for(const count of firstEvents.values())assert.equal(count,1);
-    unit.state='draft';f.field.sync();assert.equal(f.field.models.get(7).aura,null);unit.state='active';f.field.sync();const second=f.field.models.get(7).aura,secondEvents=monitor(second);assert.notEqual(second,first);ensureColors(second,expectedColors.Secret);unit.state='ruin';f.field.sync();assert.equal(f.field.models.get(7).aura,null);for(const count of secondEvents.values())assert.equal(count,1);disposeChampionAura(first);disposeChampionAura(second);for(const count of [...firstEvents.values(),...secondEvents.values()])assert.equal(count,1);
+  try{
+    for(const state of ['active','reserved','draft','active','ruin']){
+      unit.state=state;
+      f.field.sync();
+      assert.equal(f.field.models.get(7).actor.getObjectByName('Champion classification aura'),undefined);
+    }
   }finally{f.close();}
 });
 
 verify('actual ordinary rank VI survives appearance scaling and is released on world rebuild or removal',()=>withCanvas(()=>{
   const unit={id:8,family:'soldier',tier:6,state:'active',x:10,z:10,kills:0,cooldown:0},f=fixture([unit]);
-  try{f.field.sync();const original=f.field.models.get(8).actor.getObjectByName('Mythic aura'),events=monitor(original);assert.ok(original);unit.state='reserved';f.field.sync();for(const count of events.values())assert.equal(count,1);assert.equal(original.parent,null);const replacement=f.field.models.get(8).actor.getObjectByName('Mythic aura'),replacementEvents=monitor(replacement);assert.ok(replacement);assert.equal(f.field.models.get(8).aura,null);f.game.towers=[];f.field.sync();assert.equal(f.field.models.size,0);for(const count of replacementEvents.values())assert.equal(count,1);}
+  try{f.field.sync();const original=f.field.models.get(8).actor.getObjectByName('Mythic aura'),events=monitor(original);assert.ok(original);unit.state='reserved';f.field.sync();for(const count of events.values())assert.equal(count,1);assert.equal(original.parent,null);const replacement=f.field.models.get(8).actor.getObjectByName('Mythic aura'),replacementEvents=monitor(replacement);assert.ok(replacement);assert.equal(f.field.models.get(8).actor.getObjectByName('Champion classification aura'),undefined);f.game.towers=[];f.field.sync();assert.equal(f.field.models.size,0);for(const count of replacementEvents.values())assert.equal(count,1);}
   finally{f.close();}
 }));
 
@@ -156,15 +161,15 @@ verify('the actual Atelier model cleanup releases owned rank and classification 
   assert.equal(result.model,null);assert.equal(result.modelAura,null);assert.equal(model.parent,null);assert.equal(shotsCleared,1);for(const count of [...owned.values(),...classification.values()])assert.equal(count,1);for(const count of shared.values())assert.equal(count,0);geometry.dispose();material.dispose();
 }));
 
-verify('actual Battlefield disposal releases both private aura systems before the cached model resources',()=>withCanvas(()=>{
+verify('actual Battlefield disposal releases the private mythic rank effect before the cached model resources',()=>withCanvas(()=>{
   const units=[{id:8,family:'soldier',tier:6,state:'active',x:10,z:10,kills:0,cooldown:0},{id:9,family:'ladyclaire',tier:1,state:'active',x:12,z:10,kills:0,cooldown:0}],f=fixture(units),previousWindow=globalThis.window;
   const noop={dispose(){}};globalThis.window={removeEventListener(){}};document.removeEventListener=()=>{};
   try{
-    f.field.sync();const mythic=f.field.models.get(8).actor.getObjectByName('Mythic aura'),classification=f.field.models.get(9).aura,rankEvents=monitor(mythic),auraEvents=monitor(classification);let textureDisposals=0;mythic.children.find(node=>node.isSprite).material.map.addEventListener('dispose',()=>textureDisposals++);
+    f.field.sync();const mythic=f.field.models.get(8).actor.getObjectByName('Mythic aura'),rankEvents=monitor(mythic);let textureDisposals=0;mythic.children.find(node=>node.isSprite).material.map.addEventListener('dispose',()=>textureDisposals++);
     Object.assign(f.field,{disposed:false,defenderLoader:noop,enemyLoader:noop,combatEffects:noop,combatStatusVfx:noop,enemyAbilityEffects:noop,enemyConcealmentEffects:noop,clearCorpses(){},meadow:noop,enemyTemplates:new Map(),effects:[],unsubscribe(){},resizeObserver:{disconnect(){}},controls:noop,renderer:noop});for(const name of ['supportEffects','commandMoveEffects','reservedDefenderEffects','draftMarkers','maze'])f.field[name].dispose=()=>{};
     f.field.enemySelectionRing=new THREE.Mesh(new THREE.RingGeometry(.3,.4,4),new THREE.MeshBasicMaterial());f.field.imported.set('fixture',f.source);
-    const geometry=f.source.children[0].geometry;let sourceDisposals=0;geometry.addEventListener('dispose',()=>{sourceDisposals++;for(const count of [...rankEvents.values(),...auraEvents.values()])assert.equal(count,1);});
-    f.field.dispose();assert.equal(f.field.disposed,true);assert.equal(f.field.models.size,0);assert.equal(sourceDisposals,1);for(const count of [...rankEvents.values(),...auraEvents.values()])assert.equal(count,1);assert.equal(textureDisposals,0);
+    const geometry=f.source.children[0].geometry;let sourceDisposals=0;geometry.addEventListener('dispose',()=>{sourceDisposals++;for(const count of rankEvents.values())assert.equal(count,1);});
+    f.field.dispose();assert.equal(f.field.disposed,true);assert.equal(f.field.models.size,0);assert.equal(sourceDisposals,1);for(const count of rankEvents.values())assert.equal(count,1);assert.equal(textureDisposals,0);
   }finally{if(previousWindow===undefined)delete globalThis.window;else globalThis.window=previousWindow;f.close();}
 }));
 

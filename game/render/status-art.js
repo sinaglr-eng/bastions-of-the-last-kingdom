@@ -3,6 +3,7 @@ import {siteUrl} from '../site-url.js';
 
 const custom=id=>'war-table/ui-icons/'+id+'.webp';
 const status=id=>custom('status-'+id);
+const auraKeys=new Set(['haste','damage','range','controlResistance','trueStrike']);
 const glyphs={
  clock:'hud-generated/time.webp',blade:'commander-generated/skill-blood-wrath.webp',
  arrows:'commander-generated/skill-extended-range.webp',shield:'commander-feedback/basic-defenders.webp',
@@ -12,7 +13,7 @@ const glyphs={
  flame:custom('fire'),brokenShield:status('fractured-shield'),cross:status('healing-blocked')
 };
 export function supportArtwork(glyph,key){
- const asset=key==='poison'?custom('flask'):glyphs[glyph]||glyphs.target;
+ const asset=auraKeys.has(key)?`war-table/ui-icons/aura-${key.toLowerCase()}.svg`:key==='poison'?custom('flask'):key==='physicalPass'?status('physical-ward'):glyphs[glyph]||glyphs.target;
  return siteUrl('assets/ui/'+asset);
 }
 

@@ -71,7 +71,8 @@ test('all factions expose and earn the same boss and streak milestones, with fac
  for(const faction of factions){
   const data=currentFactionData(faction),catalog=achievementCatalog(data,{streakBest:70});
   const shared=catalog.filter(row=>isSharedAchievement(row.id));
-  assert.equal(shared.length,5+1+8+11+1);for(const row of shared)assert.equal(row.factionId,null);
+  assert.equal(shared.filter(row=>row.kind==='set').length,8);
+  assert.equal(shared.length,5+1+8+11+1+8);for(const row of shared)assert.equal(row.factionId,null);
   assert.equal(shared.find(row=>row.kind==='kills').id,'kills:global:100');
   const comparable=shared.map(({id,reward,xp,target})=>({id,reward,xp,target}));
   if(expected)assert.deepEqual(comparable,expected);else expected=comparable;

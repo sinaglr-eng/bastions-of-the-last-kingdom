@@ -1,0 +1,463 @@
+@font-face{font-family:"Crimson Pro";src:url("/assets/ui/war-table/chronicle/crimson-pro.ttf") format("truetype");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Crimson Pro";src:url("/assets/ui/war-table/chronicle/crimson-pro-italic.ttf") format("truetype");font-style:italic;font-weight:200 900;font-display:swap}
+:root{--rc-type:"Crimson Pro",Georgia,serif;--rc-paper:#f7edda;--rc-ink:#193426;--rc-gold:#b69556;--rc-rule:#c5af7f;--rc-green:#15382a;--rc-texture:url("/assets/ui/war-table/chronicle/vellum.webp");--rc-star:url("/assets/ui/war-table/chronicle/star-rule.webp")}
+#main-menu.rc-menu,.rc-auth,.artifact-forge,.artifact-confirm,.skills-picker,.war-confirm,.rc-result{font:400 18px/1.32 var(--rc-type);color:var(--rc-ink);--war-serif:var(--rc-type);--war-sans:var(--rc-type)}
+#main-menu.rc-menu :is(h1,h2,h3,h4,h5,p,li,label,small,b,strong,em,span,button,select,input,dt,dd,summary,th,td,time,a),.rc-result *,.artifact-forge :is(h2,h3,p,button,input,select),.artifact-confirm *,.skills-picker *{font-family:var(--rc-type)!important;font-variant:normal;letter-spacing:normal}
+#main-menu.rc-menu{padding:0 clamp(0px,2vw,32px);background:#122a20}
+#main-menu.rc-menu .menu-shell.war-shell{--gutter:clamp(16px,3vw,48px);width:min(100%,1480px);min-height:100%;padding:0 var(--gutter) 18px;border:1px solid var(--rc-gold);border-radius:0;background:var(--rc-paper) var(--rc-texture) center/740px auto;color:var(--rc-ink);box-shadow:0 0 35px #06130f55}
+#main-menu.rc-menu .menu-shell .menu-header{display:grid;grid-template-columns:minmax(140px,21%) 1fr auto;align-items:center;gap:clamp(8px,1.4vw,20px);margin:0 calc(-1 * var(--gutter)) clamp(18px,2.2vw,32px);padding:12px var(--gutter);min-height:76px;border:0;border-bottom:2px solid #bc9653;background:linear-gradient(100deg,#112e21,#143b2c 64%,#0e2c20);box-shadow:none;overflow:visible}
+#main-menu.rc-menu .homeland-horizon,#main-menu.rc-menu .menu-header::before,#main-menu.rc-menu .menu-header::after{display:none}
+#main-menu.rc-menu .war-brand img{height:clamp(55px,5.4vw,78px);max-width:240px;object-position:left center}
+#main-menu.rc-menu .menu-header .war-main-nav{gap:clamp(4px,1vw,16px);justify-content:center}
+#main-menu.rc-menu .menu-header .war-main-nav button{position:relative;text-shadow:none;font-size:clamp(16px,1.65vw,25px);padding:5px clamp(5px,.8vw,12px);min-height:38px;border:0;border-radius:4px;color:#fff5dc;font-weight:640;background:none;box-shadow:none}
+#main-menu.rc-menu .war-main-nav button+button::before{content:"";position:absolute;left:calc(-.5vw - 1px);height:55%;width:1px;top:22%;background:#ae916055}
+#main-menu.rc-menu .war-main-nav button[aria-current=page]{background:#f4dfa4;color:#183627;border:1px solid #c7a25d;box-shadow:inset 0 1px #fff5d7}
+#main-menu.rc-menu .war-main-nav button[aria-current=page]::after{content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);width:8px;height:8px;background:#d3a345;border:1px solid #ab823b;transform:rotate(45deg)}
+#main-menu.rc-menu .menu-header .menu-rank-link{width:auto;padding:0 4px;border:0;background:none;box-shadow:none}
+.rc-identity{display:flex;align-items:center;gap:8px;text-align:left;font-size:18px;line-height:1.05}
+.rc-identity>img{width:48px;height:48px;object-fit:cover;object-position:center 22%;border-radius:50%;outline:1px solid #bc9653}.rc-identity small{display:block;font-size:.8em}
+#main-menu.rc-menu .war-title{margin:10px 0 18px;padding:0;border:0;background:none}
+#main-menu.rc-menu .war-title h1{font-size:clamp(31px,3.9vw,54px);font-weight:660;line-height:1.05;text-transform:none;color:var(--rc-ink)}
+#main-menu.rc-menu .page-general>.war-title:not(:has(.war-return)){display:none}
+#main-menu.rc-menu button:focus-visible,.rc-result button:focus-visible{outline:3px solid #216e76;outline-offset:3px}
+#main-menu.rc-menu button:disabled{cursor:default}
+#main-menu.rc-menu .rc-home{gap:18px;padding:0;background:none}
+.rc-spread{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:clamp(20px,3vw,52px);align-items:stretch}
+.rc-front{aspect-ratio:3;position:relative}
+.rc-front-art{display:block;width:100%;height:100%;object-fit:cover;--rc-edge-x:3%;--rc-edge-top:5%;--rc-edge-bottom:20%}
+#main-menu.rc-menu .rc-faction h2{position:relative;margin:-.25em 0 .22em;font-size:clamp(36px,4vw,64px);font-weight:650;line-height:1;color:var(--rc-ink);text-transform:none}
+.rc-elect{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#main-menu.rc-menu :is(.rc-action,.rc-utility,.home-offline-control .home-maze-entry){position:relative;display:flex;align-items:center;justify-content:center;gap:.38em;min-width:0;margin:0;padding:8px 12px;border:1px solid #bca16c;border-radius:5px;color:var(--rc-ink);font:650 clamp(19px,1.94vw,30px)/1.08 var(--rc-type);box-shadow:inset 0 0 0 2px #fff7e077;background:linear-gradient(105deg,#fff5de80,#e8d7b380)}
+#main-menu.rc-menu .rc-action:hover{border-color:#735328;filter:brightness(1.04)}
+.rc-saved{border-left:1px solid var(--rc-rule);padding:clamp(8px,1.7vw,28px) 0 0 clamp(18px,2.5vw,44px);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.rc-saved header{display:flex;align-items:center;gap:12px;font-size:clamp(23px,2.45vw,36px);line-height:1.1}
+.rc-saved header i{height:1px;background:var(--rc-rule);flex:1}
+.rc-saved header img{width:clamp(65px,8vw,120px);height:clamp(60px,7vw,108px);object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,#000 50%,transparent 77%)}
+#main-menu.rc-menu .rc-saved h2{font-weight:650;color:var(--rc-ink);font-size:clamp(34px,3.45vw,54px);line-height:1.05;margin:.2em 0 .6em}
+.rc-actions{display:grid;gap:12px}
+#main-menu.rc-menu .rc-action{min-height:clamp(46px,4.5vw,65px);font-weight:650}
+.rc-action img{width:1em;height:1em;object-fit:contain;mix-blend-mode:multiply}
+#main-menu.rc-menu .rc-action.rc-primary,#main-menu.rc-menu .auth-submit,#main-menu.rc-menu .war-primary,.rc-result .account-result-primary{border:1px solid #9b8041;background:linear-gradient(165deg,#23523a,#0b2e20);color:#fff2d8;box-shadow:inset 0 0 0 2px #c2a36770}
+.rc-primary img{mix-blend-mode:normal;filter:contrast(.72) brightness(2.25) saturate(.86)}
+#main-menu.rc-menu .rc-action img{width:26px;height:26px;object-fit:contain;flex:0 0 26px}
+.rc-rule{height:24px;display:flex;align-items:center;justify-content:center;gap:34px;background:var(--rc-star) center/23px auto no-repeat}
+.rc-rule::before,.rc-rule::after{content:"";display:block;flex:1;background:var(--rc-rule);height:1px}
+#main-menu.rc-menu .home-commander-loadout,#main-menu.rc-menu .home-commander-loadout header{border:0;background:none;box-shadow:none;border-radius:0;padding:0;color:var(--rc-ink)}
+#main-menu.rc-menu .home-commander-loadout header{margin-bottom:10px;display:flex;align-items:center;gap:12px}
+#main-menu.rc-menu .home-commander-loadout header h2{color:var(--rc-ink);font-size:clamp(25px,2.5vw,36px);font-weight:650}
+#main-menu.rc-menu .home-commander-loadout header span{margin-left:auto;color:#4b523d}
+#main-menu.rc-menu .home-loadout-slots{padding:0;gap:14px}
+#main-menu.rc-menu .home-skill-slot{min-height:clamp(76px,8vw,115px);padding:12px 16px;border:1px solid var(--rc-rule);border-radius:5px;background:#f5ead085;grid-template-columns:auto 1fr;color:var(--rc-ink);box-shadow:none}
+#main-menu.rc-menu .home-skill-slot strong{font-size:clamp(17px,1.65vw,25px);line-height:1.06;white-space:normal}
+#main-menu.rc-menu .home-skill-slot img{width:clamp(38px,5vw,74px);height:clamp(36px,5vw,76px);mix-blend-mode:multiply;object-fit:contain}
+#main-menu.rc-menu .home-utility-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:14px 0;border-top:1px solid var(--rc-rule)}
+#main-menu.rc-menu :is(.rc-utility,.home-offline-control .home-maze-entry){justify-content:start;min-height:78px;width:100%;padding:10px 22px}
+.rc-utility>img:first-child,#main-menu.rc-menu .rc-home .home-maze-emblem{width:54px;height:54px;object-fit:contain;flex:0 0 54px;display:grid;place-items:center}
+#main-menu.rc-menu .rc-home .home-maze-emblem :is(img,svg){width:100%;height:100%;object-fit:contain}
+.rc-utility>img:last-child{width:20px;height:20px;margin-left:auto}.rc-utility small{display:block;font-size:.65em;text-align:left}
+#main-menu.rc-menu .home-offline-control{margin:0;padding:0;background:none}.rc-replace-art{width:100%;max-height:150px;object-fit:contain;mix-blend-mode:multiply}
+#main-menu.rc-menu .commander-subnav{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.5vw,25px);padding:3px 0 18px;border-bottom:1px solid var(--rc-rule);background:none;margin-bottom:22px}
+
+#main-menu.rc-menu :is(.skills-panel,.vault-panel,.vault-item-detail,.vault-reveal,.home-maze-workshop,.war-album,.war-achievement){border:1px solid var(--rc-rule);border-radius:5px;background:#f9efd880;box-shadow:none}
+#main-menu.rc-menu :is(.skills-panel,.vault-panel,.vault-army-strip)>header,#main-menu.rc-menu .skills-panel>h2{background:transparent;border-bottom:1px solid var(--rc-rule);color:var(--rc-ink)}
+#main-menu.rc-menu :is(.skills-panel,.vault-panel)>header :is(h2,h3,strong,small){color:var(--rc-ink)}
+#main-menu.rc-menu .skills-slot{min-width:0;flex-wrap:wrap;background:#f8ecd4;border:1px solid var(--rc-rule)}
+#main-menu.rc-menu .skills-slot strong{white-space:normal;overflow-wrap:break-word}
+#main-menu.rc-menu .skills-slot img,#main-menu.rc-menu .skills-detail-header img{mix-blend-mode:normal}
+#main-menu.rc-menu .skills-detail-header img{width:clamp(76px,10vw,165px);height:auto;max-height:160px;object-fit:contain}
+#main-menu.rc-menu .skills-detail-header h2{font-size:clamp(25px,3vw,42px)}
+#main-menu.rc-menu .skills-rank-track{display:grid;grid-template-columns:1fr;gap:0}
+#main-menu.rc-menu .skills-rank-tile{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,.8fr);align-items:center;border:0;border-bottom:1px solid var(--rc-rule);background:none;text-align:start}
+#main-menu.rc-menu .vault-set-selector .vault-set-pieces{display:grid;grid-template-columns:1fr;gap:0;padding:3px 0 8px 18px}
+#main-menu.rc-menu .vault-set-selector .vault-set-pieces button{display:grid;grid-template-columns:32px 1fr auto;align-items:center;min-height:38px;gap:5px;padding:4px;background:transparent;color:var(--rc-ink);border:0;border-bottom:1px solid #ab955855;text-align:left}
+#main-menu.rc-menu .vault-set-selector .vault-set-pieces img{width:30px;height:30px;object-fit:contain}
+#main-menu.rc-menu .vault-set-selector .vault-set-pieces small{display:none}
+#main-menu.rc-menu .vault-set-detail>header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;color:var(--rc-ink)}
+.rc-set-crest{width:clamp(64px,9vw,125px);height:auto;mix-blend-mode:multiply}
+#main-menu.rc-menu .vault-set-detail>header>div:first-of-type{flex:1;min-width:150px}
+#main-menu.rc-menu .vault-set-detail h2{font-size:clamp(28px,3.1vw,48px)}
+.rc-bonus-table{width:100%;border:1px solid #ab8c4c;border-collapse:collapse;color:var(--rc-ink);font-size:clamp(16px,1.55vw,22px)}
+.rc-bonus-table :is(td,th){text-align:left;padding:9px 12px;border:1px solid #bca26b}.rc-bonus-table thead{background:#eadab6}.rc-bonus-table tbody th{width:35%}.rc-bonus-table .is-active{background:#d7e1b9}.rc-bonus-table .is-next th span{color:#936918}.rc-bonus-table small{display:block;font-size:.7em}
+#main-menu.rc-menu .vault-chests-layout{display:flex;flex-direction:column;gap:15px}
+#main-menu.rc-menu .chest-folio{order:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px 28px;padding:clamp(16px,2.5vw,34px)}
+#main-menu.rc-menu .chest-folio-hero{grid-column:1;grid-row:1/3;background:none;color:var(--rc-ink);text-align:center;display:grid;justify-items:center}
+#main-menu.rc-menu .chest-folio-hero h2{color:var(--rc-ink);text-shadow:none;font-size:clamp(28px,3.2vw,48px)}
+#main-menu.rc-menu .chest-folio-hero img{width:min(90%,280px);height:200px;object-fit:contain;mix-blend-mode:multiply}
+#main-menu.rc-menu :is(.chest-folio-rewards,.chest-folio-actions){grid-column:2}
+#main-menu.rc-menu .vault-chest-selector{order:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px}
+#main-menu.rc-menu .vault-chest-selector h2{grid-column:1/-1}.rc-ranks,.rc-account-spread,.rc-hall-page{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr);gap:clamp(18px,3vw,50px);align-items:start}
+.rc-rank-person{text-align:center}.rc-rank-person>img,.rc-account-art,.rc-hall-art,.rc-auth-art img{max-width:100%;width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply;mask-image:linear-gradient(180deg,#000 86%,transparent)}
+.rc-rank-person>img{height:clamp(210px,28vw,370px);object-fit:contain}.rc-rank-person h2{margin:0}
+.rc-rank-xp,.rc-rank-ledger article{padding:16px;border:1px solid var(--rc-rule);border-radius:5px;background:#fff5dd60}
+.rc-rank-xp{margin-top:12px}.rc-rank-ledger nav,.rc-hall-tabs{display:flex;gap:6px;justify-content:center}
+.rc-rank-ledger ol{display:flex;list-style:none;padding:0;margin:16px 0}.rc-rank-ledger li{width:20%;min-width:0;text-align:center;position:relative}
+#main-menu.rc-menu .rc-rank-ledger li button{display:grid;min-width:0;width:100%;justify-items:center;gap:2px;background:transparent;border:1px solid transparent;box-shadow:none;padding:8px 2px}
+.rc-rank-ledger li img{width:min(90%,86px);object-fit:contain;aspect-ratio:1}
+#main-menu.rc-menu :is(.rc-rank-ledger,.rc-hall-tabs,.rc-portraits) button[aria-pressed=true]{border:1px solid #a48440;background:#e7d9ad;color:#172d21}
+.rc-rank-ledger li i{display:inline-grid;place-items:center;position:relative;width:1.35em;height:1.35em;border-radius:50%;border:1px solid #a08a64;background:#eee4cd;font-style:normal;z-index:1}
+.rc-rank-ledger li::before{content:"";position:absolute;left:0;right:0;bottom:.62em;height:4px;background:#bcae91}
+.rc-rank-ledger li:first-child::before{left:50%}.rc-rank-ledger li:last-child::before{right:50%}.rc-rank-ledger li.earned::before,.rc-rank-ledger .earned i{background:#356043;color:white}.rc-rank-ledger .current i{background:#f4cf72}
+.rc-rank-ledger dl>div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #bba16e88;padding:7px 0}.rc-rank-ledger dd{margin:0;text-align:right}
+#main-menu.rc-menu .rc-auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(14px,3vw,45px);background:var(--rc-paper) var(--rc-texture) center/750px;padding:clamp(22px,3vw,50px);color:var(--rc-ink)}
+#main-menu.rc-menu .auth-dialog{width:min(96vw,1050px);max-height:93dvh;overflow:auto;border:1px solid var(--rc-gold);padding:0;border-radius:5px}
+#main-menu.rc-menu .rc-auth .auth-panel{background:none;padding:0}.rc-auth-art img{max-height:560px}
+#main-menu.rc-menu .rc-auth h2{font-size:clamp(36px,4vw,60px);color:var(--rc-ink)}
+.rc-auth .rc-field{position:relative;display:block}.rc-field img{position:absolute;width:24px;height:24px;left:12px;bottom:10px;z-index:1;object-fit:contain;mix-blend-mode:multiply}
+#main-menu.rc-menu .rc-field input{height:46px;width:100%;padding-left:44px}
+.rc-field>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.rc-auth-options,.rc-check{display:flex;gap:8px;align-items:center}.rc-auth-options{justify-content:space-between;flex-wrap:wrap}
+#main-menu.rc-menu .rc-check{display:flex;flex-direction:row;align-items:center;gap:8px}.rc-check input{width:18px!important;height:18px;accent-color:#24503a}
+#main-menu.rc-menu .auth-submit{min-height:47px}
+.rc-account-spread{max-width:1080px;margin:0 auto}.rc-portraits{display:flex;gap:8px;margin:10px 0 18px}.rc-portraits button{width:33%;overflow:hidden}.rc-portraits img{display:block;width:100%;height:100px;object-fit:contain;mix-blend-mode:multiply}
+#main-menu.rc-menu .rc-account-link{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:10px;border:1px solid var(--rc-rule);text-align:start;color:inherit;text-decoration:none}
+.rc-account-link img,.rc-danger img{width:30px;height:30px;object-fit:contain;vertical-align:middle}.rc-account-link span{margin-left:auto}
+#main-menu.rc-menu .rc-danger{background:#793b2d;color:#fff4db;border:1px solid #90634a}
+.rc-hall-tabs{margin-bottom:18px;border-bottom:1px solid var(--rc-rule);padding-bottom:10px}
+#main-menu.rc-menu .season-summary{min-height:0;padding:12px;background:transparent;color:var(--rc-ink)}
+#main-menu.rc-menu .season-summary :is(h2,p,dt,dd,time,span){color:var(--rc-ink);text-shadow:none}
+#main-menu.rc-menu .rc-hall-art{max-height:540px}
+#main-menu.rc-menu .war-collection-heading{background:#e8ddbd;border:1px solid var(--rc-rule);box-shadow:none}
+#main-menu.rc-menu .war-collection-heading>div{background:none;color:var(--rc-ink)}
+#main-menu.rc-menu .war-collection-heading .war-claim-all,.artifact-confirm .war-primary{background:var(--rc-green);color:#fff4d8}
+#main-menu.rc-menu .war-achievement-grid{align-items:stretch}.war-achievement-copy{min-width:0}
+.artifact-forge .artifact-forge-heading{display:grid;grid-template-columns:clamp(72px,12vw,150px) minmax(0,1fr) auto;align-items:center;background:transparent;color:var(--rc-ink)}
+.artifact-forge .artifact-forge-heading::before{content:"";width:100%;aspect-ratio:341/294;background:url('/assets/ui/war-table/chronicle/forge-scene.webp') center/contain no-repeat;mix-blend-mode:multiply}
+.artifact-confirm.rc-dismantle form{display:grid;grid-template-columns:minmax(60px,26%) 1fr;align-items:center;column-gap:14px;background:var(--rc-paper);padding:16px}
+.artifact-confirm.rc-dismantle form::before{content:"";grid-column:1;grid-row:1/4;width:100%;aspect-ratio:293/281;background:url('/assets/ui/war-table/chronicle/shattered-ring.webp') center/contain no-repeat;mix-blend-mode:multiply}
+.artifact-confirm.rc-dismantle form>*{grid-column:2}
+#dialog.account-results-dialog .rc-result{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;background:var(--rc-paper) var(--rc-texture) center/750px;padding:clamp(12px,2vw,30px);border:1px solid var(--rc-gold)}
+#dialog.account-results-dialog .rc-outcome-art{display:block;width:100%;height:clamp(440px,66vh,760px);object-fit:cover;object-position:center;mix-blend-mode:multiply;mask-image:linear-gradient(to right,#000 85%,transparent)}
+#dialog.account-results-dialog .rc-result .account-result-paper{width:auto;min-width:0;background:none;box-shadow:none;margin:0;padding:0 clamp(10px,1.6vw,22px);border:0}
+#dialog.account-results-dialog .rc-result .account-result-logo{display:none}
+#dialog.account-results-dialog .rc-result .account-result-heading h2{font-size:clamp(34px,4.2vw,64px);color:var(--rc-ink);font-weight:650;text-transform:none;line-height:1}
+.rc-crown{height:42px;max-width:100%;object-fit:contain;mix-blend-mode:multiply}
+.rc-campaign-seal{margin:.4em auto;padding:8px 36px;font-size:1.35em;font-weight:650;color:#fff1ce;text-align:center;background:url('/assets/ui/war-table/chronicle/seal-left.webp') left center/auto 100% no-repeat,url('/assets/ui/war-table/chronicle/seal-right.webp') right center/auto 100% no-repeat,url('/assets/ui/war-table/chronicle/seal-middle.webp') center/auto 100% repeat-x}
+.rc-xp-details{border-block:1px solid var(--rc-rule);padding:8px}.rc-xp-details summary{cursor:pointer;font-weight:650}
+.rc-result .account-result-primary small{display:block;font-size:.78em}.rc-result .account-result-actions{flex-wrap:wrap}
+@media(max-width:950px){
+ #main-menu.rc-menu{padding:0}#main-menu.rc-menu .menu-shell .menu-header{grid-template-columns:minmax(110px,18%) 1fr auto;gap:5px;padding:8px 12px}
+ #main-menu.rc-menu .war-main-nav button{padding:6px 4px;font-size:17px}.rc-identity>img{width:38px;height:38px}
+ #main-menu.rc-menu .menu-account>button[data-nav]{min-width:54px}
+ #main-menu.rc-menu .vault-chest-selector button{flex-direction:column}
+}
+@media(max-width:680px){
+ #main-menu.rc-menu .menu-shell .menu-header{grid-template-columns:1fr auto;grid-template-areas:"brand account" "nav nav";row-gap:5px;margin-bottom:12px}
+ #main-menu.rc-menu .war-brand{grid-area:brand}#main-menu.rc-menu .war-brand img{height:44px;max-width:170px}#main-menu.rc-menu .menu-account{grid-area:account}
+ #main-menu.rc-menu .menu-header .war-main-nav{grid-area:nav;display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:0}
+ #main-menu.rc-menu .war-main-nav button{min-height:42px;white-space:normal;font-size:16px}
+ .rc-spread,.rc-ranks,.rc-account-spread,.rc-hall-page{grid-template-columns:minmax(0,1fr);gap:14px}
+ .rc-saved{padding:10px 0;border-left:0;border-top:1px solid var(--rc-rule)}.rc-saved header img{height:56px}.rc-saved h2{margin:0}
+ .rc-elect{gap:5px}
+ #main-menu.rc-menu .home-utility-actions{grid-template-columns:1fr}#main-menu.rc-menu .home-loadout-slots{grid-template-columns:1fr}
+ #main-menu.rc-menu .commander-subnav{gap:6px}
+ #main-menu.rc-menu .chest-folio{display:flex;flex-direction:column;align-items:stretch}#main-menu.rc-menu .vault-chest-selector{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+ .rc-rank-person>img,.rc-account-art,.rc-hall-art{max-height:165px}.rc-rank-ledger li button b{font-size:14px}
+ #main-menu.rc-menu .rc-auth{grid-template-columns:1fr;padding:24px}.rc-auth-art img{max-height:105px}
+ #dialog.account-results-dialog .rc-result{grid-template-columns:1fr}#dialog.account-results-dialog .rc-outcome-art{height:140px;object-position:50% 35%;mask-image:linear-gradient(#000 65%,transparent)}
+}
+/* The spread, ruled divider and lower registers share the same page margins. */
+#main-menu.rc-menu .war-home.rc-home{width:100%;align-items:stretch}
+#main-menu.rc-menu .rc-home>.rc-spread{order:0}
+#main-menu.rc-menu .rc-home>.rc-rule{order:1;width:100%}
+#main-menu.rc-menu .rc-home>.home-commander-loadout{order:2;width:100%}
+#main-menu.rc-menu .rc-home>.home-utility-actions{order:3;width:100%}
+#main-menu.rc-menu .rc-home .home-skill-slot>img{padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+#main-menu.rc-menu .rc-home .home-skill-slot.is-empty>img{grid-column:1;grid-row:1/3;align-self:center;justify-self:center;opacity:.73;filter:saturate(.45);background:none;border:0}
+#main-menu.rc-menu .rc-home .rc-action>[data-start-faction]{font:inherit!important;color:inherit;line-height:inherit}
+#main-menu.rc-menu .rc-home .home-utility-actions .home-maze-entry{height:auto;min-height:78px}
+#main-menu.rc-menu .rc-home .rc-utility>span{font:inherit;color:inherit}
+#main-menu.rc-menu .rc-feature{display:grid;grid-template-columns:clamp(100px,19vw,260px) minmax(0,1fr) auto;gap:clamp(12px,2vw,30px);padding:18px clamp(12px,2.2vw,34px);align-items:center;text-align:left;background:linear-gradient(100deg,#eadbbd60,#fcf5e580)}
+#main-menu.rc-menu .rc-feature-art{width:100%;height:clamp(90px,10vw,145px);object-fit:contain}
+#main-menu.rc-menu .rc-feature h2{font-size:clamp(26px,3vw,44px);color:var(--rc-ink)}
+#main-menu.rc-menu .rc-feature :is(strong,small,p){color:var(--rc-ink);display:block;margin:3px 0}
+#main-menu.rc-menu .war-album .war-achievement-grid{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+#main-menu.rc-menu .war-album .war-achievement{display:grid;grid-template-columns:clamp(68px,7vw,102px) minmax(0,1fr);grid-template-rows:auto;min-height:0;height:auto;padding:10px;background:#f7edd7b3}
+#main-menu.rc-menu .war-achievement .war-achievement-art{width:100%;height:100%;min-height:76px;margin:0;background:none;border:0}
+#main-menu.rc-menu .war-achievement .war-achievement-art img{height:100%;max-height:100px;object-fit:contain}
+#main-menu.rc-menu .war-achievement .war-achievement-copy{height:auto;min-height:0}
+#main-menu.rc-menu .war-achievement h2{color:var(--rc-ink);font-size:clamp(16px,1.4vw,23px);text-align:left}
+#main-menu.rc-menu .war-achievement .achievement-description{height:auto;max-height:8.5rem}
+#main-menu.rc-menu .commander-paperdoll{background:transparent;border:1px solid var(--rc-rule)}
+#main-menu.rc-menu .commander-paperdoll>.commander-body{object-fit:contain;mix-blend-mode:multiply}
+#main-menu.rc-menu .chest-folio>header.chest-folio-hero{display:grid;background:none;text-align:center;color:var(--rc-ink);border:0;padding:0}
+#main-menu.rc-menu .chest-folio-hero .chest-hero{height:clamp(180px,24vw,345px);width:100%;object-fit:contain;filter:none}
+#main-menu.rc-menu .chest-folio-hero :is(small,p),#main-menu.rc-menu .skills-detail-header p{color:#35422e}
+#main-menu.rc-menu .rc-set-crest{width:clamp(74px,9vw,125px);height:auto;object-fit:contain}
+.rc-inline-icon{display:inline-block;height:1em;width:1em;vertical-align:-.12em;object-fit:contain;margin-right:.5em}
+#main-menu.rc-menu .rc-rank-ledger .rank-chest-reward img{width:26px;height:24px}
+#main-menu.rc-menu .commander-subnav{position:relative;background:none;padding-inline:0}
+#main-menu.rc-menu .commander-subnav::after{content:"";position:absolute;bottom:-9px;left:calc(50% - 10px);width:20px;height:18px;background:var(--rc-star) center/contain no-repeat}
+#dialog.account-results-dialog .rc-result .rc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:680px){
+ #main-menu.rc-menu .rc-feature{grid-template-columns:70px minmax(0,1fr)}#main-menu.rc-menu .rc-feature>button{grid-column:1/-1}
+ #main-menu.rc-menu .commander-subnav{padding-inline-end:0;background:none}
+}
+#main-menu.rc-menu .rc-field .rc-show-password{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;background:none;border:0;box-shadow:none}
+#main-menu.rc-menu .rc-show-password img{position:static;width:23px;height:23px}
+#main-menu.rc-menu .rc-field:has(.rc-show-password) input{padding-right:46px}
+#main-menu.rc-menu .skills-detail .skills-detail-header{display:grid;grid-template-columns:minmax(72px,27%) minmax(0,1fr);gap:clamp(10px,2vw,28px);align-items:center;color:var(--rc-ink);text-align:left;padding:12px}
+#main-menu.rc-menu .skills-detail .skills-detail-header>img{grid-column:1;grid-row:1;width:100%;height:auto;max-height:160px;object-fit:contain}
+#main-menu.rc-menu .skills-detail-header>div{grid-column:2;min-width:0}
+#main-menu.rc-menu .skills-detail .skills-detail-header h2{font-size:clamp(25px,2.8vw,44px);margin:0 0 .15em;line-height:1.05}
+#main-menu.rc-menu .skills-list li strong,#main-menu.rc-menu .skills-slot strong{font-size:clamp(17px,1.6vw,23px);line-height:1.12}
+#main-menu.rc-menu .skills-library h2,#main-menu.rc-menu .skills-loadout h2,#main-menu.rc-menu .vault-panel h2{font-size:clamp(22px,2.25vw,32px)}
+#main-menu.rc-menu .skills-loadout .skills-slot{padding:12px;gap:8px;display:grid;grid-template-columns:clamp(42px,5vw,72px) minmax(0,1fr) auto}
+#main-menu.rc-menu .skills-slot>img{width:100%;height:auto;object-fit:contain}
+#main-menu.rc-menu .skills-slot>div{min-width:0}
+#main-menu.rc-menu .skills-loadout footer button::before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.12em;margin-right:.4em;background:url('/assets/ui/war-table/chronicle/glyph-save.webp') center/contain no-repeat;filter:contrast(.72) brightness(2.25)}
+
+#main-menu.rc-menu .vault-set-detail>header p,#main-menu.rc-menu .vault-set-selector button strong,#main-menu.rc-menu .chest-folio p{font-size:clamp(16px,1.4vw,21px)}
+#dialog.account-results-dialog .rc-result .account-result-heading h2{letter-spacing:0}
+#dialog.account-results-dialog .rc-result .account-result-heading>p{color:#3e4433;font:italic 600 clamp(18px,2vw,30px)/1.15 var(--rc-type);text-shadow:none}
+#dialog.account-results-dialog .is-victory .account-result-heading h2::before,#dialog.account-results-dialog .is-victory .account-result-heading h2::after{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background:url('/assets/ui/war-table/chronicle/hall-left.webp') center/contain no-repeat;mix-blend-mode:multiply}
+#dialog.account-results-dialog .is-victory .account-result-heading h2::after{background-image:url('/assets/ui/war-table/chronicle/hall-right.webp')}
+#dialog.account-results-dialog .rc-result .account-result-actions button{font-weight:650;min-height:42px}
+@media(max-width:980px){#main-menu.rc-menu .skills-loadout .skills-slot{grid-template-columns:38px minmax(0,1fr)}#main-menu.rc-menu .skills-slot>button{grid-column:2;justify-self:start}}
+.rc-result-progress{margin:12px 0}.rc-result-progress .account-xp-bar{display:block;margin:.35em 0;width:100%}.rc-result-progress .account-xp-caption{display:block}
+.rc-spoils{display:grid;gap:7px;margin:12px 0}.rc-spoils>div{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;padding:6px 14px;border:1px solid var(--rc-rule);border-radius:4px;background:#f6e9ca80;text-align:left;font-size:clamp(18px,1.55vw,24px)}
+.rc-spoils img{width:44px;height:33px;object-fit:contain;mix-blend-mode:multiply}
+
+/* The reference art contains the ink, label and selected marker in a single image. */
+#main-menu.rc-menu :is(.rc-elect,.commander-subnav)>.rc-plaque{
+ position:relative;display:grid;place-items:center;min-width:0;width:100%;height:auto;
+ min-height:44px;padding:0;background:none;border:0;border-radius:4px;box-shadow:none;
+ aspect-ratio:auto;filter:none;text-shadow:none;
+}
+#main-menu.rc-menu :is(.rc-elect,.commander-subnav)>.rc-plaque::before,
+#main-menu.rc-menu :is(.rc-elect,.commander-subnav)>.rc-plaque::after{content:none}
+#main-menu.rc-menu :is(.rc-elect,.commander-subnav)>.rc-plaque>img{
+ display:block;width:100%;max-width:100%;height:auto;object-fit:contain;pointer-events:none;
+ padding:0;border:0;border-radius:0;background:none;box-shadow:none;clip-path:none;
+}
+#main-menu.rc-menu .commander-subnav{align-items:center;justify-content:center;grid-template-columns:repeat(4,minmax(0,240px));gap:clamp(8px,1.5vw,22px)}
+@media(min-width:561px){
+ #main-menu.rc-menu .commander-subnav>.rc-plaque+.rc-plaque::before{
+  content:"";position:absolute;left:clamp(-11px,-.75vw,-4px);top:24%;height:40%;width:1px;
+  background:#a68d6466;clip-path:none;pointer-events:none;
+ }
+}
+#main-menu.rc-menu .commander-subnav .chest-ready-count{inset:-4px -3px auto auto;min-width:24px;min-height:24px;border-width:1px;display:grid;place-items:center;padding:1px 5px;font-size:14px}
+@media (hover:hover){
+ #main-menu.rc-menu .rc-plaque:hover>img{filter:brightness(1.08)}
+}
+#main-menu.rc-menu .rc-plaque:active>img{filter:brightness(.95)}
+@media(max-width:560px){
+ #main-menu.rc-menu .commander-subnav{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+}
+
+/* Feather the perimeter of a scene, leaving interior facets and small glyphs sharp. */
+.rc-front-art,#main-menu.rc-menu :is(.rc-auth-art img,.rc-account-art,.rc-hall-art,.rc-rank-person>img,.rc-portraits img,.rc-set-crest,.rc-replace-art,.commander-paperdoll>.commander-body,.chest-folio-hero .chest-hero,.war-achievement-art img),
+#dialog.account-results-dialog .rc-outcome-art,.rc-spoils img,.artifact-forge-heading::before,.rc-dismantle form::before{
+ mask-image:linear-gradient(to right,transparent,#000 var(--rc-edge-x,8%),#000 calc(100% - var(--rc-edge-x,8%)),transparent),
+            linear-gradient(to bottom,transparent,#000 var(--rc-edge-top,7%),#000 calc(100% - var(--rc-edge-bottom,11%)),transparent);
+ mask-composite:intersect;
+}
+#main-menu.rc-menu :is(.rc-auth-art,.rc-rank-person,.rc-hall-page,.rc-account-spread,.rc-portraits button)>img{
+ display:block;width:auto;height:auto;max-width:100%;justify-self:center;margin-inline:auto;
+}
+#main-menu.rc-menu .rc-rank-person>img{max-height:clamp(210px,28vw,370px)}
+#main-menu.rc-menu .rc-portraits button>img{max-height:100px}
+#main-menu.rc-menu .rc-saved header img{mix-blend-mode:normal;mask:none}
+#main-menu.rc-menu .commander-paperdoll>.commander-body{inset:50% auto auto 50%;width:auto;height:auto;max-width:66%;max-height:94%;transform:translate(-50%,-50%)}
+#main-menu.rc-menu .chest-folio-hero .chest-hero{width:auto;max-width:100%;height:auto;max-height:clamp(180px,24vw,345px)}
+#main-menu.rc-menu :is(.home-skill-slot,.skills-slot,.skills-list button)>img,.skills-picker-options img{
+ width:var(--skill-icon-size,48px);height:var(--skill-icon-size,48px);object-fit:contain;mix-blend-mode:normal;filter:none;
+}
+#main-menu.rc-menu .skills-loadout .skills-slot{grid-template-columns:var(--skill-icon-size,48px) minmax(0,1fr) auto}
+#main-menu.rc-menu .skills-detail .skills-detail-header>img{max-width:128px;max-height:128px;justify-self:center}
+#dialog.account-results-dialog .rc-result .account-result-heading{background:none;padding:clamp(12px,2vw,32px) 0 12px}
+@media(max-width:980px){
+ #main-menu.rc-menu .skills-loadout .skills-slot{grid-template-columns:var(--skill-icon-size,48px) minmax(0,1fr)}
+}
+@media(max-width:680px){
+ #main-menu.rc-menu .rc-home,#main-menu.rc-menu .commander-skills,.skills-picker{--skill-icon-size:40px}
+ #main-menu.rc-menu .rc-rank-person>img{max-height:165px}
+}
+
+/* Royal Chronicle masthead and illustrated Home spread. */
+#main-menu.rc-menu .menu-header .war-main-nav{overflow:visible;align-items:center;isolation:isolate}
+#main-menu.rc-menu .menu-header .war-main-nav button{clip-path:none;overflow:visible;min-height:42px;line-height:1.08}
+#main-menu.rc-menu .menu-header .war-main-nav button[aria-current=page]{background:linear-gradient(#fff4cf,#eed599);color:#193326;border:1px solid #c3a15a;box-shadow:inset 0 0 0 2px #fff3d1;border-radius:6px}
+#main-menu.rc-menu .menu-header .war-main-nav button+button::before{height:76%;top:12%;background:linear-gradient(transparent,#ae9467 22%,#ae9467 78%,transparent)}
+#main-menu.rc-menu .menu-header .menu-account{position:relative;display:flex;align-items:center;flex-flow:row nowrap;gap:clamp(5px,.8vw,12px);padding-left:clamp(9px,1.5vw,22px);max-width:none;min-width:0}
+#main-menu.rc-menu .menu-header .menu-account::before{content:"";position:absolute;left:0;top:1%;height:98%;width:1px;background:linear-gradient(transparent,#c6ad6d 22%,#c6ad6d 78%,transparent)}
+#main-menu.rc-menu .menu-header :is(.rc-avatar-link,.menu-medal-link,.rc-player-lines button){border:0;border-radius:0;background:none;box-shadow:none;color:#fff2d3;padding:0;min-width:0}
+#main-menu.rc-menu .rc-avatar-link img{display:block;width:clamp(43px,5vw,74px);height:clamp(48px,5.7vw,82px);object-fit:contain;border:0}
+.rc-player-lines{display:grid;gap:1px;min-width:0;justify-items:start}
+#main-menu.rc-menu .menu-header .rc-player-lines button{min-height:24px;line-height:1.05;text-align:left;text-decoration:none}
+#main-menu.rc-menu .menu-header .menu-account-name{font-size:clamp(17px,1.8vw,26px);font-weight:700;max-width:8em}
+#main-menu.rc-menu .menu-header .rc-identity{white-space:nowrap;color:#e9ddc1;font-size:clamp(13px,1.23vw,18px)}
+#main-menu.rc-menu .menu-medal-link .medal-amount{display:inline-flex;align-items:center;gap:4px}
+#main-menu.rc-menu .rc-home .rc-front{margin-inline-start:calc(-.72 * var(--gutter));margin-block-start:calc(-.45 * var(--gutter));aspect-ratio:2.8}
+#main-menu.rc-menu .rc-front-art{mask-image:linear-gradient(90deg,transparent,#000 1.7%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 4%,#000 72%,transparent);mask-composite:intersect}
+#main-menu.rc-menu .rc-faction h2{display:flex;align-items:center;gap:.3em}
+#main-menu.rc-menu .rc-faction h2::after,.rc-chest-ledger+h3::after{content:"";height:1px;background:linear-gradient(90deg,var(--rc-gold),transparent);flex:1}
+#main-menu.rc-menu .rc-saved header span{color:#685139}
+#main-menu.rc-menu .rc-saved header img{mix-blend-mode:multiply;filter:sepia(.22);mask-image:radial-gradient(ellipse,#000 55%,transparent 78%)}
+#main-menu.rc-menu .rc-action img{filter:none;mix-blend-mode:normal}
+#main-menu.rc-menu .rc-home .home-utility-actions{align-items:stretch;grid-auto-rows:minmax(76px,auto)}
+#main-menu.rc-menu .rc-home .home-offline-control{display:flex;align-items:stretch}
+#main-menu.rc-menu .rc-home .home-utility-actions :is(.rc-utility,.home-maze-entry){height:100%;min-height:76px}
+
+/* Account forms printed on vellum. */
+#main-menu.rc-menu .auth-dialog .rc-auth{position:relative;gap:clamp(18px,3vw,45px);padding:clamp(34px,3.5vw,56px) clamp(20px,3.1vw,48px) clamp(22px,2vw,38px)}
+#main-menu.rc-menu .auth-dialog .auth-close{position:absolute;inset:3px 3px auto auto;width:34px;height:34px;min-height:34px;border:0;background:transparent;box-shadow:none;color:#5c513c;z-index:2;font:28px/1 var(--rc-type)}
+#main-menu.rc-menu .rc-auth .rc-auth-art img,#main-menu.rc-menu .rc-hall-page img.rc-hall-art{width:100%;max-height:min(70dvh,690px);mix-blend-mode:normal;mask-image:linear-gradient(#000 86%,transparent)}
+#main-menu.rc-menu .rc-auth .auth-panel .rc-rule{margin:0 0 4px}
+#main-menu.rc-menu .rc-auth .auth-panel #auth-title{font:700 clamp(36px,4.2vw,60px)/1.02 var(--rc-type);text-align:left;margin:0 0 7px}
+#main-menu.rc-menu .rc-auth .auth-subtitle{margin:0 0 23px;text-align:left;color:var(--rc-ink);font-size:clamp(17px,1.7vw,24px)}
+#main-menu.rc-menu .rc-auth .rc-field input{background:#f4e9d2!important;border:1px solid #ab9370!important;border-radius:5px!important;box-shadow:inset 0 1px 3px #6c512311;color:#263528;font-size:19px}
+#main-menu.rc-menu .rc-auth .rc-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #f4e9d2 inset!important;-webkit-text-fill-color:#263528}
+#main-menu.rc-menu .rc-auth .rc-field input::placeholder{color:#564c39;opacity:1}
+#main-menu.rc-menu .rc-auth .auth-text{min-height:28px;padding:0;border:0;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:.15em;color:#234735;font:650 17px/1.25 var(--rc-type);border-radius:0}
+#main-menu.rc-menu .rc-auth .rc-check{color:#273729;font:600 17px/1.3 var(--rc-type);text-align:left}
+#main-menu.rc-menu .rc-check input[type=checkbox]{flex:none;width:18px;height:18px;min-height:0;padding:0}
+#main-menu.rc-menu .rc-auth .rc-agreement a{color:#244a36}
+#main-menu.rc-menu .rc-auth .auth-submit{display:flex;align-items:center;justify-content:center;gap:.45em;font:700 clamp(22px,2.1vw,31px)/1.1 var(--rc-type);min-height:54px;border-radius:5px}
+.rc-auth .auth-submit .rc-inline-icon{width:1em;height:1em;margin:0;filter:none}
+#main-menu.rc-menu .rc-auth .auth-divider{font:650 17px var(--rc-type);color:#665137;gap:10px;margin:15px 0}
+#main-menu.rc-menu .rc-auth .auth-divider::before,#main-menu.rc-menu .rc-auth .auth-divider::after{background:linear-gradient(90deg,transparent,var(--rc-gold));height:1px}
+#main-menu.rc-menu .rc-auth .auth-divider::after{transform:scaleX(-1)}
+#main-menu.rc-menu .rc-auth .menu-social button{display:flex;align-items:center;justify-content:center;gap:10px;background:#f5ead3;border:1px solid #b39b72;color:var(--rc-ink);min-height:44px;width:min(100%,210px);margin:auto;font:650 19px var(--rc-type)}
+#main-menu.rc-menu .rc-auth .menu-social button span{flex:none;text-align:center}
+#main-menu.rc-menu .rc-auth-switch{text-align:center;margin:14px 0 0}
+#main-menu.rc-menu .rc-account-intro{text-align:left;color:#524933;margin:0 auto 22px;max-width:1080px;font-size:clamp(18px,1.65vw,24px)}
+#main-menu.rc-menu .page-account .war-title{display:flex;align-items:center;max-width:1080px;margin-inline:auto;text-align:left}
+#main-menu.rc-menu :is(.page-account,.page-achievements) .war-title h1{flex:0 1 auto;min-width:0;width:auto;text-align:left;margin:9px 0 4px}
+#main-menu.rc-menu .page-account .war-title .war-return{margin-left:auto}
+#main-menu.rc-menu .rc-account-spread{grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr);align-items:center}
+#main-menu.rc-menu .rc-settings-row{border-block-end:1px solid var(--rc-rule);padding-block:7px}
+#main-menu.rc-menu .rc-settings-row summary,#main-menu.rc-menu .rc-account-spread .rc-account-link{display:flex;align-items:center;gap:15px;padding:11px 16px;cursor:pointer;min-height:50px;border:1px solid #bca67b;border-radius:4px;background:linear-gradient(105deg,#fff4d988,#e7d7ad55);font-size:clamp(17px,1.5vw,22px);text-decoration:none}
+#main-menu.rc-menu .rc-settings-row summary::after{content:"›";margin-left:auto;font-size:1.3em}
+#main-menu.rc-menu .rc-settings-row[open] summary::after{transform:rotate(90deg)}
+.rc-settings-row summary img{width:32px;height:32px;object-fit:contain}.rc-settings-row summary small{display:block;color:#625640;line-height:1.1}.rc-settings-row .menu-form{margin:10px auto}
+#main-menu.rc-menu .rc-portraits button img{mask:none;mix-blend-mode:normal}
+
+/* Honours, standings and rewards. */
+#main-menu.rc-menu .page-hall .war-title h1::before,#main-menu.rc-menu .page-hall .war-title h1::after{content:"";display:inline-block;width:1.08em;height:.94em;vertical-align:-.03em;background:url('/assets/ui/war-table/chronicle/hall-left.webp') center/contain no-repeat;mix-blend-mode:multiply;margin-inline:.21em}
+#main-menu.rc-menu .page-hall .war-title h1::after{background-image:url('/assets/ui/war-table/chronicle/hall-right.webp')}
+#main-menu.rc-menu .page-hall .war-title{margin-bottom:0}
+#main-menu.rc-menu .rc-hall-tabs{border:0;justify-content:center;margin:2px auto 12px;gap:8px;flex-wrap:wrap}
+#main-menu.rc-menu .rc-hall-tabs button{border:1px solid transparent;background:none;box-shadow:none;font-size:clamp(16px,1.6vw,22px);padding:4px 12px}
+#main-menu.rc-menu .rc-hall-tabs button[aria-pressed=true]{color:#253b29;background:#dce0c5;border-color:#879377}
+#main-menu.rc-menu .rc-hall-page{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);align-items:start}
+#main-menu.rc-menu .rc-hall-page>div{min-width:0}.rc-hall-page h2{margin-block:12px 8px}
+#main-menu.rc-menu .rc-hall-page .war-leaderboard{width:100%;border:1px solid #b8a17a;border-collapse:collapse;background:#f8edd9;line-height:1.22}
+#main-menu.rc-menu .rc-hall-page .war-leaderboard :is(td,th){padding:9px clamp(5px,1vw,16px);border-bottom:1px solid #cbb793;vertical-align:middle}
+#main-menu.rc-menu .rc-hall-page .war-leaderboard thead{background:#e8d8b2}
+#main-menu.rc-menu .rc-hall-page .war-leaderboard tbody tr:nth-child(even){background:#efe3c9}
+#main-menu.rc-menu .rc-hall-page .war-leaderboard tr.is-own{background:#d6dfc1}
+#main-menu.rc-menu .rc-prize-table .season-rank-reward{display:table-cell}
+#main-menu.rc-menu .rc-prize-table .rank-prize{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#main-menu.rc-menu .rc-prize-table .rank-prize-caption{display:inline;position:static;background:transparent;color:var(--rc-ink);box-shadow:none;border:none;opacity:1;visibility:visible;transform:none}
+#main-menu.rc-menu .page-achievements .war-title{display:flex;align-items:center;gap:18px}
+#main-menu.rc-menu .page-achievements .war-title::after{content:"";height:1px;flex:1;background:var(--rc-rule)}
+#main-menu.rc-menu .rc-feature{grid-template-columns:minmax(90px,.75fr) minmax(0,2fr) minmax(125px,.7fr);gap:16px;background:linear-gradient(100deg,#e5ca90aa,#fff4dfab 50%,#eacd86aa);border:1px solid #af8b42;border-radius:6px}
+#main-menu.rc-menu .rc-feature-land,#main-menu.rc-menu .rc-feature-art{width:100%;height:clamp(95px,13vw,186px);object-fit:contain;border:none;box-shadow:none;background:none;mix-blend-mode:multiply}
+#main-menu.rc-menu .rc-feature-land{mask-image:radial-gradient(ellipse at 48% 53%,#000 46%,transparent 78%)}
+#main-menu.rc-menu .rc-reward-seal{text-align:center}.rc-feature progress{width:min(100%,420px);accent-color:#346242}
+#main-menu.rc-menu .war-album .war-achievement-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#main-menu.rc-menu .war-album .war-achievement{grid-template-columns:clamp(50px,7vw,80px) minmax(0,1fr);align-items:center;border:1px solid #c4b08a;background:linear-gradient(95deg,#eadcc2aa,#f9f0ddaa);padding:10px 16px}
+#main-menu.rc-menu .war-achievement .war-achievement-copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.46fr);align-items:center;gap:5px 24px}
+#main-menu.rc-menu .war-achievement .achievement-description{grid-column:1;grid-row:1/4;text-align:left;max-height:13em}
+#main-menu.rc-menu .war-achievement :is(.war-achievement-bottom,.war-progress,.war-claim,time){grid-column:2;width:100%}
+#main-menu.rc-menu .war-achievement .war-achievement-art{height:68px;min-height:0}
+#main-menu.rc-menu .war-achievement h2{font-size:clamp(19px,1.8vw,28px)}
+#main-menu.rc-menu .war-achievement .war-progress{font-size:13px}
+
+#main-menu.rc-menu .rc-home .home-offline-control offline-game-download{flex:1;width:100%;display:grid;align-content:stretch}
+#main-menu.rc-menu .rc-home .home-offline-control offline-game-download>small:empty{display:none}
+#main-menu.rc-menu .rc-home .rc-front-art{mask:url('/assets/ui/war-table/chronicle/panorama-edge.webp') center/100% 100% no-repeat}
+#main-menu.rc-menu .rc-auth .auth-form .auth-submit{background:linear-gradient(165deg,#24583d,#113724);color:#fff2d8;border:1px solid #a18446;box-shadow:inset 0 0 0 2px #bda16666}
+.rc-score-tie{display:block;font-size:.75em;color:#65563f}
+/* Commander loadout, heraldry and the equipment catalogue. */
+#main-menu.rc-menu .skills-loadout.skills-panel,#main-menu.rc-menu .skills-loadout :is(header,footer,.skills-slots){background:transparent;border:0;box-shadow:none;padding-inline:0}
+#main-menu.rc-menu .skills-loadout>header{display:flex;justify-content:start;align-items:baseline;gap:8px}
+#main-menu.rc-menu .skills-loadout>header strong{color:#62543b;font-size:1.1em}
+#main-menu.rc-menu .skills-loadout .skills-slot{min-width:0;background:linear-gradient(120deg,#fff2db77,#e5d6b350);border:1px solid #bda782;box-shadow:none;border-radius:5px}
+#main-menu.rc-menu .skills-loadout footer{display:flex;justify-content:flex-end;align-items:center;gap:14px}
+#main-menu.rc-menu .skills-loadout footer button{padding:8px 24px;min-height:45px;font-size:22px}
+#main-menu.rc-menu .skills-loadout footer button:disabled{opacity:.76}
+#main-menu.rc-menu table.skills-rank-track,#main-menu.rc-menu table.rc-bonus-table{display:table;width:100%;border-collapse:collapse;text-align:left;background:#f7ead1;border:1px solid #b6a078}
+#main-menu.rc-menu .skills-rank-track .skills-rank-tile{display:table-row;min-height:0;background:#f7ecd8;box-shadow:none;border:0}
+#main-menu.rc-menu :is(.skills-rank-track,.rc-bonus-table) :is(th,td){display:table-cell;width:auto;padding:9px 12px;color:#333625;border:1px solid #c0ab84;background:transparent;font-size:clamp(15px,1.3vw,20px);line-height:1.2}
+#main-menu.rc-menu :is(.skills-rank-track,.rc-bonus-table) thead th{background:#e8d5ae;color:#55462f;font-weight:700}
+#main-menu.rc-menu .skills-rank-track :is([data-state=owned],[data-state=next])>*{background:#dae3c1}
+#main-menu.rc-menu .rc-rank-person .rc-nameplate{position:relative;width:min(82%,270px);margin:-26px auto 0;padding:7px 12px;box-sizing:border-box;text-align:center;border:1px solid #a88951;background:linear-gradient(110deg,#f2e0bf,#fff4d9,#e8d3ab);box-shadow:inset 0 0 0 3px #fff3d1}
+#main-menu.rc-menu .rc-rank-person .rc-nameplate h2{text-align:center;margin:0;line-height:1.05}
+#main-menu.rc-menu .rc-rank-xp{width:min(100%,350px);margin:12px auto 0;box-sizing:border-box}
+#main-menu.rc-menu .rc-rank-ledger ol{align-items:stretch}
+#main-menu.rc-menu .rc-rank-ledger li{display:grid;grid-template-rows:1fr 24px;justify-items:center;row-gap:6px}
+#main-menu.rc-menu .rc-rank-ledger li i{width:22px;height:22px;box-sizing:border-box;align-self:center;line-height:1;font-size:14px;box-shadow:0 0 0 2px #f6ecd6}
+#main-menu.rc-menu .rc-rank-ledger li::before{bottom:10px}
+#main-menu.rc-menu .rc-rank-ledger li.current::before{background:linear-gradient(to right,#396342 50%,#bcae91 50%)}
+#main-menu.rc-menu .rc-rank-skills{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.rc-rank-skills span{display:inline-flex;align-items:center;gap:5px}.rc-rank-skills img{object-fit:contain}
+#main-menu.rc-menu .inventory-tools{display:flex;gap:2px;align-items:center;margin-block:10px;border:0}
+#main-menu.rc-menu .inventory-tools button{min-height:36px;padding:4px 16px;border-radius:4px}
+#main-menu.rc-menu .inventory-tools button[aria-pressed=true]{color:#20382a;background:#d7dfc3;border-color:#97a37d;box-shadow:none}
+#main-menu.rc-menu .vault-slot.is-empty{background:linear-gradient(#efe6cf,#dfd4bc);border:1px solid #b3a68b;border-radius:6px;box-shadow:inset 0 0 0 2px #f7edda}
+#main-menu.rc-menu .vault-slot.is-empty img{filter:grayscale(1) sepia(.2);opacity:.62;mix-blend-mode:multiply;background:none;width:77%;height:77%;object-fit:contain}
+#main-menu.rc-menu .vault-backpack .vault-pagination{width:max-content;max-width:100%;gap:12px;margin:7px auto 0;padding:0;justify-content:center;font-size:15px}
+#main-menu.rc-menu .vault-backpack .vault-pagination button{min-height:32px;height:32px;width:36px;padding:0!important}
+#main-menu.rc-menu .vault-sets-layout{display:grid;grid-template-columns:minmax(255px,.98fr) minmax(0,1.42fr);gap:clamp(12px,2vw,28px)}
+#main-menu.rc-menu .vault-section-caption h2{font-size:clamp(26px,3vw,43px);margin:0}
+#main-menu.rc-menu .vault-set-selector{display:block;max-height:min(73vh,830px);overflow:auto;padding:10px 14px}
+#main-menu.rc-menu .vault-set-selector>h2{border-bottom:1px solid var(--rc-rule);padding-bottom:7px}
+#main-menu.rc-menu .vault-set-selector>h3{margin:12px 0 4px!important;color:#705c38!important}
+#main-menu.rc-menu .vault-set-selector>button{display:grid;grid-template-columns:40px minmax(0,1fr) auto 16px;gap:9px;align-items:center;margin:0;padding:6px!important;border:0;border-bottom:1px solid #c5b18b;border-radius:0;box-shadow:none;background:transparent}
+#main-menu.rc-menu .vault-set-selector>button[aria-pressed=true]{background:#d7dfbd;color:#203525}
+#main-menu.rc-menu .vault-set-selector :is(button img,button i){background:none;font-style:normal}
+#main-menu.rc-menu .vault-set-selector .vault-set-pieces{display:grid;grid-template-columns:1fr;gap:0;margin:0 0 6px 17px;border-left:1px solid var(--rc-rule)}
+#main-menu.rc-menu .vault-set-selector .vault-set-pieces button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:7px;margin:0;border:0!important;border-bottom:1px solid #c6b49080!important;border-radius:0;background:transparent!important;box-shadow:none;padding:4px 7px!important}
+#main-menu.rc-menu .vault-set-pieces button img{width:30px;height:32px;padding:0}
+#main-menu.rc-menu .vault-set-detail>header{display:grid;grid-template-columns:minmax(65px,32%) 1fr;align-items:center;text-align:center;padding-bottom:20px}
+#main-menu.rc-menu .vault-set-detail>header img{width:100%;max-height:205px}
+#main-menu.rc-menu .vault-set-detail>header h2{font-size:clamp(25px,3vw,45px)!important;line-height:1.06;text-align:center}
+#main-menu.rc-menu .rc-equipped-count{display:block;margin:10px auto 0;padding-top:9px;border-top:1px solid var(--rc-rule)}
+#main-menu.rc-menu .rc-bonus-table tr:nth-child(even){background:#efe0bf}
+#main-menu.rc-menu .rc-bonus-table tr.is-next{background:#efe1b6}
+#main-menu.rc-menu .rc-bonus-table tr.is-active{background:#d2dfb7}
+#main-menu.rc-menu .rc-bonus-table td small{display:block;color:#67583e}
+#main-menu.rc-menu .vault-chests-layout{display:flex;flex-direction:column;gap:10px}
+#main-menu.rc-menu .chest-folio.vault-panel{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);align-items:center;gap:clamp(15px,3vw,48px);padding:clamp(8px,2vw,24px);border:0;box-shadow:none;background:none}
+#main-menu.rc-menu .chest-folio .chest-folio-hero{grid-column:1;grid-row:1;justify-items:center}
+#main-menu.rc-menu .chest-folio-hero img.chest-hero{width:100%;max-width:490px;max-height:380px;mix-blend-mode:normal;mask:none}
+#main-menu.rc-menu .chest-folio-rewards{grid-column:2;grid-row:1;padding:0;color:var(--rc-ink)}
+#main-menu.rc-menu .chest-folio-rewards>h2{font-size:clamp(27px,3vw,45px);border-bottom:1px solid var(--rc-rule);padding-bottom:6px}
+.rc-chest-ledger{margin:12px 0}.rc-chest-ledger>div,.rc-chest-guarantee{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid #ccb893;padding:7px 0}.rc-chest-ledger dd{margin:0;text-align:right;font-weight:650}
+#main-menu.rc-menu .chest-rarity-key{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}
+#main-menu.rc-menu .chest-rarity-key>div{display:flex;align-items:center;gap:4px;padding:5px 9px;background:var(--rarity-light,#e5ddc6);border:1px solid var(--artifact-rarity,#c3ae80);border-radius:3px}
+#main-menu.rc-menu .chest-rarity-key dt::before{content:none}.rc-chest-guarantee{font-size:.94em}
+#main-menu.rc-menu .rc-open-chest{width:100%;font-size:clamp(21px,2vw,30px);min-height:48px}
+#main-menu.rc-menu .vault-chest-selector{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:none;border:0;padding:0;box-shadow:none}
+#main-menu.rc-menu .vault-chest-selector>button{width:100%;min-width:0;padding:0!important;min-height:44px;margin:0;background:none;border:0;box-shadow:none;border-radius:0}
+#main-menu.rc-menu .vault-chest-selector>button img{position:static;display:block;width:100%;height:auto;object-fit:contain;border:0;background:none;padding:0;max-width:none}
+@media(max-width:820px){
+ #main-menu.rc-menu .vault-sets-layout{grid-template-columns:minmax(180px,.87fr) minmax(0,1.13fr)}
+ #main-menu.rc-menu .menu-header .menu-account{gap:4px}
+}
+@media(max-width:680px){
+ #main-menu.rc-menu .rc-hall-page,#main-menu.rc-menu .rc-account-spread,#main-menu.rc-menu .vault-sets-layout,#main-menu.rc-menu .chest-folio.vault-panel{grid-template-columns:minmax(0,1fr)}
+ #main-menu.rc-menu .rc-hall-page img.rc-hall-art,#main-menu.rc-menu .rc-auth .rc-auth-art img{max-height:160px}
+ #main-menu.rc-menu .rc-auth .auth-panel #auth-title{font-size:35px}
+ #main-menu.rc-menu .rc-identity{font-size:12px}.rc-player-lines{max-width:95px}
+ #main-menu.rc-menu .rc-auth .auth-submit{min-height:48px}
+ #main-menu.rc-menu .rc-account-intro{text-align:center}
+ #main-menu.rc-menu .rc-feature{grid-template-columns:minmax(0,1fr) minmax(86px,.35fr);gap:6px;padding:10px}
+ #main-menu.rc-menu .rc-feature-land{display:none}
+ #main-menu.rc-menu .rc-feature .rc-reward-seal{min-width:0}
+ #main-menu.rc-menu .rc-feature .war-claim-all{min-width:0;white-space:normal}
+ #main-menu.rc-menu .war-achievement .war-achievement-copy{display:block}
+ #main-menu.rc-menu .rc-hall-page table :is(th,td):last-child{display:table-cell}
+ #main-menu.rc-menu .rc-hall-page .menu-table-wrap{overflow-x:auto}
+ #main-menu.rc-menu .chest-folio .chest-folio-rewards{grid-column:1;grid-row:2}
+ #main-menu.rc-menu .chest-folio-hero img.chest-hero{max-height:200px}
+ #main-menu.rc-menu .vault-chest-selector{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main-menu.rc-menu .vault-set-selector{max-height:290px}
+ #main-menu.rc-menu .skills-loadout .skills-slot{display:grid;grid-template-columns:40px minmax(0,1fr)}
+ #main-menu.rc-menu .skills-rank-track :is(td,th){font-size:15px;padding:6px 5px}
+}
+
+
+

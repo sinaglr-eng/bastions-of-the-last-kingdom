@@ -32,6 +32,30 @@ test('each available card has a real sibling merge button which keeps its exact 
   }
 });
 
+test('draft portraits show simultaneous legal actions and allocate each pinned ingredient once',()=>{
+  const game=ready();
+  const families=['soldier','soldier','frostwarden','stormcaller','druid'];
+  for(const [index,family] of families.entries()){
+    Object.assign(game.towers[index],{family,tier:1});
+    Object.assign(game.draft.draws[index],{family,tier:1});
+  }
+  game.setPinned('rimewatch');
+  const frames=()=>[...draftCardsMarkup(game,data,{},{actions:false}).matchAll(/<button\b[^>]*data-action="draw"[^>]*>([\s\S]*?)<\/button>/g)]
+    .map(card=>{
+      const inner=[...card[1].matchAll(/class="draw-action-frame" data-cue="(\w+)"/g)].map(frame=>frame[1]);
+      const primary=card[0].slice(0,card[0].indexOf('>')).match(/data-cue="(\w+)"/)?.[1];
+      assert.doesNotMatch(card[1].split('class="draw-name"')[0],/class="draw-action-frame"/);
+      return primary?[primary,...inner]:inner;
+    });
+  const [first,second,frost,storm,druid]=frames();
+  assert.ok([first,second].every(cues=>cues.includes('merge')&&cues.includes('forge')));
+  assert.equal([first,second].filter(cues=>cues.includes('pin')).length,1);
+  assert.deepEqual(frost,['pin','forge']);assert.deepEqual(storm,['pin','forge']);assert.deepEqual(druid,[]);
+  game.setPinned(null);game.towers[3].tier=2;game.draft.draws[3].tier=2;
+  assert.deepEqual(frames(),[['merge'],['merge'],[],[],[]]);
+  game.phase='combat';assert.ok(frames().every(cues=>cues.length===0));
+});
+
 test('stale cards reject changed pairs, inventory, foundations, rounds, phases and a restarted game without mutation',()=>{
   const changes=[g=>g.towers[1].tier++,g=>g.towers[1].family='mage',g=>g.towers[1].state='ruin',g=>g.towers[0].x++,g=>g.towers[3].tier++,g=>g.round++,g=>g.phase='combat',g=>g.draft.draws[4].placed=false,g=>g.draft.draws[4].towerId=g.towers[0].id];
   for(const change of changes){const game=ready(),tower=game.towers[0],key=mergeTowerKey(game,tower.id);assert.ok(key);change(game);const before=state(game);assert.equal(mergeTowerFromBadge(game,tower.id,key),false);assert.equal(state(game),before);}

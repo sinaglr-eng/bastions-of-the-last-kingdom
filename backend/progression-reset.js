@@ -16,7 +16,7 @@ export async function ensureProgressionReset(db){
  for(const run of historical){const v=verifiedRunProgress(run);statements.push(db.prepare(`INSERT OR IGNORE INTO account_run_progression(user_id,run_id,paid_waves,paid_bosses_json) SELECT ?,?,?,? WHERE ${guard}`).bind(run.user_id,run.id,v.waves,JSON.stringify(v.bosses),PROGRESSION_RESET_ID));}
  statements.push(db.prepare(`UPDATE fr010_profiles SET balance=0,skills_json='{}',equipped_json='[]',revision=revision+1 WHERE ${guard}`).bind(PROGRESSION_RESET_ID));
  statements.push(db.prepare(`INSERT INTO account_progression(user_id,xp_total,credited_waves,permanent_json,migrated,diagnostics_json) SELECT user_id,0,0,'{}',1,'[]' FROM fr010_profiles WHERE ${guard} ON CONFLICT(user_id) DO UPDATE SET xp_total=0,credited_waves=0,permanent_json='{}',migrated=1,diagnostics_json='[]'`).bind(PROGRESSION_RESET_ID));
- statements.push(db.prepare(`UPDATE fr010_runs SET outcome='reset',finished_at=COALESCE(finished_at,?),updated_at=? WHERE outcome='playing' AND ${guard}`).bind(now,now,PROGRESSION_RESET_ID));
+ statements.push(db.prepare(`UPDATE fr010_runs SET outcome='reset',finished_at=COALESCE(finished_at,?),updated_at=? WHERE outcome IN ('playing','verifying') AND ${guard}`).bind(now,now,PROGRESSION_RESET_ID));
  statements.push(db.prepare(`DELETE FROM fr010_active WHERE ${guard}`).bind(PROGRESSION_RESET_ID));
  statements.push(db.prepare('UPDATE progression_resets SET completed_at=? WHERE id=? AND completed_at=0').bind(now,PROGRESSION_RESET_ID));
  await db.batch(statements);

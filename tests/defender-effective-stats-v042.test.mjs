@@ -62,10 +62,10 @@ test('candidates and different-rank comparisons remain base only and never borro
   tower.state='active';assert.equal(JSON.stringify(game.towers),before);assert.equal(support.state,'active');
 });
 
-test('current profile renders readable base and bonus lines, and permanent MVP/support appear directly after Move',()=>{
+test('current profile shows damage before the permanent MVP and support details',()=>{
   const game=arena(),tower=unit(game,'archer',{mvpLevel:3});unit(game,'archbishop');game.phase='ready';
   const html=defenderPanelMarkup(game,tower),move=html.indexOf('data-action="move"'),mvp=html.indexOf('class="mvp-details"'),support=html.indexOf('class="selected-support"'),core=html.indexOf('class="defender-core"');
-  assert.ok(move>=0&&move<mvp&&mvp<support&&support<core);assert.doesNotMatch(html,/data-detail-key="mvp"|<summary>MVP/);
+  assert.equal(move,-1);assert.ok(core>=0&&core<mvp&&mvp<support);assert.doesNotMatch(html,/data-detail-key="mvp"|<summary>MVP/);
   assert.match(html,/data-effective-stats="" data-stats-scope="current"/);assert.match(html,/Direct DPS/);assert.match(html,/Base \d/);assert.match(html,/Own MVP \+15%/);assert.match(html,/Damage aura/);assert.match(html,/Attack-speed aura/);assert.doesNotMatch(html,/Base direct DPS<\/span>/);
   const preview=new DefenderRankPreview();preview.select(tower,4,game.data);const rankHtml=defenderPanelMarkup(game,tower,{rankPreview:preview});
   assert.doesNotMatch(rankHtml,/folio-base-note|data-effective-note/);assert.match(rankHtml,/data-stats-scope="base-preview"/);

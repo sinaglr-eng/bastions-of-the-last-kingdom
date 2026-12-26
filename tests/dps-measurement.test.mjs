@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Game} from '../game/core/game.js';
+import {currentFactionData} from '../game/core/current-data.js';
 import {campaignTowers,campaignEnemies,campaignRecipes,campaignWaves} from '../game/core/campaign-roster.js';
 import {combatTowerStats} from '../game/core/math.js';
 import {TowerDpsTracker} from '../game/core/tower-dps.js';
@@ -58,12 +59,26 @@ test('real projectile and poison damage after armor use the five-game-second den
   const state=firstCombat('druid'),{game,source}=state,enemy=foe(game,{armor:30});
   game.tick(.2);const initial=enemy.hp;strike(game,source,enemy);
   close(initial-enemy.hp,3);close(view(state).rows[0].dps,3/5);
+  close(view(state).rows[0].hitDamage,combatTowerStats(source,game.towers,data).stats.damage);
+  assert.ok(view(state).rows[0].hitDamage>initial-enemy.hp);
+  assert.match(markup(state),/Damage \/ hit <b>\d/);
   game.tick(.25);close(initial-enemy.hp,3.75);close(view(state).rows[0].dps,3.75/5);
   assert.ok(state.hits.some(hit=>!hit.directHit&&hit.effect==='poison'&&hit.source===source));
   const weak=foe(game,{hp:.5});strike(game,source,weak);assert.equal(weak.dead,true);
   const actualRemoved=state.hits.filter(hit=>hit.source===source).reduce((sum,hit)=>sum+hit.effectiveDamage,0);
   close(view(state).rows[0].peakDamage,actualRemoved);close(view(state).rows[0].dps,actualRemoved/5);
   assert.equal(state.hits.at(-1).effectiveDamage,.5,'The real hit event caps overkill before DPS attribution');
+});
+
+test('Kingslayer and Stormfire Sorcerer show damage per hit before recording any damage',()=>{
+  const rules=currentFactionData('crown'),game=new Game(rules,{seed:42}),tracker=new TowerDpsTracker(),measurement=new DpsMeasurement();
+  game.towers.push(...['highking','thunderheart'].map((family,index)=>({id:index+1,family,tier:1,state:'active',x:15+index,z:18})));
+  game.phase='combat';measurement.startWave(1);
+  const {rows,options}=measurement.view(game,tracker),html=towerDpsContents(rows,rules,{},options);
+  assert.deepEqual(rows.map(row=>row.dps),[0,0]);
+  assert.deepEqual(rows.map(row=>row.hitDamage),[1200,210]);
+  assert.match(html,/Kingslayer[^\"]*damage per hit 1,200/);
+  assert.match(html,/Stormfire Sorcerer[^\"]*damage per hit 210/);
 });
 
 test('1×/3× combat clocks and global pause produce identical measured direct and DOT peaks at equal game time',()=>{

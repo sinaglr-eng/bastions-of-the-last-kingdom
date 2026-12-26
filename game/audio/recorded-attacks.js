@@ -1,4 +1,5 @@
-const phases=new Set(['build','battle','victory']);
+const phases=new Set(['menu','build','battle','victory']);
+const requiredPhases=['build','battle','victory'];
 export const RECORDED_ATTACK_TYPES=new Set(['arrow','sword','spear','hammer','runic_bolt','heavy_bolt','stone','charge','toxic_canister','nature','arcane','holy','frost','lightning','fire']);
 const supportedAttackTypes=new Set([...RECORDED_ATTACK_TYPES,'electric_arc','storm_spear','musket','gatling','mortar','cannon','grenade_throw','explosive_impact','axe','pickaxe','war_drum','ent_slam','web_spit','claw','fire_breath']);
 
@@ -14,7 +15,7 @@ export function recordedCatalogue(raw,base){
   };
   const music=raw.music.map(resolve),effects=new Map();
   const ids=new Set();for(const clip of music){if(!phases.has(clip.phase)||ids.has(clip.id))throw new TypeError('Invalid music phase or duplicate identity.');ids.add(clip.id);}
-  for(const phase of phases)if(!music.some(clip=>clip.phase===phase))throw new TypeError('Missing music phase.');
+  for(const phase of requiredPhases)if(!music.some(clip=>clip.phase===phase))throw new TypeError('Missing music phase.');
   if(music.filter(clip=>clip.phase==='victory').length!==1)throw new TypeError('Exactly one approved victory celebration is required.');
   for(const item of raw.effects){const clip=resolve(item);if(!supportedAttackTypes.has(clip.id)||effects.has(clip.id)||clip.gain!==undefined&&(!Number.isFinite(clip.gain)||clip.gain<=0||clip.gain>16))throw new TypeError('Invalid or duplicate attack effect.');effects.set(clip.id,clip);}
   const defenders=new Map();for(const row of raw.defenders){

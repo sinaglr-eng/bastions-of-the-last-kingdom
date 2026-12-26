@@ -53,7 +53,7 @@ test('trampling repaints on a new route and spray has a static reduced-motion po
   const ground=surface([[-42,0,-28],[-42,0,28],[42,0,28],[42,0,-28]]).mesh;
   ground.material=new THREE.MeshStandardMaterial();ground.material.name='Meadow turf';
   floor.userData.name='Meadow, banks and river';floor.add(ground);model.add(floor);
-  const cascade=new THREE.Group();cascade.name='Waterfall.002';model.add(cascade);
+  const cascade=new THREE.Group();cascade.name='Waterfall';model.add(cascade);
   const terrain=finishMeadowTerrain(model,{size:37});
   const route=[{x:0,z:4},{x:2,z:4},{x:2,z:7}];
   terrain.paintRoute(route);const first=footprint,version=ground.material.map.version;

@@ -15,6 +15,7 @@ export class AudioManager{
     this.last=new Map();this.recent=[];this.voices=new Set();this.maxVoices=28;this.maxEventsPerSecond=16;this.noiseBuffer=null;this.disposed=false;
     this.voiceRandom=voiceRandom;this.fetchAudio=fetchAudio;this.selectionCatalogue=new Map();this.audioBuffers=new Map();this.audioLoads=new Set();
     this.selectionVoice=null;this.selectionRequest=0;this.selectionKey=null;this.committedVoiceKeys=new WeakMap();this.catalogueRequest=0;this.resumePromise=null;this.setSelectionCatalogue(selectionCatalogue);
+    this.bossVoiceCatalogue=new Map();this.bossVoice=null;this.bossVoiceRequest=0;this.bossCatalogueRequest=0;
     this.recordedEffects=new Map();this.recordedDefenders=new Map();this.recordedCatalogueRequest=0;this.attackGeneration=0;this.gameState=null;this.effectFailures=new Map();
     this.battleMix=new BattleMix(this);
     this.music=new RecordedMusic({getContext:()=>this.context,fetchAudio,random:musicRandom,now,volume:()=>this.channels.Music*this.categoryVolumes.music/100,celebrationVolume:()=>this.channels.Victory,...musicTimers});this.music.setMuted(this._muted);
@@ -42,7 +43,7 @@ export class AudioManager{
   set muted(value){
     this._muted=!!value;
     this.music?.setMuted(this._muted);this.attackGeneration++;
-    if(this._muted)this.cancelSelectionVoice();
+    if(this._muted){this.cancelSelectionVoice();this.cancelBossVoice();}
     if(this._muted&&this.context)for(const voice of [...this.voices]){
       voice.gain.gain.cancelScheduledValues(this.context.currentTime);
       voice.gain.gain.setValueAtTime(.0001,this.context.currentTime);
@@ -116,20 +117,20 @@ export class AudioManager{
     const paused=!!game?.paused&&!['won','lost'].includes(game?.phase);
     const transportPaused=!!musicPaused&&!['won','lost'].includes(game?.phase);
     this.currentCampaign=!!game?.data?.fr010;
-    if(this.gameState?.phase==='combat'&&game?.phase!=='combat'){this.battleMix.clear();this.stopGameVoices({preserveSelectionVoice:true});}
+    if(this.gameState?.phase==='combat'&&game?.phase!=='combat'){this.battleMix.clear();this.cancelBossVoice();this.stopGameVoices({preserveSelectionVoice:true});}
     if(game?.phase!==this.gameState?.phase||paused&&!this.gameState?.paused)this.attackGeneration++;
-    if(transportPaused&&!this.gameState?.musicPaused){this.cancelSelectionVoice();this.stopGameVoices();}
+    if(transportPaused&&!this.gameState?.musicPaused){this.cancelSelectionVoice();this.cancelBossVoice();this.stopGameVoices();}
     else if(paused&&!this.gameState?.paused)this.stopGameVoices({preserveSelectionVoice:true});
-    this.gameState={phase:game?.phase,paused,musicPaused:transportPaused,round:game?.round,waveLimit:game?.waveLimit};this.music.sync({...this.gameState,paused:transportPaused});
+    this.gameState={phase:game?.phase,paused,musicPaused:transportPaused,round:game?.round,waveLimit:game?.waveLimit,bossWave:!!(game?.bossWave??game?.wave?.boss)};this.music.sync({...this.gameState,paused:transportPaused});
   }
-  resetRun(){
+  resetRun({keepOpening=false}={}){
     this.battleMix.clear();this.currentCampaign=false;
-    this.attackGeneration++;this.cancelSelectionVoice();this.committedVoiceKeys=new WeakMap();this.music.reset();this.gameState=null;this.last.clear();this.recent=[];
+    this.attackGeneration++;this.cancelSelectionVoice();this.cancelBossVoice();this.committedVoiceKeys=new WeakMap();this.music.reset({keepOpening});this.gameState=null;this.last.clear();this.recent=[];
     this.stopGameVoices();
   }
   stopGameVoices({preserveSelectionVoice=false}={}){
     for(const voice of [...this.voices]){
-      if(preserveSelectionVoice&&voice===this.selectionVoice)continue;
+      if(preserveSelectionVoice&&(voice===this.selectionVoice||voice===this.bossVoice))continue;
       try{voice.source.stop(this.context.currentTime);}catch{/* An ended source can already be stopped. */}
       voice.source.onended?.();voice.source.onended=null;
     }
@@ -156,10 +157,73 @@ export class AudioManager{
   cancelSelectionVoice(){
     this.selectionRequest++;this.selectionKey=null;
     const voice=this.selectionVoice;this.selectionVoice=null;
-    this.music?.duck(false);
+    this.music?.duck(!!this.bossVoice);
     if(!voice)return;
     try{voice.source.stop(this.context.currentTime);}catch{/* It may already have ended. */}
     voice.source.onended?.();voice.source.onended=null;
+  }
+  setBossVoiceCatalogue(catalogue={}){
+    if(this.disposed)return false;
+    if(!catalogue||typeof catalogue!=='object'||Array.isArray(catalogue))throw new TypeError('Boss voice catalogue must map boss IDs to clip lists.');
+    const next=new Map();
+    for(const [bossId,clips]of Object.entries(catalogue)){
+      if(!Array.isArray(clips)||!clips.length)continue;
+      const list=clips.map((clip,index)=>{
+        const url=typeof clip==='string'?clip:clip?.url;
+        if(typeof url!=='string'||!url.trim())throw new TypeError(`Boss ${bossId} has a clip without an asset URL.`);
+        return {id:typeof clip?.id==='string'?clip.id:`${bossId}_${index}`,cue:clip?.cue||(index===0?'arrive':'taunt'),url};
+      });
+      next.set(bossId,list);
+    }
+    this.bossCatalogueRequest++;this.cancelBossVoice();this.bossVoiceCatalogue=next;return next.size;
+  }
+  async loadBossVoiceCatalogue(url){
+    if(this.disposed||!this.fetchAudio)return false;
+    const request=++this.bossCatalogueRequest,controller=new AbortController();this.audioLoads.add(controller);
+    try{
+      const response=await this.fetchAudio(String(url),{signal:controller.signal});
+      if(!response?.ok||this.disposed||controller.signal.aborted||request!==this.bossCatalogueRequest)return false;
+      const raw=await response.json(),base=response.url||String(url),revision=new URL(base).searchParams.get('v');
+      const catalogue=Object.fromEntries(Object.entries(raw).map(([bossId,clips])=>[bossId,clips.map(clip=>{
+        const ref=typeof clip==='string'?{url:clip}:clip;
+        if(typeof ref?.url!=='string'||!ref.url.trim())throw new TypeError('Boss voice clip has no asset URL.');
+        const asset=new URL(ref.url,base);
+        if(revision&&!asset.searchParams.has('v'))asset.searchParams.set('v',revision);
+        return {...ref,url:asset.href};
+      })]));
+      if(this.disposed||controller.signal.aborted||request!==this.bossCatalogueRequest)return false;
+      return this.setBossVoiceCatalogue(catalogue);
+    }catch{return false;}finally{this.audioLoads.delete(controller);}
+  }
+  cancelBossVoice(){
+    this.bossVoiceRequest++;
+    const voice=this.bossVoice;this.bossVoice=null;
+    this.music?.duck(!!this.selectionVoice);
+    if(!voice)return;
+    try{voice.source.stop(this.context.currentTime);}catch{/* It may already have ended. */}
+    voice.source.onended?.();voice.source.onended=null;
+  }
+  async playBossVoice(bossId){
+    const clips=this.bossVoiceCatalogue.get(bossId),context=this.context;
+    if(!clips?.length||this.muted||this.disposed||!context||this.gameState?.musicPaused)return false;
+    this.cancelBossVoice();
+    const request=this.bossVoiceRequest;
+    const clip=clips[Math.min(clips.length-1,Math.max(0,Math.floor(this.voiceRandom()*clips.length)))];
+    try{
+      const [buffer]=await Promise.all([this.loadSelectionClip(clip),this.resumePromise]);
+      if(!buffer||this.muted||this.disposed||this.gameState?.musicPaused||request!==this.bossVoiceRequest||context!==this.context||context.state!=='running')return false;
+      if(this.voices.size>=this.maxVoices)return false;
+      const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;
+      source.playbackRate.setValueAtTime(1,context.currentTime);
+      gain.gain.setValueAtTime(Math.max(this.channels.Voices,this.channels.Boss),context.currentTime);source.connect(gain);gain.connect(context.destination);
+      const voice=this.register(source,gain);this.bossVoice=voice;
+      this.music.duck(true);
+      const ended=source.onended;source.onended=()=>{ended();if(this.bossVoice===voice){this.bossVoice=null;this.music.duck(!!this.selectionVoice);}};
+      source.start(context.currentTime);return true;
+    }catch{
+      if(request===this.bossVoiceRequest)this.cancelBossVoice();
+      return false;
+    }
   }
   loadSelectionClip(clip){
     if(this.audioBuffers.has(clip.url))return this.audioBuffers.get(clip.url);
@@ -208,7 +272,7 @@ export class AudioManager{
       gain.gain.setValueAtTime(this.channels.Voices,context.currentTime);source.connect(gain);gain.connect(context.destination);
       const voice=this.register(source,gain);this.selectionVoice=voice;
       this.music.duck(true);
-      const ended=source.onended;source.onended=()=>{ended();if(this.selectionVoice===voice){this.selectionVoice=null;this.music.duck(false);}};
+      const ended=source.onended;source.onended=()=>{ended();if(this.selectionVoice===voice){this.selectionVoice=null;this.music.duck(!!this.bossVoice);}};
       source.start(context.currentTime);return true;
     }catch{
       if(request===this.selectionRequest)this.cancelSelectionVoice();
@@ -281,7 +345,7 @@ export class AudioManager{
     // A single command cue has priority over a crowded volley. Keep the
     // existing voice cap and selection voice; never create one cue per victim.
     for(const voice of [...this.voices]){
-      if(this.voices.size<=this.maxVoices-4)break;if(voice===this.selectionVoice)continue;
+      if(this.voices.size<=this.maxVoices-4)break;if(voice===this.selectionVoice||voice===this.bossVoice)continue;
       try{voice.source.stop(this.context.currentTime);}catch{/* An ended voice is harmless. */}
       voice.source.onended?.();voice.source.onended=null;
     }
@@ -313,6 +377,7 @@ export class AudioManager{
     if(event==='damage-trace'&&this.gameState?.phase!=='combat')return;
     if(event==='defender-select')return;
     if(['won','lost','reroll','reserve','move'].includes(event))this.cancelSelectionVoice();
+    if(['won','lost'].includes(event))this.cancelBossVoice();
     if(['wave','reward','won','lost'].includes(event))this.attackGeneration++;
     if(this.currentCampaign){
       const playback=this.battleMix.play(event,payload);
@@ -341,7 +406,7 @@ export class AudioManager{
     if(event==='combine'||event==='upgrade'){
       if(this.allow('combine',INTERVALS.magic)){[440,554,659,880].forEach((freq,i)=>this.tone(freq,.32,'Magic','sine',null,{delay:i*.065,gain:.7}));}return;
     }
-    if(event==='wave'&&this.allow('wave',1))this.tone(110,.65,'Boss','triangle',82,{gain:.7});
+    if(event==='wave'){if(payload?.bossId&&this.bossVoiceCatalogue.has(payload.bossId))return this.playBossVoice(payload.bossId);if(this.allow('wave',1))this.tone(110,.65,'Boss','triangle',82,{gain:.7});}
     if(event==='leak'&&this.allow('leak',.12))this.tone(90,.20,'Impacts','sawtooth',45,{gain:.5});
     if(event==='reward'&&!this.music.tracks.length&&this.allow('reward',.5))this.tone(660,.30,'Victory','sine',null,{gain:.6});
     if(event==='won'&&!this.music.tracks.length&&this.allow('won',2))[440,554,659,880,1108].forEach((freq,i)=>this.tone(freq,.45,'Victory','sine',null,{delay:i*.13,gain:.7}));
@@ -349,7 +414,7 @@ export class AudioManager{
   }
   dispose(){
     if(this.disposed)return;this.muted=true;this.music.dispose();this.recordedCatalogueRequest++;
-    for(const controller of this.audioLoads)controller.abort();this.audioLoads.clear();this.audioBuffers.clear();this.selectionCatalogue.clear();
+    for(const controller of this.audioLoads)controller.abort();this.audioLoads.clear();this.audioBuffers.clear();this.selectionCatalogue.clear();this.bossVoiceCatalogue.clear();
     for(const voice of [...this.voices]){voice.source.onended=null;voice.source.disconnect();voice.gain.disconnect();voice.nodes.forEach(node=>node.disconnect());}
     this.voices.clear();this.last.clear();this.recent=[];this.noiseBuffer=null;this.recordedEffects.clear();this.recordedDefenders.clear();this.effectFailures.clear();this.disposed=true;
     this.soundsMaster?.disconnect();this.soundsMaster=null;

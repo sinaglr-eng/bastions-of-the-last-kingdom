@@ -33,7 +33,17 @@ export class CombatManager {
       }
     }
     this.total=this.spawnQueue.length;
-    if(wave.interleave){const queues=wave.groups.map(group=>this.spawnQueue.filter(s=>s.type===group.type&&s.modifiers.sourceWave===group.sourceWave)),ordered=[];while(queues.some(q=>q.length))for(const q of queues)if(q.length)ordered.push(q.shift());let at=.25;for(const item of ordered){item.time=at;at+=item.modifiers.interval;}this.spawnQueue=ordered;}
+    if(wave.interleave){
+      let offset=0;
+      const queues=wave.groups.map(group=>{const start=offset;offset+=group.count;return this.spawnQueue.slice(start,offset);});
+      this.spawnQueue=[];
+      let at=.25;
+      const longest=Math.max(0,...queues.map(queue=>queue.length));
+      for(let i=0;i<longest;i++)for(const queue of queues){
+        const item=queue[i];if(!item)continue;
+        item.time=at;at+=item.modifiers.interval;this.spawnQueue.push(item);
+      }
+    }
     for(const t of this.game.towers){t.cooldown=0;t.melancholy=0;t.melancholyUntil=0;delete t.dread;delete t.weaponCycleState;delete t.factionClocks;delete t.executionReadyAt;t.factionReleases=0;}
   }
   spawn(type,modifiers={}) {

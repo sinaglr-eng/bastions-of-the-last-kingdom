@@ -61,9 +61,9 @@ test('construction budget counts spent draws, demolition and off-plan structures
  const progress=blueprintProgress(plan,grid,147);assert.equal(progress.projected,149);assert.equal(progress.overBudget,true);assert.equal(progress.offPlan,1);
  const oversize=Array.from({length:251},(_,i)=>({x:i%37,z:Math.floor(i/37)+10}));assert.ok(validateBlueprint(oversize).error);
 });
-test('retained defenders and ruins join the same wall, while drafts stay on the ground',()=>{
+test('retained defenders, placed recruits and ruins join the same wall',()=>{
  const active={x:10,z:10,state:'active'},ruin={x:11,z:10,state:'ruin'},draft={x:9,z:10,state:'draft'};
- assert.equal(wallConnections(active,[active,ruin,draft]),2);assert.equal(wallConnections(ruin,[active,ruin,draft]),8);
+ assert.equal(wallConnections(active,[active,ruin,draft]),10);assert.equal(wallConnections(ruin,[active,ruin,draft]),8);
  const platform=castleWallModel(10,true),bounds=new Box3().setFromObject(platform);
  assert.ok(Math.abs(bounds.max.y-WALL_DECK_HEIGHT)<.001);assert.ok(bounds.getSize(new Vector3()).z>=.94-.001);
 });

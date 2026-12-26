@@ -2,6 +2,17 @@
 
 Účty, měsíční Hall of Fame a provozní API aktuální hry najdeš na `forgedalliances.com`. [Aktuální nasazení](DEPLOYMENT.md) rozlišuje produkční a testovací D1. [Aktuální stav](CURRENT_STATE.md) uvádí ověřené verze obou prostředí.
 
+## Dokončení bitvy a odměny
+
+- Klient zobrazí místní skóre a průběh ihned po konci bitvy. IndexedDB uloží koncový snímek, souhrn výsledku a frontu herních příkazů před odchodem do menu. Po obnovení připojení či novém otevření hry může stejný účet pokračovat ve verifikaci z téhož prohlížeče.
+- `POST /api/player/runs/:id/commands` přehrává neměnné dávky podle pořadí a jejich `batchId`. Volitelné `deferProfile: true` vynechá úplný profil u mezilehlých dávek bez nových odměn či úspěchů. Koncová dávka vrátí potvrzení XP a stav účtu včetně odemčených truhel. Opakovaná žádost používá stejné potvrzení. `POST /api/player/runs/:id/results` také obnovuje potvrzení existujícího ověřeného konce.
+- Klient ukládá a odesílá změny během boje průběžně, při porážce bosse bez čekání na pravidelný interval. Worker může vrátit `pending: true` a uložit rozehranou simulaci do `fr010_replay_work`. Klient pošle tutéž dávku znovu. HTTP 502–504 vyvolá opakování s menším počtem kroků. Sekvence, odemčení truhel a vyúčtování XP se posunou až po dokončení celé dávky. Opakování dostane stejné potvrzení odměny.
+- Výsledek ihned ukáže odhad XP i promítnutou hodnost. Po potvrzení se obnoví skutečné XP, počet truhel a otevřený přehled truhel či Hall of Fame. Přehled truhel rozlišuje kusy k otevření a neověřené odměny podle úrovně.
+- Home ukáže poslední bitvu, stav synchronizace a akci Retry verification. Přechodné chyby koncového výsledku se zkoušejí i mimo vykreslovací smyčku. Zamítnuté dávky zůstanou uložené pro opakování a hra zobrazí důvod ověření. Běh vedený na serveru jako `playing` potřebuje zbývající místní příkazy. Odměny připisuje server podle ověřeného průběhu.
+- Při startu nové obrany se dřívější dokončený místní záznam přesune do samostatné položky IndexedDB spolu s odkazem na jeho frontu příkazů. Pokud server stejný běh dosud eviduje jako aktivní, převede jej na `verifying` a novou obranu uloží jako aktivní ve stejné transakci. Odložený běh se už nenabízí k pokračování. Pořadí příkazů, potvrzení a vyúčtování odměn zůstávají původní.
+- Výslovně uzavřená obrana má stav `closed`. Koncové a synchronizační požadavky vracejí HTTP 410. Klient vyřadí odpovídající rozehraný nebo koncový záznam a čekající dávky ze synchronizace. Již připsané XP a odemčené truhly zůstávají na účtu.
+- Nové příkazy položení rekruta nesou index vybraného slotu. Server dál přehrává starší dvouargumentové příkazy podle původního pravidla, takže existujícím dávkám se nezmění jejich identita.
+
 ## Historie statistické služby
 
 Od verze **0.2.6 · Guided Kingdoms** hra na GitHub Pages odesílá statistiky samostatné službě [Bastions Statistics](https://bastions-of-last-kingdom-statistics.sinagl-r.chatgpt.site). Její nasazení bylo potvrzeno 1. října 2026; HTTP kontroly ověřily zdraví databáze, veřejný žebříček a chráněný vlastnický report. `backend/worker.js` používá Cloudflare D1; `backend/server.mjs` stejnou logiku spouští lokálně nad trvalou databází SQLite. Samotný statický web databázi nehostuje.

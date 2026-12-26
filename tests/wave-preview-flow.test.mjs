@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Game} from '../game/core/game.js';
+import {currentFactionData} from '../game/core/current-data.js';
+import {readyWaveMarkup} from '../ui/ready-wave.js';
 import {nextWavePreviewIndex,previewDisclosureOpen} from '../ui/wave-preview-flow.js';
 import {WaveThreatAnalyzer} from '../game/core/wave-threats.js';
 import {prepareWavePreviewReview,prepareCommandPointsReview} from '../game/core/debug-review.js';
@@ -11,6 +13,19 @@ const data=Object.fromEntries(['balance','towers','enemies','waves','recipes'].m
 if(data.towers)data.towers=currentTowers(data.towers);if(data.enemies)data.enemies=currentEnemies(data.enemies);if(data.waves)data.waves=currentWaves(data.waves);if(data.recipes)data.recipes=currentRecipes(data.recipes);
 function fixture(){return new Game(data,{seed:428});}
 function placeFive(game){for(const [x,z] of [[16,17],[18,17],[20,17],[17,19],[19,19]])assert.equal(game.place(x,z),true);}
+
+test('ready bar shows every incoming group, its defenses and scaled Endless health',()=>{
+  const game=new Game(currentFactionData('crown'),{seed:428,mode:'endless'});
+  const first=readyWaveMarkup(game,{});
+  for(const label of ['8 × Orc Skull Scavengers','9 HP','0 armor','No special abilities'])assert.ok(first.includes(label),label);
+  game.round=26;
+  assert.match(readyWaveMarkup(game,{}),/Magical immunity/i);
+  game.round=10000;
+  const endless=readyWaveMarkup(game,{});
+  for(const group of game.wave.groups)assert.ok(endless.includes(group.count+' × '+game.data.enemies[group.type].name));
+  assert.equal((endless.match(/class="ready-enemy"/g)||[]).length,game.wave.groups.length);
+  assert.match(endless,/e\+\d+ HP/);
+});
 
 test('five latent candidates accept placement immediately before preview interaction',()=>{
   const game=fixture();assert.equal(game.phase,'build');assert.equal(game.draft.draws.length,5);
@@ -68,15 +83,10 @@ test('new round reopens intelligence even when combat previewed that same wave',
   assert.equal(previewDisclosureOpen({index:1,previousIndex:0,round:1,previousRound:1,preparing:false,open:true}),false);
   assert.equal(previewDisclosureOpen({index:0,previousIndex:null,round:1,previousRound:null,preparing:true,open:false}),true);
 });
-test('compact next-wave intelligence stays on the map outside the command sidebar and is never analysed in frame HUD',()=>{
+test('the battlefield stays clear while Enemy Waves owns the on-demand intelligence',()=>{
   const main=readFileSync(new URL('../game/main.js',import.meta.url),'utf8'),hud=main.slice(main.indexOf('function hud()'),main.indexOf('function render(){'));
-  const sidebar=main.slice(main.indexOf('<aside class="sidebar"'),main.indexOf('<section class="draft-panel"'));
-  assert.match(main,/id="battlefield-overlays"[^]*?id="next-wave-summary"[^]*?id="tower-dps"/,'Approved D004 keeps Next wave before the measured DPS display');
-  assert.match(sidebar,/id="side-body"/);assert.doesNotMatch(sidebar,/id="(?:wave-intelligence|next-wave-summary|tower-dps)"/);
-  assert.match(main,/host=\$\('next-wave-summary'\)/);
-  const render=main.slice(main.indexOf('function render(){'),main.indexOf('\nfunction ',main.indexOf('function render(){')+1));
-  assert.ok(render.indexOf('phaseUi.sync(game)')<render.indexOf('renderIntelligence()'),'Phase state is synchronized before the intelligence view');
-  assert.ok(render.indexOf('renderIntelligence()')<render.indexOf('renderSidebar()'),'Next-wave intelligence still refreshes before selection-specific inspection');
+  assert.doesNotMatch(main,/id="(?:next-wave-summary|tower-dps|battlefield-overlays)"/);
+  assert.match(main.split('function warbands(){')[1].split('\nfunction ')[0],/renderIntelligence\(\)/);
   assert.doesNotMatch(main,/previewDisclosureOpen/);
   assert.doesNotMatch(hud,/threatAnalyzer|armyReadiness/);assert.doesNotMatch(main,/previewPending|previewFlow|wavePreviewGateMarkup|open-defender-draft/);
   assert.match(main,/draftCardsMarkup\(game,/);

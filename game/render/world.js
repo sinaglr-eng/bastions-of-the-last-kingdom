@@ -1,13 +1,14 @@
 import {castleWallPortrait} from '../../ui/wall-panel.js';
 import * as THREE from 'three';
-import {loadPackedModel} from './packed-model.js';
+import {loadPackedModel,loadBattlefieldScenery} from './packed-model.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {rankAdornment,animateRank,disposeRankAdornment} from './ranks.js';
-import {createChampionAura,attachChampionAura,animateChampionAura,disposeChampionAura} from './champion-aura.js';
 import {MvpAwardEffects} from './mvp-halo.js';
 import {DefenderPauseMarkers} from './defender-pause-markers.js';
-import {castleWallModel,wallConnections,hasWallFoundation,WALL_DECK_HEIGHT} from './walls.js';
+import {castleWallModel,hasWallFoundation,wallConnections,wallLinkModel} from './walls.js';
+import {foundryLevel,foundryDeckHeight,foundryCrown,mountFoundryStandards,createFoundryStoneMap} from './bronze-foundry.js';
+import {foundryStandard,loadStandardMaterial,applyStandardWind,standardGustStrength,standardObstacles} from './foundry-standards.js';
 import {WallInstances} from './wall-instances.js';
 import {enemyFigure,disposeEnemyFigure,installEnemyTemplate,animateEnemyCues} from './enemy-assets.js';
 import {pointedEnemy,createEnemySelectionRing,syncEnemySelectionRing,disposeEnemySelectionRing} from './enemy-pointer.js';
@@ -34,8 +35,8 @@ import {freezeSettledPose} from './settled-pose.js';
 import {observeWebGLContext} from './webgl-diagnostics.js';
 import {SupportEffects} from './support-effects.js';
 import {installDefenderTemplate,cloneDefenderTemplate,disposeDefenderInstance,pointedTower,defenderLoadingTemplate} from './defender-assets.js';
-import {applyDefenderClassificationScale} from './defender-classification-scale.js';
 import {currentDefenderModel} from './antigravity-basics.js';
+import {applyDefenderClassificationScale} from './defender-classification-scale.js';
 import {DefenderModelLoader,defenderTemplateKey} from './defender-model-loader.js';
 import {defenderWarmPlan} from './defender-warm-plan.js';
 import {secretAttackContext} from './secret-animation.js';
@@ -45,10 +46,10 @@ import {ReservedDefenderEffects} from './reserved-defender-effects.js';
 import {siteUrl} from '../site-url.js';
 import {enemyPortrait,GAME_VERSION} from '../release.js';
 import {referenceDefenderPortrait} from '../../ui/reference-portraits.js';
-import {SIZE} from '../core/grid.js';
+import {SIZE,cellKey} from '../core/grid.js';
 import {MazePlanner} from './maze-planner.js';
 import {currentEnemyRoute,createRouteOverlay,animateRouteOverlay,disposeRouteOverlay} from './route-overlay.js';
-import {edgePan,compassBearing} from './navigation.js';
+import {compassBearing,panCameraFromKeys} from './navigation.js';
 import {configureTouchControls,PointerTapGesture,SelectedTowerDoubleTap,cancelPointerGesture} from './touch-input.js';
 import {upcomingInvader} from './warcamp-preview.js';
 import {BorderlandMeadow} from './borderland-meadow.js';
@@ -58,6 +59,7 @@ import {statusEffectAllowed} from '../core/combat-rules.js';
 
 const HALF=(SIZE-1)/2;
 const v3=(x,y,z)=>new THREE.Vector3(x-HALF,y,z-HALF);
+const towerDeck=tower=>foundryDeckHeight(foundryLevel(tower?.family));
 export class Battlefield {
   constructor(container,game,onTile) {
     this.container=container;this.game=game;this.onTile=onTile;this.time=0;this.models=new Map();this.enemies=new Map();this.shots=new Map();this.effects=[];this.templates=new Map();this.imported=new Map();this.enemyTemplates=new Map();this.showPath=true;this.showGrid=true;this.showRanges=false;this.hover=null;this.pathRevision=-1;this.keys=new Set();this.shake=0;
@@ -79,7 +81,7 @@ export class Battlefield {
     const defenderGLTF=new GLTFLoader();
     this.defenderLoader=new DefenderModelLoader({
       load:(entry,{preload=false}={})=>this.assetLoads.run(()=>entry.packedFile?loadPackedModel(defenderGLTF,entry):defenderGLTF.loadAsync(geometricEntryUrl(entry)),{priority:preload?10:0}),
-      concurrency:this.renderBudget.defenderConcurrency,maxCachedUnused:this.renderBudget.maxCachedUnused,maxWarm:2,
+      concurrency:this.renderBudget.defenderConcurrency,maxCachedUnused:this.renderBudget.maxCachedUnused,maxWarm:8,
       protectedKeys:()=>new Set([...this.models.values()].map(model=>model.modelKey).filter(Boolean)),
       release:(key,asset)=>{if(this.imported.get(key)===asset.scene)this.imported.delete(key);disposeDecodedGeometricAsset(asset);},
       install:(entry,asset)=>{
@@ -87,15 +89,20 @@ export class Battlefield {
         return installDefenderTemplate(this,entry,asset.scene,asset.animations);
       },
       isDisposed:()=>this.disposed,
-      isNeeded:key=>this.game.towers.some(tower=>defenderTemplateKey(tower,this.game.data.towers)===key),
+      isNeeded:key=>this.entryDefenderKeys?.has(key)||this.game.towers.some(tower=>defenderTemplateKey(tower,this.game.data.towers)===key),
       onFailure:(entry,error)=>console.warn(`Defender model could not load: ${entry.file}`,error),
       onStateChange:()=>this.queueDefenderRefresh(),
     });
     this.reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    this.edgePointer=null;this.compass=container.parentElement.querySelector('.map-compass');
+    this.compass=container.parentElement.querySelector('.map-compass');
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color('#9bbcc1');this.scene.fog=new THREE.Fog('#9bbcc1',88,155);
     this.wallInstances=new WallInstances(this.scene);
-    this.mvpAwards=new MvpAwardEffects(this.scene,{position:v3,reducedMotion:()=>!!this.reducedMotion?.matches});
+    this.standardMaterials=new Map();
+    this.standardWind={value:-1};
+    this.standardGust={value:0};
+    this.standardDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});
+    this.standardDepth.onBeforeCompile=shader=>applyStandardWind(shader,this.standardWind,this.standardGust);
+    this.mvpAwards=new MvpAwardEffects(this.scene,{position:v3,elevation:t=>towerDeck(t)-foundryDeckHeight(0),reducedMotion:()=>!!this.reducedMotion?.matches});
     this.defenderPauseMarkers=new DefenderPauseMarkers(container,{name:tower=>this.game.data.towers[tower.family]?.name||`Defender #${tower.id}`});
     this.camera=new THREE.PerspectiveCamera(38,1,0.1,210);this.camera.position.set(7,53,41);
     this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(this.renderBudget.pixelRatio);this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.18;container.append(this.renderer.domElement);
@@ -110,25 +117,20 @@ export class Battlefield {
     const sun=new THREE.DirectionalLight('#fff0cc',3.4);sun.position.set(-18,38,13);sun.castShadow=true;sun.shadow.mapSize.set(this.renderBudget.shadowMapSize,this.renderBudget.shadowMapSize);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.camera.far=100;sun.shadow.normalBias=0.04;sun.shadow.bias=-0.0001;this.sun=sun;this.scene.add(sun);
     this.scene.add(new THREE.AmbientLight('#b2c6c6',0.25));
     const desktop=container.clientWidth>=1200&&!window.matchMedia?.('(pointer: coarse)').matches,targetHeight=e=>(e?.flying?.8:0)+(e?.boss?1.4:1)*BATTLEFIELD_UNIT_SCALE*enemyPresentationMultiplier(e);
-    this.combatEffects=new CombatEffects(this.scene,{position:v3,sourceHeight:1.5*BATTLEFIELD_UNIT_SCALE+WALL_DECK_HEIGHT,targetHeight,getStats:t=>towerStats(t,this.game.data),getKeepPosition:()=>{const keep=this.game.grid.checkpoints.at(-1);return v3(keep.x,1.6,keep.z);},getMuzzle:(source,out,options)=>attackMuzzle(this.models.get(source?.id)?.attack,out,options),camera:()=>this.camera,getViewport:()=>({height:this.container.clientHeight}),getSimulationTime:()=>this.game.combat.elapsed,isVisible:e=>this.game.combat.isRevealed(e),reducedMotion:()=>!!this.reducedMotion?.matches,maxDetailed:desktop?192:96,maxProjectiles:desktop?144:64,maxEffects:desktop?48:32,maxBreaths:desktop?8:4});
+    this.combatEffects=new CombatEffects(this.scene,{position:v3,sourceHeight:t=>towerDeck(t)+1.5*BATTLEFIELD_UNIT_SCALE,targetHeight,getStats:t=>towerStats(t,this.game.data),getKeepPosition:()=>{const keep=this.game.grid.checkpoints.at(-1);return v3(keep.x,1.6,keep.z);},getMuzzle:(source,out,options)=>attackMuzzle(this.models.get(source?.id)?.attack,out,options),camera:()=>this.camera,getViewport:()=>({height:this.container.clientHeight}),getSimulationTime:()=>this.game.combat.elapsed,isVisible:e=>this.game.combat.isRevealed(e),reducedMotion:()=>!!this.reducedMotion?.matches,maxDetailed:desktop?192:96,maxProjectiles:desktop?144:64,maxEffects:desktop?48:32,maxBreaths:desktop?8:4});
     this.combatStatusVfx=new CombatStatusVfx(this.scene,{position:v3,targetHeight,camera:()=>this.camera,getViewport:()=>({height:this.container.clientHeight}),isVisible:e=>this.game.combat.isRevealed(e),getTime:()=>this.game.combat.elapsed,reducedMotion:()=>!!this.reducedMotion?.matches,maxInstances:desktop?512:256});
     this.commanderEffects=new CommanderEffects(this.scene,{position:v3,camera:()=>this.camera,reducedMotion:()=>!!this.reducedMotion?.matches,isVisible:target=>target.visible!==false,
       towerPoint:tower=>{const actor=this.models.get(tower.id)?.actor;if(!actor)return v3(tower.x,2.2,tower.z);actor.updateWorldMatrix(true,true);const box=new THREE.Box3().setFromObject(actor);return v3(tower.x,Number.isFinite(box.max.y)?box.max.y+.15:2.2,tower.z);},
       targetPoint:target=>{const figure=this.enemies.get(target.id)||this.corpses.get(target.id);if(!figure)return v3(target.x,targetHeight(target)+.15,target.z);figure.updateWorldMatrix(true,true);const box=new THREE.Box3().setFromObject(figure);return v3(target.x,Number.isFinite(box.max.y)?box.max.y+.08:targetHeight(target),target.z);},
     });
-    this.supportEffects=new SupportEffects(this.scene,{position:v3,baseHeight:WALL_DECK_HEIGHT+.15,pedestalHeight:WALL_DECK_HEIGHT,reducedMotion:()=>!!this.reducedMotion?.matches,isVisible:e=>this.game.combat.isRevealed(e)});
+    this.supportEffects=new SupportEffects(this.scene,{position:v3,baseHeight:.15,pedestalHeight:0,elevation:towerDeck,reducedMotion:()=>!!this.reducedMotion?.matches,isVisible:e=>this.game.combat.isRevealed(e)});
     this.enemyAbilityEffects=new EnemyAbilityEffects(this.scene,{position:v3,camera:()=>this.camera,balance:()=>this.game.data.balance,isVisible:e=>this.game.combat.isRevealed(e),reducedMotion:()=>!!this.reducedMotion?.matches});
     this.enemyConcealmentEffects=new EnemyConcealmentEffects(this.scene,{position:v3,isVisible:e=>this.game.combat.isRevealed(e),reducedMotion:()=>!!this.reducedMotion?.matches});
     this.createEnvironment();this.createOverlays();this.maze=new MazePlanner(this);this.draftMarkers=new DraftMarkers(this.scene,this.container);this.commandMoveEffects=new CommandMoveEffects(this.scene,{position:v3});this.reservedDefenderEffects=new ReservedDefenderEffects(this.scene,{position:v3});
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.plane=new THREE.Plane(new THREE.Vector3(0,1,0),-0.03);this.tapGesture=new PointerTapGesture();this.doubleTap=new SelectedTowerDoubleTap();
-    this.clearPointer=()=>{this.edgePointer=null;this.hover=null;this.hoverEnemy=null;this.cursor.visible=false;this.ghost.visible=false;this.maze.endStroke();};
-    this.trackPointer=e=>{
-      const rect=this.renderer.domElement.getBoundingClientRect();
-      this.edgePointer=e.target===this.renderer.domElement&&e.pointerType!=='touch'&&!e.buttons?{x:e.clientX-rect.left,y:e.clientY-rect.top}:null;
-    };
-    document.addEventListener('pointermove',this.trackPointer);
+    this.clearPointer=()=>{this.hover=null;this.hoverEnemy=null;this.cursor.visible=false;this.ghost.visible=false;this.maze.endStroke();};
     this.renderer.domElement.addEventListener('pointerdown',e=>{
-      this.edgePointer=null;this.tapGesture.start(e);
+      this.tapGesture.start(e);
       if(e.pointerType==='touch'){this.clearPointer();return;}
       if(this.maze.editing&&e.button===0){this.movePointer(e);this.maze.editor.begin();if(this.hover)this.maze.paint(this.hover.x,this.hover.z);}
     });
@@ -151,7 +153,7 @@ export class Battlefield {
       }else if(tap){
         this.selectPointer(e);
       }else this.doubleTap.clear();
-      if(e.pointerType==='touch')this.clearPointer();else this.trackPointer(e);
+      if(e.pointerType==='touch')this.clearPointer();
     });
     const cancelPointer=e=>cancelPointerGesture(e,this.tapGesture,this.doubleTap,this.clearPointer);
     this.renderer.domElement.addEventListener('pointercancel',cancelPointer);
@@ -194,11 +196,28 @@ export class Battlefield {
   async loadAssets() {
     await Promise.all([this.loadMeadow(),this.loadDefenders(),this.loadEnemies()]);
   }
+  async prepareOpening(){
+    const defenderKeys=new Set(this.game.towers.map(tower=>defenderTemplateKey(tower,this.game.data.towers)).filter(Boolean));
+    for(const key of this.openingDefenderKeys())defenderKeys.add(key);
+    this.entryDefenderKeys=defenderKeys;
+    try{
+      await this.loadAssets();
+      if(!this.meadow.ready)throw Error('The battlefield scenery could not be loaded. Continue your defense to retry.');
+      const [defenders,enemies]=await Promise.all([
+        Promise.all([...defenderKeys].map(key=>this.defenderLoader.requestKey(key))),
+        this.enemyLoader.waitFor(neededEnemyModelKeys(this.game)),
+      ]);
+      if([...defenders,...enemies].includes(false))throw Error('Some battlefield models could not be loaded. Continue your defense to retry.');
+      this.sync();
+      this.renderer.render(this.scene,this.camera);
+    }finally{this.entryDefenderKeys=null;}
+  }
   async loadMeadow(){
     if(this.disposed)return;
     this.mapUnavailable=false;
     try{
-      await this.meadow.load(url=>this.assetLoads.run(()=>new GLTFLoader().loadAsync(url)));
+      const loader=new GLTFLoader();
+      await this.meadow.load((_url,path)=>this.assetLoads.run(()=>loadBattlefieldScenery(loader,path),{priority:path.includes('borderland-meadow')?-10:3}));
       if(!this.disposed)this.meadow.sync(this.game.grid,currentEnemyRoute(this.game).points);
     }catch(error){
       if(this.disposed)return;
@@ -219,8 +238,8 @@ export class Battlefield {
   async loadDefenders() {
     if(this.defenderManifestLoading||this.disposed)return;
     this.defenderManifestLoading=true;this.defenderManifestAttempts=(this.defenderManifestAttempts||0)+1;
-    // Index only; a placed unit retains a neutral tile marker until its own
-    // approved family/rank has decoded. Never substitute a procedural figure.
+    // Indexing alone does not decode the roster. Exact portraits cover any
+    // later recruit whose approved model is still loading.
     try {
       const rosters=this.game.data.defenderAssets?[{status:'fulfilled',value:this.game.data.defenderAssets}]:await Promise.allSettled(['geometric-defenders.json','geometric-champions.json'].map(fetchGeometricEntries));
       if(this.disposed)return;
@@ -239,8 +258,13 @@ export class Battlefield {
     this.defenderRefreshPending=true;
     queueMicrotask(()=>{this.defenderRefreshPending=false;if(!this.disposed)this.sync();});
   }
+  openingDefenderKeys(){
+    if(!this.game.data.defenderAssets||this.game.round!==1||this.game.phase!=='build')return [];
+    return this.game.data.defenderAssets.filter(entry=>entry.tier===1&&!this.game.data.towers[entry.family].advanced).map(entry=>entry.family+':1');
+  }
   warmDefenders(){
-    this.defenderLoader?.setWarmKeys(defenderWarmPlan(this.game));
+    const opening=this.openingDefenderKeys();
+    this.defenderLoader?.setWarmKeys(opening.length?opening:defenderWarmPlan(this.game));
   }
   recoverDefenderModels(now=Date.now()){
     if(this.disposed||now<(this.defenderRecoveryAt||0))return;
@@ -264,13 +288,13 @@ export class Battlefield {
   }
   updateDefenderLoadingStatus(){
     if(!this.defenderLoadingStatus)return;
-    let pending=0,unavailable=0;
+    let unavailable=0;
     for(const tower of this.game.towers){
       const key=defenderTemplateKey(tower,this.game.data.towers);if(!key||this.imported.has(key))continue;
-      pending++;if(this.defenderLoader.statusFor(tower,this.game.data.towers)==='unavailable')unavailable++;
+      if(this.defenderLoader.statusFor(tower,this.game.data.towers)==='unavailable')unavailable++;
     }
-    this.defenderLoadingStatus.hidden=pending===0&&!this.mapUnavailable;
-    this.defenderLoadingLabel.textContent=this.mapUnavailable?'Battlefield scenery unavailable':unavailable?'Defender appearance unavailable':'Loading defenders…';
+    this.defenderLoadingStatus.hidden=unavailable===0&&!this.mapUnavailable;
+    this.defenderLoadingLabel.textContent=this.mapUnavailable?'Battlefield scenery unavailable':'Defender appearance unavailable';
     this.defenderRetryButton.hidden=unavailable===0&&!this.mapUnavailable;
     this.defenderRetryButton.ariaLabel=this.mapUnavailable?'Retry loading battlefield scenery':'Retry loading defender models';
   }
@@ -284,7 +308,9 @@ export class Battlefield {
     this.range=new THREE.Mesh(new THREE.RingGeometry(0.985,1,80),new THREE.MeshBasicMaterial({color:'#e6ca88',transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));this.range.rotation.x=-Math.PI/2;this.range.visible=false;this.scene.add(this.range);
     this.selectionRing=new THREE.Mesh(new THREE.RingGeometry(0.56,0.61,4),new THREE.MeshBasicMaterial({color:'#ffe4a1',side:THREE.DoubleSide,transparent:true,opacity:0.9}));this.selectionRing.rotation.set(-Math.PI/2,0,Math.PI/4);this.selectionRing.visible=false;this.scene.add(this.selectionRing);
     this.enemySelectionRing=createEnemySelectionRing();this.scene.add(this.enemySelectionRing);
-    this.ghost=new THREE.Group();this.scene.add(this.ghost);
+    this.ghost=this.pedestal(0);
+    this.ghost.traverse(mesh=>{if(mesh.isMesh){mesh.material=mesh.material.clone();mesh.material.transparent=true;mesh.material.opacity=.4;mesh.castShadow=false;}});
+    this.ghost.visible=false;this.scene.add(this.ghost);
     this.pathGroup=new THREE.Group();this.scene.add(this.pathGroup);
     this.rangeGroup=new THREE.Group();this.scene.add(this.rangeGroup);
     this.healthBars=new THREE.Group();this.scene.add(this.healthBars);
@@ -303,13 +329,41 @@ export class Battlefield {
     figure.userData.previewEnemy=enemy;figure.position.y=enemy.flying?.5:0;figure.rotation.y=-Math.PI/2;
     this.meadow.previewAnchor.add(figure);this.campPreview=figure;
   }
-  template(t) {
-    if(t.state==='ruin'){const mask=wallConnections(t,this.game.towers),key='wall:'+mask;if(!this.templates.has(key))this.templates.set(key,castleWallModel(mask));return this.templates.get(key);}
+  pedestal(level,obstacles=[]){
+    const faction=this.game.factionId||'crown',key=`foundry:${faction}:${level}`;
+    if(!this.templates.has(key)){
+      this.foundryStone??=createFoundryStoneMap();
+      const crown=foundryCrown(level,this.foundryStone,faction);
+      const pennants=crown.getObjectByName('Foundry cloth');
+      if(pennants&&this.standardWind){
+        pennants.material.onBeforeCompile=shader=>applyStandardWind(shader,this.standardWind,this.standardGust);
+      }
+      this.templates.set(key,crown);
+    }
+    const foundation=mountFoundryStandards(this.templates.get(key).clone(true),level,obstacles,length=>{
+      const standardKey=`${key}:standard:${length}`;
+      if(!this.templates.has(standardKey)){
+        if(this.standardMaterials&&!this.standardMaterials.has(faction)){
+          this.standardMaterials.set(faction,loadStandardMaterial(faction,this.renderer.capabilities.getMaxAnisotropy(),this.standardWind,this.standardGust));
+        }
+        const standard=foundryStandard(faction,level,length,this.standardMaterials?.get(faction));
+        this.templates.set(standardKey,standard);
+      }
+      return this.templates.get(standardKey);
+    });
+    for(const surface of foundation.children){
+      if(surface.geometry?.hasAttribute('clothWind'))surface.customDepthMaterial=this.standardDepth;
+    }
+    return foundation;
+  }
+  template(t,mask) {
+    if(t.state==='ruin'){mask??=wallConnections(t,this.game.towers);const key='wall:'+mask;if(!this.templates.has(key))this.templates.set(key,castleWallModel(mask));return this.templates.get(key);}
     const key=defenderTemplateKey(t,this.game.data.towers);
     if(key&&this.imported.has(key))return this.imported.get(key);
     this.defenderLoader.requestTower(t,this.game.data.towers);
-    const status=this.defenderLoader.statusFor(t,this.game.data.towers)==='unavailable'?'unavailable':'loading',markerKey=`defender-marker:${status}`;
-    if(!this.templates.has(markerKey))this.templates.set(markerKey,defenderLoadingTemplate(status));
+    const status=this.defenderLoader.statusFor(t,this.game.data.towers)==='unavailable'?'unavailable':'loading',portrait=this.defenderLoader.entries?.get(key)?.portrait;
+    const markerKey=`defender-marker:${status}:${portrait||''}`;
+    if(!this.templates.has(markerKey))this.templates.set(markerKey,defenderLoadingTemplate(status,portrait));
     return this.templates.get(markerKey);
   }
   sync() {
@@ -317,25 +371,35 @@ export class Battlefield {
     this.warmDefenders?.();
     this.updateCampPreview();
     const ids=new Set(this.game.towers.map(t=>t.id));
-    for(const [id,value]of this.models)if(!ids.has(id)){disposeAttack(value.attack);disposeChampionAura(value.aura);disposeRankAdornment(value.actor);disposeDefenderInstance(value.actor);this.scene.remove(value.object);this.models.delete(id);}
+    const masonryHeights=new Map();
+    for(const tower of this.game.towers)if(hasWallFoundation(tower))
+      masonryHeights.set(cellKey(tower.x,tower.z),tower.state==='ruin'?0:foundryLevel(tower.family));
+    const heightAt=(x,z)=>masonryHeights.get(cellKey(x,z));
+    for(const [id,value]of this.models)if(!ids.has(id)){disposeAttack(value.attack);disposeRankAdornment(value.actor);disposeDefenderInstance(value.actor);this.scene.remove(value.object);this.models.delete(id);}
     for(const t of this.game.towers) {
-      const source=this.template(t),modelKey=defenderTemplateKey(t,this.game.data.towers),status=t.state==='ruin'?'wall':source.userData.defenderModelStatus||'ready',ready=status==='ready';
-      const signature=`${t.family}:${t.tier}:${t.state}:${t.upgrades||0}:${hasWallFoundation(t)?wallConnections(t,this.game.towers):''}:${t.state==='ruin'?'wall':status}`;let value=this.models.get(t.id);
-      if(!value||value.signature!==signature){
-        if(value){disposeAttack(value.attack);disposeChampionAura(value.aura);disposeRankAdornment(value.actor);disposeDefenderInstance(value.actor);this.scene.remove(value.object);}
+      const mask=wallConnections(t,this.game.towers);
+      const level=t.state==='ruin'?0:foundryLevel(t.family);
+      const obstacles=standardObstacles(t,level,this.game.factionId,mask,heightAt);
+      const source=this.template(t,mask),modelKey=defenderTemplateKey(t,this.game.data.towers),status=t.state==='ruin'?'wall':source.userData.defenderModelStatus||'ready',ready=status==='ready';
+      const signature=`${t.family}:${t.tier}:${t.state}:${t.upgrades||0}:${mask}:${obstacles.join(',')}:${status}`;let value=this.models.get(t.id);
+      if(!value||value.signature!==signature||!ready&&status!=='wall'&&value.markerTemplate!==source){
+        if(value){disposeAttack(value.attack);disposeRankAdornment(value.actor);disposeDefenderInstance(value.actor);this.scene.remove(value.object);}
         const object=new THREE.Group(),actor=cloneDefenderTemplate(source);
         actor.userData.defenderModelKey=modelKey;
         if(ready){applyDefenderClassificationScale(actor,t.family);scaleBattlefieldUnit(actor);}
-        if(t.state==='active'||t.state==='reserved'){
-          const mask=wallConnections(t,this.game.towers),key='platform:'+mask;
-          if(!this.templates.has(key))this.templates.set(key,castleWallModel(mask,true));
-          object.add(this.templates.get(key).clone(true));actor.position.y=WALL_DECK_HEIGHT;
+        if(t.state!=='ruin'){
+          const foundation=this.pedestal(level,obstacles);
+          if(mask){
+            const links='wall-links:'+mask;
+            if(!this.templates.has(links))this.templates.set(links,wallLinkModel(mask));
+            foundation.add(this.templates.get(links).clone(true));
+          }
+          object.add(foundation);actor.position.y=foundation.userData.deckHeight;
         }
         object.add(actor);object.position.copy(v3(t.x,0,t.z));this.scene.add(object);
         actor.rotation.y=t.state==='ruin'||actor.userData.factionAttackEntry?.modelFacing==='-Z'?0:Math.PI;
         if(ready&&t.tier===6)actor.add(rankAdornment(6));
-        const aura=ready&&t.state==='active'?attachChampionAura(actor,t.family,{phase:t.id*1.7}):null;
-        value={object,actor,aura,signature,tower:t,modelKey,modelStatus:t.state==='ruin'?'wall':ready?'ready':actor.userData.defenderModelStatus,siege:!ready||t.state==='reserved'?null:siegeRig(actor),attack:!ready||['ruin','reserved'].includes(t.state)?null:attackRig(actor,t.family,towerStats(t,this.game.data)),hero:ready&&this.game.data.towers[t.family]?.unitKind!=='siege'&&!['ruin','reserved'].includes(t.state),phase:t.id*1.7};this.models.set(t.id,value);
+        value={object,actor,signature,tower:t,modelKey,markerTemplate:!ready&&status!=='wall'?source:null,modelStatus:t.state==='ruin'?'wall':ready?'ready':actor.userData.defenderModelStatus,siege:!ready||t.state==='reserved'?null:siegeRig(actor),attack:!ready||['ruin','reserved'].includes(t.state)?null:attackRig(actor,t.family,towerStats(t,this.game.data)),hero:ready&&this.game.data.towers[t.family]?.unitKind!=='siege'&&!['ruin','reserved'].includes(t.state),phase:t.id*1.7};this.models.set(t.id,value);
       }
       // A Command Move retains identities and often the same wall-connection
       // signature. Position must still follow the authoritative board object.
@@ -343,6 +407,8 @@ export class Battlefield {
     }
     if(this.wallInstances){const masonry=[];for(const value of this.models.values())value.object.traverse(node=>{if(node.isMesh&&node.userData.castleMasonry)masonry.push(node);});this.wallInstances.sync(masonry);}
     this.defenderLoader?.trim();
+    const liveMarkers=new Set([...this.models.values()].filter(model=>['unavailable','loading'].includes(model.modelStatus)).map(model=>model.markerTemplate));
+    for(const [key,template]of this.templates)if(key.startsWith('defender-marker:')&&!liveMarkers.has(template)){this.templates.delete(key);disposeGeometricResources(template);}
     this.updateDefenderLoadingStatus();
     this.draftMarkers.sync(this.game,this.models);
     this.commandMoveEffects.sync(this.game);
@@ -401,7 +467,7 @@ export class Battlefield {
     this.cursor.position.copy(v3(x,0.065,z));this.cursor.visible=true;this.cursor.material.color.set(valid?'#bbe3a2':this.game.grid.type(x,z)==='occupied'?'#eed69b':'#d75b47');
     this.renderer.domElement.style.cursor=this.game.grid.type(x,z)==='occupied'?'pointer':valid?'crosshair':'not-allowed';
     this.ghost.visible=false;
-    if(valid){const draw=this.game.draft.draws[this.game.activeDraw];if(draw){this.ghost.traverse(o=>{if(o.isMesh)o.material.dispose();});this.ghost.clear();const t=this.template({family:'ruin',tier:1,state:'ruin'}).clone(true);t.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=0.45;o.castShadow=false;}});this.ghost.add(t);this.ghost.position.copy(v3(x,0.04,z));this.ghost.visible=true;}}
+    if(valid&&this.game.draft.draws[this.game.activeDraw]){this.ghost.position.copy(v3(x,0,z));this.ghost.visible=true;}
   }
   event(type,payload) {
     this.commanderEffects?.event(type,payload);
@@ -428,7 +494,7 @@ export class Battlefield {
     }
     this.combatEffects.event(type,payload);
     this.enemyAbilityEffects?.event(type,payload);
-    if(['place','combine','keep'].includes(type)){const t=payload.tower;this.burst(t.x,t.z,type==='combine'?'#ead091':'#c7d4a8',type==='combine'?2.5:0.7);}
+    if(['place','combine','keep'].includes(type)){const t=payload.tower;this.burst(t.x,t.z,type==='combine'?'#ead091':'#c7d4a8',type==='combine'?2.5:0.7,towerDeck(t));}
     if(type==='impact'&&payload.heavy&&payload.result?.effectiveDamage>0&&!this.reducedMotion?.matches)this.shake=0.075;
     if(type==='deflect'&&payload.visible!==false&&this.game.combat.isRevealed(payload.enemy))this.burst(payload.enemy.x,payload.enemy.z,'#a5dfdf',.5);
     if(type==='death'){
@@ -441,8 +507,8 @@ export class Battlefield {
     }
     if(type==='leak'){this.burst(payload.enemy.x,payload.enemy.z,'#ff9a63',1.7);this.shake=0.12;}
   }
-  burst(x,z,color,size) {
-    const m=new THREE.Mesh(new THREE.RingGeometry(0.25,0.4,20),new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.7,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(v3(x,0.22,z));this.scene.add(m);this.effects.push({object:m,life:0.45,max:0.45,size});
+  burst(x,z,color,size,elevation=0) {
+    const m=new THREE.Mesh(new THREE.RingGeometry(0.25,0.4,20),new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.7,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(v3(x,elevation+.22,z));this.scene.add(m);this.effects.push({object:m,life:0.45,max:0.45,size});
   }
   resize(){const {width,height}=this.container.getBoundingClientRect();if(!width||!height||width===this.viewportWidth&&height===this.viewportHeight)return;this.viewportWidth=width;this.viewportHeight=height;this.renderer.setSize(width,height);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();if(!this.cameraFitted){this.resetCamera();this.cameraFitted=true;}}
   resetCamera(){const factor=THREE.MathUtils.clamp(1.1/this.camera.aspect,1,1.32);this.controls.target.set(1,1,-1);this.camera.position.set(1+6*factor,1+52*factor,-1+42*factor);this.controls.update();}
@@ -453,20 +519,20 @@ export class Battlefield {
     this.recoverDefenderModels();
     this.requestEnemyModels();
     this.time+=dt;this.mvpAwards?.update(this.time);this.draftMarkers.update(this.time,this.camera,this.container.clientHeight);
+    if(this.standardWind){
+      this.standardWind.value=this.reducedMotion?.matches?-1:this.time;
+      this.standardGust.value=this.reducedMotion?.matches?0:standardGustStrength(this.time);
+    }
     animateRouteOverlay(this.pathGroup,dt,{reducedMotion:!!this.reducedMotion?.matches,paused:this.game.phase==='combat'&&this.game.paused});
     const battleDt=this.game.paused?0:dt*this.game.speed;
     this.commanderEffects?.update(this.game.paused?0:dt);
     this.motionTime=this.game.combat.elapsed;
     if(this.campPreview){const enemy=this.campPreview.userData.previewEnemy;this.campPreview.position.y=(enemy.flying?.5:0)+animateEnemyMotion(this.campPreview,enemy,this.time,{moving:false,reducedMotion:!!this.reducedMotion?.matches});}
-    for(const v of this.models.values())if(v.tower.state!=='reserved'){animateRank(v.object,this.time);animateChampionAura(v.aura,this.time,{reducedMotion:!!this.reducedMotion?.matches});}
+    for(const v of this.models.values())if(v.tower.state!=='reserved'){animateRank(v.object,this.time);}
     // Scenery follows real time, independently of wave speed and combat pause.
     this.meadow.update(this.reducedMotion?.matches?0:Math.min(dt,.12),this.camera,this.controls);
     for(const corpse of this.corpses.values()){animateDeath(corpse,battleDt);freezeSettledPose(corpse);}
-    const pan=new THREE.Vector3();const forward=new THREE.Vector3().subVectors(this.controls.target,this.camera.position);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0));
-    if(this.keys.has('w')||this.keys.has('arrowup'))pan.add(forward);if(this.keys.has('s')||this.keys.has('arrowdown'))pan.sub(forward);if(this.keys.has('d')||this.keys.has('arrowright'))pan.add(right);if(this.keys.has('a')||this.keys.has('arrowleft'))pan.sub(right);
-    const edge=(!document.hidden&&!document.querySelector('dialog[open]'))?edgePan(this.edgePointer,this.container.clientWidth,this.container.clientHeight):{x:0,y:0};
-    pan.addScaledVector(right,edge.x).addScaledVector(forward,edge.y);if(pan.length()>1)pan.normalize();
-    pan.multiplyScalar(dt*12);this.camera.position.add(pan);this.controls.target.add(pan);
+    if(this.keys.size)panCameraFromKeys(this.keys,this.camera.position,this.controls.target,dt);
     if(this.keys.has('q')||this.keys.has('e')){const offset=this.camera.position.clone().sub(this.controls.target);offset.applyAxisAngle(new THREE.Vector3(0,1,0),dt*(this.keys.has('q')?0.75:-0.75));this.camera.position.copy(this.controls.target).add(offset);}
     this.controls.update();
     this.defenderPauseMarkers?.update(this.models,this.camera);
@@ -502,7 +568,7 @@ export class Battlefield {
     this.enemyAbilityEffects?.update(battleDt);
     this.combatEffects.syncProjectiles(this.game.combat.projectiles,this.motionTime);this.combatEffects.update(battleDt,this.motionTime);
     this.criticalHitLabels?.update(battleDt,this.camera,this.container.clientWidth,this.container.clientHeight,{reducedMotion:!!this.reducedMotion?.matches,isRevealed:enemy=>this.game.combat.isRevealed(enemy)});
-    this.supportEffects.sync(this.game.towers,this.game.data,{selected:this.game.selection,combat:this.game.phase==='combat'?this.game.combat:null,phase:this.game.phase,time:this.motionTime});
+    this.supportEffects.sync(this.game.towers,this.game.data,{selected:this.game.selection,combat:this.game.phase==='combat'?this.game.combat:null,phase:this.game.phase,time:this.motionTime,orbitTime:this.time});
     const heatTargets=new Set();
     if(this.game.phase==='combat')for(const tower of this.game.towers){if(tower.state!=='active'||tower.attackPaused)continue;const stats=towerStats(tower,this.game.data);if(!stats.burnAura)continue;for(const enemy of this.game.combat.enemies)if(!enemy.dead&&this.game.combat.isRevealed(enemy)&&distance(tower,enemy)<=offensiveAuraRange(stats,'burn')&&statusEffectAllowed(enemy,'burn'))heatTargets.add(enemy.id);}
     this.combatStatusVfx.sync(this.game.phase==='combat'?this.game.combat.enemies:[],{states:this.supportEffects.enemyStates,figures:this.enemies,time:this.motionTime,heatTargets});
@@ -522,6 +588,7 @@ export class Battlefield {
   clearCorpses(){for(const corpse of this.corpses.values()){this.scene.remove(corpse);disposeEnemyFigure(corpse);}this.corpses.clear();}
   dispose(){
     this.wallInstances?.dispose();
+    this.standardDepth?.dispose();
     this.contextRecovery?.dispose();this.graphicsNotice?.remove();
     this.webglDiagnostics?.dispose();
     this.defenderPauseMarkers?.dispose();
@@ -534,15 +601,15 @@ export class Battlefield {
     for(const enemy of this.enemies.values())disposeEnemyFigure(enemy);this.enemies.clear();
     if(this.campPreview)disposeEnemyFigure(this.campPreview);this.meadow.dispose();
     this.enemyLoader.dispose();
-    for(const value of this.models.values()){disposeAttack(value.attack);disposeChampionAura(value.aura);disposeRankAdornment(value.actor);disposeDefenderInstance(value.actor);}
+    for(const value of this.models.values()){disposeAttack(value.attack);disposeRankAdornment(value.actor);disposeDefenderInstance(value.actor);}
     // Imported actor clones borrow these sources. Release only after every
     // actor and corpse is gone; renderer.dispose alone leaves their buffers.
     this.defenderLoader.dispose();
-    disposeGeometricResources([...this.imported.values(),...this.enemyTemplates.values(),...this.templates.values()]);
+    disposeGeometricResources([this.ghost,...this.imported.values(),...this.enemyTemplates.values(),...this.templates.values()]);
     this.imported.clear();this.enemyTemplates.clear();this.templates.clear();this.models.clear();
     for(const effect of this.effects){effect.object.geometry.dispose();effect.object.material.dispose();effect.object.removeFromParent();}
     this.effects=[];this.draftMarkers.dispose();this.unsubscribe();this.resizeObserver.disconnect();this.controls.dispose();this.maze.dispose();disposeRouteOverlay(this.pathGroup);
-    document.removeEventListener('pointermove',this.trackPointer);window.removeEventListener('blur',this.cancelInput);this.renderer.dispose();this.renderer.forceContextLoss?.();
+    window.removeEventListener('blur',this.cancelInput);this.renderer.dispose();this.renderer.forceContextLoss?.();
   }
 }
 

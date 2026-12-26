@@ -22,7 +22,7 @@ test('Baby Fire Dragon matches the native Fire Dragon height on the battlefield 
  assert.ok(Math.abs(height(baby.actor)/height(fire.actor)-1)<.002);
  assert.ok(Math.abs(baby.actor.userData.defenderPresentationScale-3.85)<1e-10);assert.ok(Math.abs(height(baby.actor)/baseBaby-3.85*BATTLEFIELD_UNIT_SCALE*DEFENDER_BATTLEFIELD_PRESENTATION_SCALE)<1e-6);
  assert.equal(height(baby.source),baseSource);const scale=baby.actor.scale.clone();applyDefenderClassificationScale(baby.actor,'el_baby_fire_dragon');assert.deepEqual(baby.actor.scale,scale);
- const aura=attachChampionAura(baby.actor,'el_baby_fire_dragon');assert.equal(aura.userData.classification,'Basic');assert.equal(aura.userData.color,'#247cff');assert.ok(Math.abs(aura.scale.x-1/3.85)<1e-10);disposeChampionAura(aura);
+ const aura=attachChampionAura(baby.actor,'el_baby_fire_dragon');assert.equal(aura.userData.classification,'Basic');assert.equal(aura.userData.color,'#247cff');assert.ok(Math.abs(aura.scale.x*scale.x*aura.userData.tier.radius-.46)<1e-6);disposeChampionAura(aura);
  baby.unchanged();fire.unchanged();
 });
 test('larger Elf dragon descendants retain their current model and classification proportions',async()=>{

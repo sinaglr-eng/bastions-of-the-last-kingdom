@@ -15,8 +15,8 @@ import {cloneDefenderTemplate,disposeDefenderInstance} from '../game/render/defe
 import {disposeDecodedGeometricAsset} from '../game/render/geometric-resources.js';
 import {DEFENDER_CLASSIFICATION_SCALE_STEP,defenderClassificationMultiplier,defenderPresentationMultiplier,applyDefenderClassificationScale} from '../game/render/defender-classification-scale.js';
 import {championClassification,CLASSIFICATION_LEVELS} from '../game/render/champion-classification.js';
-import {CHAMPION_AURA_COLORS,CHAMPION_AURA_STYLE,SECRET_CHAMPION_AURA_STYLE,DIVINE_CHAMPION_AURA_STYLE,createChampionAura,disposeChampionAura} from '../game/render/champion-aura.js';
 import {BATTLEFIELD_UNIT_SCALE,BATTLEFIELD_BOSS_MULTIPLIER,scaleBattlefieldUnit,animateBattlefieldIdleScale} from '../game/render/battlefield-scale.js';
+import {foundryLevel,foundryDeckHeight} from '../game/render/bronze-foundry.js';
 import {WALL_DECK_HEIGHT,WALL_REFERENCE_ENEMY_NATIVE_HEIGHT,castleWallModel} from '../game/render/walls.js';
 import {attackRig,attackMuzzle,previewGeometricAttack,updateGeometricPreview,resetAttack,disposeAttack} from '../game/render/battle-animation.js';
 import {CombatEffects} from '../game/render/combat-effects.js';
@@ -83,10 +83,6 @@ function syncField(field){
   if(!original)globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})};
   try{field.sync();}finally{if(original)globalThis.document=original;else delete globalThis.document;}
 }
-function auraState(aura){
-  if(!aura)return null;const result=[];aura.traverse(node=>{if(node.geometry)result.push([node.name,hash(Buffer.from(node.geometry.attributes.position.array.buffer)),node.material?.color?.getHexString(),node.material?.uniforms?.tint?.value?.getHexString()]);});
-  return {classification:aura.userData.classification,level:aura.userData.level,color:aura.userData.color,tier:{...aura.userData.tier},parts:result};
-}
 function boundsRecord(box){return {min:box.min.toArray(),max:box.max.toArray(),size:box.getSize(new THREE.Vector3()).toArray()};}
 function finiteBounds(box){return [...box.min.toArray(),...box.max.toArray()].every(Number.isFinite)&&box.getSize(new THREE.Vector3()).toArray().every(value=>value>0);}
 
@@ -98,10 +94,10 @@ test('classification factors have five exact geometric steps, independent of ord
   for(const family of ['soldier','archer','druid','mage','cleric','runebreaker','frostwarden','stormcaller',undefined,null,'unknown','toString','constructor','__proto__'])check(defenderClassificationMultiplier(family)===1,'Unclassified family retains factor one: '+String(family));
 });
 
-test('all 86 actual battlefield clones preserve source shapes, class auras, rank sizes and scaled attack geometry',async()=>{
+test('all 86 actual battlefield clones preserve source shapes, rank sizes and scaled attack geometry',async()=>{
   const observedClasses=new Set();
   for(const entry of entries){
-    const {bytes,decoded}=await decode(entry),source=decoded.scene;source.animations=[...decoded.animations];let value,baseline,baselineRig,comparisonAura;
+    const {bytes,decoded}=await decode(entry),source=decoded.scene;source.animations=[...decoded.animations];let value,baseline,baselineRig;
     const item={id:entry.id,family:entry.family,tier:entry.tier,classification:championClassification(entry.family),multiplier:defenderClassificationMultiplier(entry.family)*defenderPresentationMultiplier(entry.family),presentationScale:entry.reconstruction.presentationScale,assetSha256:hash(bytes)};
     const label=entry.id+': ';
     try{
@@ -112,15 +108,14 @@ test('all 86 actual battlefield clones preserve source shapes, class auras, rank
       const {field,tower}=fieldFor(source,entry);syncField(field);value=field.models.get(tower.id);const actor=value.actor;
       check(value.object.parent===field.scene&&actor.parent===value.object,label+'actual Battlefield.sync owns its private scene instance');
       check(arraysClose(actor.scale.toArray(),source.scale.toArray().map(v=>v*item.multiplier*BATTLEFIELD_UNIT_SCALE)),label+'classification is composed before battlefield scale');
-      check(actor.position.y===WALL_DECK_HEIGHT&&actor.rotation.y===Math.PI,label+'wall height and authored battlefield facing preserved');
+      check(actor.position.y===foundryDeckHeight(foundryLevel(tower.family))&&actor.rotation.y===Math.PI,label+'wall height and authored battlefield facing preserved');
       check(JSON.stringify(geometricMetadata(actor))===sourceMeta,label+'original source and presentation metadata preserved');
       const physical=capture(actor,geometries),match=agreement(rest,physical);item.restAgreement=match;item.battlefieldBounds=boundsRecord(physical.box);
       check(match.passed,label+'every source vertex, normal, geometry and material survives the outer classification transform',match);
       const expectedSize=rest.box.getSize(new THREE.Vector3()).multiplyScalar(item.multiplier*BATTLEFIELD_UNIT_SCALE);
       check(arraysClose(physical.box.getSize(new THREE.Vector3()).toArray(),expectedSize.toArray(),1e-5),label+'actual XYZ bounds follow the uniform class factor');
       if(item.classification)observedClasses.add(item.classification);else check(item.multiplier===1,label+'ordinary equipment rank changes no class scale');
-      comparisonAura=createChampionAura(entry.family,{phase:tower.id*1.7});check(JSON.stringify(auraState(value.aura))===JSON.stringify(auraState(comparisonAura)),label+'classification aura retains actual geometry, colors and original style');
-      if(value.aura){const expectedStyle=entry.family==='archangel'?DIVINE_CHAMPION_AURA_STYLE:item.classification==='Secret'?SECRET_CHAMPION_AURA_STYLE:CHAMPION_AURA_STYLE;check(value.aura.userData.tier===expectedStyle&&value.aura.userData.color===(entry.family==='archangel'?'#ffe5a3':CHAMPION_AURA_COLORS[item.classification]),label+'existing class/divine aura hierarchy preserved');}
+      check(!actor.getObjectByName('Champion classification aura'),label+'no classification halo on the battlefield');
       const downstream=actor.scale.clone();applyDefenderClassificationScale(actor,entry.family);scaleBattlefieldUnit(actor);check(arraysClose(actor.scale.toArray(),downstream.toArray()),label+'same class and battlefield repeat is idempotent');
       animateBattlefieldIdleScale(actor,.031);const idleScale=actor.scale.clone();applyDefenderClassificationScale(actor,entry.family);check(arraysClose(actor.scale.toArray(),idleScale.toArray()),label+'same class repeat preserves an in-progress idle stretch');animateBattlefieldIdleScale(actor,0);
       check(arraysClose(actor.scale.toArray(),downstream.toArray()),label+'idle returns to the classified battlefield base');
@@ -152,7 +147,7 @@ test('all 86 actual battlefield clones preserve source shapes, class auras, rank
       check(hash(readFileSync(resolve(assets,entry.file)))===item.assetSha256,label+'approved GLB remains byte-identical after exercise');
       item.attack={maxEndpointError,maxSampleError,maxMeshTravel,maxMuzzleTravel,releases};item.passed=true;report.models.push(item);
     }catch(error){item.passed=false;item.error=String(error);report.models.push(item);throw error;}
-    finally{disposeChampionAura(comparisonAura);disposeChampionAura(value?.aura);disposeRankAdornment(value?.actor);disposeAttack(value?.attack);disposeAttack(baselineRig);disposeDefenderInstance(value?.actor);disposeDefenderInstance(baseline);disposeDecodedGeometricAsset(decoded);}
+    finally{disposeRankAdornment(value?.actor);disposeAttack(value?.attack);disposeAttack(baselineRig);disposeDefenderInstance(value?.actor);disposeDefenderInstance(baseline);disposeDecodedGeometricAsset(decoded);}
   }
   check(observedClasses.size===5&&Object.keys(CLASSIFICATION_LEVELS).every(c=>observedClasses.has(c)),'Actual roster exercises all five classifications');check(JSON.stringify(data)===dataBefore,'Classification and attacks preserve original game balance data');
   const height=family=>report.models.find(item=>item.family===family&&item.tier===1).battlefieldBounds.size[1];
@@ -179,7 +174,7 @@ test('actual secret release projectile starts at the classified physical staff e
     check(fx.projectiles.get(1)?.origin.distanceTo(muzzle)<1e-8,'Real release binds projectile origin to classified moving endpoint');
     for(const progress of [0,.25,.6,1]){shot.progress=progress;fx.syncProjectiles([shot],progress);fx.update(0,progress);let finite=true;scene.updateMatrixWorld(true);scene.traverse(node=>{finite&&=node.matrixWorld.elements.every(Number.isFinite);});check(finite,'Classified projectile has finite real scene transforms at '+progress);}
     shot.progress=0;check(JSON.stringify(shot)===packet,'Visual classification never changes gameplay attack packet');
-  }finally{fx?.dispose();disposeAttack(value?.attack);disposeChampionAura(value?.aura);disposeDefenderInstance(value?.actor);disposeDecodedGeometricAsset(decoded);}
+  }finally{fx?.dispose();disposeAttack(value?.attack);disposeDefenderInstance(value?.actor);disposeDecodedGeometricAsset(decoded);}
 });
 
 test('actual ordinary and hostile boss exports retain existing enemy scales, and ruin masonry bypasses classification',async()=>{

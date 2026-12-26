@@ -1,3 +1,4 @@
+import {pinnedBasicProgress} from './pinned-goal.js';
 export const endedPhase=phase=>phase==='won'||phase==='lost';
 export class PhaseUiState {
   constructor(){this.phase=null;this.round=null;this.selection=null;this.inspectorOpen=false;this.view='unit';this.historyExpanded=false;}
@@ -6,7 +7,7 @@ export class PhaseUiState {
     const changed=game.phase!==this.phase||game.round!==this.round;
     if(changed){
       this.historyExpanded=['build','select'].includes(game.phase);
-      if(game.phase==='combat'||game.phase==='ready'){this.inspectorOpen=false;this.view='unit';}
+      if(game.phase==='combat'||game.phase==='ready'){this.inspectorOpen=game.phase==='ready'&&!!selection;this.view='unit';}
       else if(endedPhase(game.phase)||game.phase==='build'&&this.phase==='combat'){this.inspectorOpen=false;this.view='unit';}
       this.selection=selection;
     }else if(selection&&selection!==this.selection){this.inspectorOpen=true;this.view='unit';}
@@ -46,5 +47,5 @@ export function updateCombatStatus(counts,banner,game){const model=combatStatusM
 
 export function pinnedGoalMarkup(plan,images={}){
   if(!plan)return '';
-  return `<button class="pinned-goal-open" data-action="inspector-plan" aria-label="Open pinned ${escape(plan.name)}"><img src="${escape(images[plan.family]||'')}" alt=""><span><strong>${escape(plan.name)}</strong><small>${plan.counts.built} built · ${plan.counts.draft} this round · ${plan.counts.missing} missing</small><small class="pinned-missing-basics">Missing basics: ${escape(plan.missingBasics?.summary||'None')}</small></span></button><button class="text-button" data-action="pin" data-id="${escape(plan.recipe.id)}" aria-label="Unpin ${escape(plan.name)}">Unpin</button>`;
+  return `<button class="pinned-goal-open" data-action="inspector-plan" aria-label="Open pinned ${escape(plan.name)}"><img src="${escape(images[plan.family]||'')}" alt=""><span><strong>${escape(plan.name)}</strong><small>${pinnedBasicProgress(plan)}</small><small class="pinned-missing-basics">Missing basics: ${escape(plan.missingBasics?.summary||'None')}</small></span></button><button class="text-button" data-action="pin" data-id="${escape(plan.recipe.id)}" aria-label="Unpin ${escape(plan.name)}">Unpin</button>`;
 }

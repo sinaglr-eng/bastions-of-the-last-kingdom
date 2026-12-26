@@ -7,12 +7,11 @@ import {GENERAL_SKILLS} from '../game/core/general.js';
 import {ARTIFACT_CATALOG} from '../game/core/artifacts.js';
 import {defenderReplacement} from '../game/render/antigravity-basics.js';
 import champions from '../data/antigravity-human-champions.json' with {type:'json'};
+import basicRoster from '../data/antigravity-basic-models.json' with {type:'json'};
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
-export function packageRuntimeAssets({root=process.cwd(),outDir='dist'}={}){
- const output=path.resolve(root,outDir),source=path.resolve(root,'public');
- if(output===source||!output.startsWith(path.resolve(root)+path.sep))throw Error('Invalid runtime output');
- const files=walk(source),rows=[];
+export function runtimeAssetPlan(root){
+ const source=path.resolve(root,'public');
  const generated=JSON.parse(fs.readFileSync(path.join(source,'assets/ui/commander-generated/manifest.json'),'utf8'));
  const hud=JSON.parse(fs.readFileSync(path.join(source,'assets/ui/hud-generated/manifest.json'),'utf8'));
  const commander=new Set([...ARTIFACT_CATALOG.artifacts.map(a=>a.art),...ARTIFACT_CATALOG.chests.flatMap(c=>[c.art,c.openArt]),'assets/ui/commander-v080/silhouette-commander.webp','assets/ui/commander-feedback/champions.webp','assets/ui/commander-feedback/basic-defenders.webp',...generated.icons.map(i=>i.file)]);
@@ -22,9 +21,16 @@ export function packageRuntimeAssets({root=process.cwd(),outDir='dist'}={}){
  const retiredNavigation=/^assets\/ui\/war-table\/homeland\/(?:(?:human|dwarves|elves|skills|equipment|chests|sets)-(?:oak|ember)|rank-surround|rank(?:[1-9]|1[0-5]))\.webp$/;
  const scenery=[BATTLEFIELD_ASSET,...Object.values(STRONGHOLD_ASSETS)];
  for(const file of scenery)if(!fs.existsSync(path.join(source,file)))throw Error('Missing battlefield scenery: '+file);
- const keep=file=>!retiredNavigation.test(file)&&!retiredSkill(file)&&(commander.has(file)||file.startsWith('assets/factions/v060/')&&!file.endsWith('.png')||['favicon.svg','release.json','privacy.html',...scenery].includes(file)||['assets/ui/geometric/','assets/audio/','assets/ui/results/','assets/ui/war-table/','assets/ui/ornate/','assets/ui/ipad-polish/','assets/ui/account-progression/','assets/ui/reference-enemy-fronts/','assets/ui/faction-scenes-v062/','assets/ui/faction-reference-portraits-v061/'].some(prefix=>file.startsWith(prefix))||/^assets\/geometric\/portraits\/host_[^/]+\.png$/.test(file)||file==='assets/geometric/geometric-enemies.json');
+ // Keep the old originals available to the local art catalogue. The live menu now
+ // resolves these appearances through the achieved rank and the achievement album.
+ const retiredChronicle=/^assets\/ui\/war-table\/chronicle\/(?:deed-[\w-]+|(?:body|portrait|cameo)-(?:officer|ironwarden|grovewarden)|commander-(?:ironwarden|grovewarden)|officer|scene-(?:7|10|12)|hall-statue|front-(?:human|dwarves|elves))\.webp$/;
+ const retiredAlbum=file=>/^assets\/ui\/war-table\/chronicle\/album\/.+-banner\.webp$/.test(file)||file.startsWith('assets/ui/war-table/achievements/')&&!/\/(?:discovery|sealed)-(?:crown|forge|grove)\.webp$/.test(file);
+ // The current authentication layout uses the Chronicle gate and hourglass.
+ const retiredIllustrations=new Set(['assets/ui/war-table/auth/alliance-watch.png','assets/ui/war-table/chronicle/folio/dice.webp']);
+ const portraitManifest='assets/ui/faction-reference-portraits-v061/manifest.json';
+ const sourcePortrait=/^assets\/ui\/faction-reference-portraits-v061\/(?:crown|forge|grove)\/[\w-]+\.png$/;
+ const keep=file=>file!==portraitManifest&&!sourcePortrait.test(file)&&!retiredIllustrations.has(file)&&!retiredChronicle.test(file)&&!retiredAlbum(file)&&!retiredNavigation.test(file)&&!retiredSkill(file)&&(commander.has(file)||file.startsWith('assets/factions/v060/')&&!file.endsWith('.png')||['favicon.svg','release.json','privacy.html','terms.html',...scenery].includes(file)||['assets/ui/battle-field-guide/','assets/ui/geometric/','assets/audio/','assets/ui/results/','assets/ui/war-table/','assets/ui/ornate/','assets/ui/ipad-polish/','assets/ui/account-progression/','assets/ui/reference-enemy-fronts/','assets/ui/faction-scenes-v062/','assets/ui/faction-reference-portraits-v061/'].some(prefix=>file.startsWith(prefix))||/^assets\/geometric\/portraits\/host_[^/]+\.png$/.test(file)||file==='assets/geometric/geometric-enemies.json');
  for(const file of commander)if(!fs.existsSync(path.join(source,file)))throw Error('Missing current Commander art: '+file);
- const emit=(file,bytes,originalSha256)=>{const dest=path.join(output,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);rows.push({file,bytes:bytes.length,sha256:sha(bytes),...(originalSha256?{decodedSha256:originalSha256}:{})});};
  const factionManifest='assets/factions/v060/manifest.json';
  const factions=JSON.parse(fs.readFileSync(path.join(source,factionManifest)));
  const models=[];
@@ -35,6 +41,16 @@ export function packageRuntimeAssets({root=process.cwd(),outDir='dist'}={}){
   replaced.add(row.packedFile);
   models.push({row,...replacement,packedFile:replacement.file+'.gz'});
  }
+ const enemyManifest=JSON.parse(fs.readFileSync(path.join(source,'assets/geometric/geometric-enemies.json')));
+ const enemies=(enemyManifest.assets||enemyManifest.entries||enemyManifest.models||enemyManifest.subjects).map(entry=>entry.file.startsWith('assets/')?entry.file:'assets/geometric/'+entry.file);
+ const copies=walk(source).map(file=>path.relative(source,file).split(path.sep).join('/')).filter(file=>!replaced.has(file)&&!retiredCommander.has(file)&&keep(file));
+ return {source,scenery,factionManifest,factions,models,copies,portraitManifest,enemies};
+}
+export function packageRuntimeAssets({root=process.cwd(),outDir='dist'}={}){
+ const {source,scenery,factionManifest,factions,models,copies,portraitManifest,enemies}=runtimeAssetPlan(root);
+ const output=path.resolve(root,outDir),rows=[];
+ if(output===source||!output.startsWith(path.resolve(root)+path.sep))throw Error('Invalid runtime output');
+ const emit=(file,bytes,originalSha256)=>{const dest=path.join(output,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);rows.push({file,bytes:bytes.length,sha256:sha(bytes),...(originalSha256?{decodedSha256:originalSha256}:{})});};
  for(const {row,model,file,packedFile,revision} of models){
   const packed=fs.readFileSync(path.join(source,packedFile));
   if(sha(packed)!==model.packedSha256||sha(gunzipSync(packed))!==model.sha256)throw Error('Incorrect defender: '+packedFile);
@@ -42,11 +58,29 @@ export function packageRuntimeAssets({root=process.cwd(),outDir='dist'}={}){
   Object.assign(row,{file,packedFile,source:model.source,modelRevision:revision,
    sha256:model.sha256,bytes:model.bytes,packedSha256:model.packedSha256,packedBytes:packed.length});
  }
+ factions.basicModelRevision=basicRoster.revision;
  factions.humanChampionModelRevision=champions.revision;
  emit(factionManifest,Buffer.from(JSON.stringify(factions,null,2)+'\n'));
- for(const absolute of files){const file=path.relative(source,absolute).replaceAll('\\','/');if(!replaced.has(file)&&!retiredCommander.has(file)&&keep(file))emit(file,fs.readFileSync(absolute));}
- const manifest=JSON.parse(fs.readFileSync(path.join(source,'assets/geometric/geometric-enemies.json'))),entries=manifest.assets||manifest.entries||manifest.models||manifest.subjects;
- for(const entry of entries){const file=entry.file.startsWith('assets/')?entry.file:'assets/geometric/'+entry.file;if(!file.startsWith('assets/geometric/approved-enemies-v6/')||!file.endsWith('.glb'))throw Error('Unexpected active enemy path');const bytes=fs.readFileSync(path.join(source,file)),compressed=gzipSync(bytes,{level:9,mtime:0});if(sha(gunzipSync(compressed))!==sha(bytes))throw Error('Enemy transport differs');emit(file+'.gz',compressed,sha(bytes));}
+ for(const file of copies)emit(file,fs.readFileSync(path.join(source,file)));
+ // Existing browser sessions can still resolve portrait URLs from the preceding release.
+ const packedPortraits=rows.filter(row=>row.file.startsWith('assets/ui/faction-reference-portraits-v061/')&&row.file.endsWith('.webp'));
+ if(packedPortraits.length){
+  const delivery=JSON.parse(fs.readFileSync(path.join(source,portraitManifest),'utf8'));
+  const runtimeByPath=new Map(packedPortraits.map(row=>[row.file,row]));
+  for(const profile of delivery.profiles){
+   const packed=runtimeByPath.get(profile.file.replace(/\.png$/,'.webp'));
+   if(!packed)throw Error('Missing lossless portrait: '+profile.file);
+   Object.assign(profile,{sourceFile:profile.file,sourceSha256:profile.sha256,file:packed.file,sha256:packed.sha256});
+  }
+  emit(portraitManifest,Buffer.from(JSON.stringify(delivery,null,2)+'\n'));
+  const redirects=packedPortraits.map(row=>'/'+row.file.replace(/\.webp$/,'.png')+' /'+row.file+' 301');
+  fs.writeFileSync(path.join(output,'_redirects'),redirects.join('\n')+'\n');
+ }
+ for(const file of scenery){
+  const sourceBytes=fs.readFileSync(path.join(source,file));
+  emit(file+'.gz',gzipSync(sourceBytes,{level:6,mtime:0}),sha(sourceBytes));
+ }
+ for(const file of enemies){if(!file.startsWith('assets/geometric/approved-enemies-v6/')||!file.endsWith('.glb'))throw Error('Unexpected active enemy path');const bytes=fs.readFileSync(path.join(source,file)),compressed=gzipSync(bytes,{level:9,mtime:0});if(sha(gunzipSync(compressed))!==sha(bytes))throw Error('Enemy transport differs');emit(file+'.gz',compressed,sha(bytes));}
  // Required approved modeling sources stay local. The former atelier
  // public entry returns to the current game, which owns the V3 roster.
  const gameBase=process.env.VITE_BASE_PATH||'/';emit('archer.html',Buffer.from(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Forged Alliances TD</title><meta http-equiv="refresh" content="0;url=${gameBase}"><a href="${gameBase}">Open Forged Alliances TD ${GAME_VERSION}</a></html>`));

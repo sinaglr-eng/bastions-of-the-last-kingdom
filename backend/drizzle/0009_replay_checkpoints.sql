@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS fr010_replay_work (
+  run_id TEXT PRIMARY KEY NOT NULL REFERENCES fr010_runs(id) ON DELETE CASCADE,
+  sequence INTEGER NOT NULL,
+  batch_id TEXT NOT NULL,
+  digest TEXT NOT NULL,
+  cursor INTEGER NOT NULL,
+  state_json TEXT NOT NULL
+);

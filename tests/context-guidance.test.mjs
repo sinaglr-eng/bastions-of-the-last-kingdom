@@ -46,7 +46,7 @@ test('guidance describes current rules and the tutorial points to the actual fol
   assert.deepEqual(TUTORIAL_STEPS.map(step=>step.id),['camera','maze','place','keeper','recipes','waves','start','pause','speed','finish']);
   assert.match(TUTORIAL_STEPS.find(step=>step.id==='camera').text,/Touch \/ iPad: drag one finger to pan; pinch to zoom; drag two fingers to rotate/);
   assert.equal(TUTORIAL_STEPS.find(step=>step.id==='recipes').target,'.header-actions [data-action="codex"]');assert.match(TUTORIAL_STEPS.find(step=>step.id==='recipes').text,/exact ingredients/);
-  assert.equal(TUTORIAL_STEPS.find(step=>step.id==='waves').target,'.header-actions [data-action="warbands"]');assert.match(TUTORIAL_STEPS.find(step=>step.id==='waves').text,/Current wave during combat/);
+  assert.equal(TUTORIAL_STEPS.find(step=>step.id==='waves').target,'.header-actions [data-action="warbands"]');assert.match(TUTORIAL_STEPS.find(step=>step.id==='waves').text,/Open the atlas to inspect a wave/);
   assert.equal(TUTORIAL_STEPS.find(step=>step.id==='pause').target,'#header-combat-controls [data-action="pause"]');assert.match(TUTORIAL_STEPS.find(step=>step.id==='speed').text,/1× → 2× → 3× → 5× → 1×/);
   assert.match(TUTORIAL_STEPS.at(-1).text,/enter your name above the Top 10/);
 });

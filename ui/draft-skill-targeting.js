@@ -5,8 +5,8 @@ const preparedSkills=new WeakMap();
 
 export function draftSkillState(game,id){
  if(id==='field-promotion'){
-  const state=game.general.promotionState(null,false,true);
-  return {...state,targets:state.preview.filter(row=>row.eligible).map(row=>row.towerId),price:`${state.cost} CP`};
+  const state=game.general.promotionState(game.selected);
+  return {...state,price:`${state.cost} CP`};
  }
  const cost=game.general.value('deep-refit');
  const targets=game.roundCandidates.filter(({tower})=>tower.state==='draft'&&tower.tier>=3&&
@@ -29,7 +29,7 @@ export function preparedDraftSkill(game){
 }
 
 export function toggleDraftSkill(game,id){
- if(!skills.includes(id))return false;
+ if(id!=='deep-refit')return false;
  if(preparedDraftSkill(game)===id)return cancelDraftSkill(game);
  if(!draftSkillState(game,id).available)return false;
  preparedSkills.set(game,{id,round:game.round});
@@ -49,16 +49,18 @@ export function applyPreparedDraftSkill(game,towerId){
  }
  cancelDraftSkill(game);
  game.select(towerId);
- if(id==='field-promotion')game.activateGeneral(id,towerId);
- else game.downgrade(2);
+ game.downgrade(2);
  return true;
 }
 
 export function draftSkillActionsMarkup(game){
- if(!game.data.fr010||game.developerMode||game.phase!=='select')return '';
- const prepared=preparedDraftSkill(game);
+ if(!game.data.fr010||game.developerMode||!['build','select'].includes(game.phase))return '';
  return skills.filter(id=>game.general.level(id)).map(id=>{
-  const state=draftSkillState(game,id),pressed=prepared===id,name=GENERAL_SKILLS[id].name;
-  return `<button type="button" class="secondary-button draft-skill-action" data-action="prepare-draft-skill" data-skill="${id}" aria-pressed="${pressed}" ${state.available?'':'disabled'} title="${state.reason||name}" aria-label="${pressed?`Cancel ${name}`:`${name} · ${state.price}`}"><span>${pressed?`Cancel ${name}`:name}</span>${pressed?'':`<small class="decision-price">${state.price}</small>`}</button>`;
+  const state=draftSkillState(game,id),name=GENERAL_SKILLS[id].name;
+  const wrongRecruit=id==='deep-refit'&&!state.targets.includes(game.selected);
+  const reserve=id==='field-promotion'&&game.selection?.state==='reserved';
+  const reason=state.reason||(reserve?'Reserved for the next draft.':'')||(wrongRecruit?'Select a basic recruit at rank III or higher.':'');
+  const command=id==='field-promotion'?`data-action="general-promotion" data-tower-id="${state.selectedTowerId??''}"`:`data-action="refit-selected" data-tower-id="${game.selected??''}"`;
+  return `<button type="button" class="secondary-button draft-skill-action" ${command} data-skill="${id}" ${reason?'disabled':''} title="${reason||name}" aria-label="${name} · ${state.price}"><span>${name}</span><small class="decision-price">${state.price}</small></button>`;
  }).join('');
 }

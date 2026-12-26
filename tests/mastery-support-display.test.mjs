@@ -58,7 +58,7 @@ test('negative effects follow the combat clock and never persist in preparation 
   assert.match(html,/Dread · attack speed −40%/);assert.match(html,/Disarmed · cannot attack/);
   assert.match(html,/Barricade disruption · attack speed −15%/);assert.match(html,/From Warlord #1/);
   assert.match(html,/data-glyph="spiral"/);assert.match(html,/data-glyph="brokenSword"/);assert.match(html,/data-glyph="crack"/);
-  assert.match(html,/<img[^>]*data-glyph="brokenSword"[^>]*src="[^"]*status-disarmed\.webp"/);
+  assert.match(html,/data-glyph="brokenSword"><span class="guide-ability-art"/);
   assert.doesNotMatch(supportEffectsMarkup(target,stock,data,{phase:'ready',combat}),/Warlord|Disarmed|−40%/);
   assert.match(supportEffectsMarkup({...target,state:'draft'},stock,data,{phase:'combat',combat}),/Retain this defender/);
   game.tick(3);assert.doesNotMatch(supportEffectsMarkup(target,stock,data,{phase:'combat',combat}),/Dread · attack speed/,'The real on-hit deadline expires while ordinary disarm remains independent');
@@ -74,11 +74,11 @@ test('strongest standard providers are named once, tied providers remain visible
   assert.match(haste,/Attack speed \+60%/);
 });
 
-test('current campaign support copy states strongest standard haste plus separate Otomad and names actual approved providers',()=>{
+test('attack-speed support gives the effective bonus and names the providers with a short tooltip',()=>{
   const current={...data,towers:campaignTowers(data.towers)},target=unit('mage',1),priest=unit('monk',2),otomad=unit('archbishop',3),duplicate=unit('archbishop',4);
   const html=supportEffectsMarkup(target,[target,priest,otomad,duplicate],current,{phase:'ready'}),haste=html.match(/<li[^>]*data-effect="haste"[\s\S]*?<\/li>/)[0];
   assert.match(haste,/Attack speed \+600%/);assert.ok(haste.includes(current.towers.monk.name+' #2'));assert.ok(haste.includes(current.towers.archbishop.name+' #3'));assert.ok(haste.includes(current.towers.archbishop.name+' #4'));
-  assert.match(haste,/Only the strongest standard attack-speed bonus applies/);assert.match(haste,/Otomad adds a separate \+500% bonus/);assert.match(haste,/duplicate Otomad sources do not stack/);
+  assert.match(haste,/This defender attacks faster\./);assert.match(haste,/aura-haste\.svg/);assert.doesNotMatch(haste,/Otomad adds/);
 });
 
 test('a real cloaked disarm invader shows the penalty without exposing its name or identity until revealed',()=>{
@@ -100,8 +100,8 @@ test('map legend names every shared support shape so color alone is not necessar
   for(const [key,style]of Object.entries(SUPPORT_EFFECT_STYLES)){
     assert.ok(html.includes(`data-effect="${key}"`));assert.ok(html.includes(`data-glyph="${style.glyph}"`));assert.ok(html.includes(style.label));
   }
-  assert.match(html,/wall color follows the first listed effect; separate symbols show every active effect/);
-  assert.match(html,/selected provider’s dashed circle/);
+  assert.match(html,/Each colored badge beside a defender shows a bonus that applies to it/);
+  assert.match(html,/dashed circle shows the selected provider’s reach/);
 });
 
 test('every map support symbol exposes a keyboard accessible description of its actual rule',()=>{

@@ -1,14 +1,15 @@
 import {SUPPORT_EFFECT_STYLES,ENEMY_EFFECT_STYLES,supportLegend,supportSourceAreas} from '../game/render/support-effects.js';
 
 import {supportArtwork} from '../game/render/status-art.js';
+import {supportIcon} from './guide-ability-art.js';
 
 const escape=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const SUPPORT_EFFECT_DESCRIPTIONS=Object.freeze({
-  haste:'Attacks happen more often. Only the strongest standard attack-speed bonus applies. Otomad adds a separate +500% bonus; duplicate Otomad sources do not stack.',
-  damage:'Increases damage dealt by this defender. The strongest nearby damage bonus applies.',
-  range:'Extends this defender’s attack range by the listed number of tiles.',
-  controlResistance:'Reduces on-hit Dread attack slowing and shortens nearby disarm effects.',
-  trueStrike:'Direct Physical, Magical and Holy attacks ignore an enemy’s chance to evade.',
+  haste:'This defender attacks faster.',
+  damage:'This defender deals more damage.',
+  range:'This defender can attack from farther away.',
+  controlResistance:'Reduces Dread’s slowdown and shortens disarm.',
+  trueStrike:'Direct attacks ignore enemy evasion.',
   dread:'Dealing actual HP damage to a Dread invader slows this defender’s attacks for 3 game seconds, at any range. Owned DOT, auras and secondary hits refresh the duration; it does not stack. Control protection reduces the slowing.',
   disarm:'This defender cannot attack during the short disarm window of a nearby enemy within 3 tiles. Control protection shortens the window.',
   weakened:'Each disrupted barricade within 2 tiles slows this defender’s attacks by 15% while that barricade remains scorched. Multiple penalties multiply.',
@@ -22,7 +23,7 @@ export const SUPPORT_EFFECT_DESCRIPTIONS=Object.freeze({
 });
 const tooltipAttributes=(key,label,extraClass='')=>`class="has-effect-tooltip${extraClass?' '+extraClass:''}" tabindex="0" aria-label="${escape(label+'. '+(SUPPORT_EFFECT_DESCRIPTIONS[key]||label))}"`;
 const tooltip=key=>`<span class="support-effect-tooltip" role="tooltip">${escape(SUPPORT_EFFECT_DESCRIPTIONS[key]||'')}</span>`;
-export const supportGlyph=(glyph,color,key)=>`<img class="support-glyph" data-glyph="${glyph}" src="${supportArtwork(glyph,key)}" width="24" height="24" alt="">`;
+export const supportGlyph=(glyph,color,key)=>key?supportIcon(key,glyph):`<img class="support-glyph" data-glyph="${glyph}" src="${supportArtwork(glyph,key)}" width="32" height="32" alt="">`;
 export function supportEffectsMarkup(tower,towers,data,options){
   const effects=supportLegend(tower,towers,data,options);
   if(!effects.length)return `<p class="support-empty">${tower.state==='active'?'No active bonuses or penalties.':'Retain this defender to receive support effects.'}</p>`;
@@ -40,9 +41,9 @@ export function supportEffectsMarkup(tower,towers,data,options){
 }
 export function supportMapLegendMarkup(){
   const armor=ENEMY_EFFECT_STYLES.armor,armorLabel='Enemy armor reduced';
-  return `<details class="support-map-legend"><summary>Map effect symbols</summary><p>The wall color follows the first listed effect; separate symbols show every active effect. The selected provider’s dashed circle shows its reach.</p><ul aria-label="Defender effect symbols">${Object.entries(SUPPORT_EFFECT_STYLES).map(([key,style])=>`<li ${tooltipAttributes(key,style.label)} data-effect="${key}">${supportGlyph(style.glyph,style.color,key)}<span>${style.label}</span>${tooltip(key)}</li>`).join('')}</ul><p>On enemies</p><ul aria-label="Enemy effect symbols"><li ${tooltipAttributes('armor',armorLabel)} data-effect="armor">${supportGlyph(armor.glyph,armor.color)}<span>${armorLabel}</span>${tooltip('armor')}</li></ul></details>`;
+  return `<details class="support-map-legend"><summary>Map effect symbols</summary><p>Each colored badge beside a defender shows a bonus that applies to it. Select the defender for the value and source. The dashed circle shows the selected provider’s reach.</p><ul aria-label="Defender effect symbols">${Object.entries(SUPPORT_EFFECT_STYLES).map(([key,style])=>`<li ${tooltipAttributes(key,style.label)} data-effect="${key}">${supportGlyph(style.glyph,style.color,key)}<span>${style.label}</span>${tooltip(key)}</li>`).join('')}</ul><p>On enemies</p><ul aria-label="Enemy effect symbols"><li ${tooltipAttributes('armor',armorLabel)} data-effect="armor">${supportGlyph(armor.glyph,armor.color)}<span>${armorLabel}</span>${tooltip('armor')}</li></ul></details>`;
 }
 export function selectedSupportMarkup(tower,towers,data,options){
   const areas=supportSourceAreas(tower,data,{towers});
-  return `<section class="selected-support" aria-label="Current support effects"><div class="section-label">ACTIVE BONUSES &amp; PENALTIES</div><div id="selected-support-effects">${supportEffectsMarkup(tower,towers,data,options)}</div>${areas.length?`<div class="support-source-heading">Projected by this defender</div><ul class="support-source-list">${areas.map(area=>`<li ${tooltipAttributes(area.key,area.label)}>${supportGlyph(area.glyph,area.color,area.key)}<span>${escape(area.label)}</span>${tooltip(area.key)}</li>`).join('')}</ul>`:''}</section>`;
+  return `<section class="selected-support" aria-label="Current support effects"><div class="section-label">ACTIVE BONUSES &amp; PENALTIES</div><div id="selected-support-effects">${supportEffectsMarkup(tower,towers,data,options)}</div>${areas.length?`<div class="support-source-heading">Projected by this defender</div><ul class="support-source-list">${areas.map(area=>`<li ${tooltipAttributes(area.key,area.label)}>${area.key==='support'?`<span class="projected-aura-icons">${area.keys.map(key=>supportGlyph(SUPPORT_EFFECT_STYLES[key].glyph,SUPPORT_EFFECT_STYLES[key].color,key)).join('')}</span>`:supportGlyph(area.glyph,area.color,area.key)}<span>${escape(area.label)}</span>${tooltip(area.key)}</li>`).join('')}</ul>`:''}</section>`;
 }

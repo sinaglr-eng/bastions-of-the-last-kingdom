@@ -22,10 +22,16 @@ test('monthly tables rank the best exact finish per account across factions at t
  const nov=await seasonalHall(db,{user:'a',now:end-1});
  assert.deepEqual(nov.top.map(r=>[r.id,r.rank]),[['3',1],['2',2]]);
  assert.equal(nov.total,2);assert.equal(nov.own.factionId,'grove');assert.equal(nov.gap,'0');
- assert.match(seasonPage(nov),/&lt;a&gt;/);assert.match(seasonPage(nov),/December|Dec/);
+ const currentPage=seasonPage(nov);
+ assert.match(currentPage,/&lt;a&gt;/);
+ assert.match(currentPage,/<span class="season-summary-status is-current">Current season<\/span><h2 id="hall-season-title">November 2026<\/h2>/);
+ assert.match(currentPage,/<dt>Starts<\/dt><dd><time datetime="2026-11-01T00:00:00.000Z">1 Nov 2026 <span>00:00 UTC/);
+ assert.match(currentPage,/<dt>Ends<\/dt><dd><time datetime="2026-12-01T00:00:00.000Z">1 Dec 2026 <span>00:00 UTC/);
  const dec=await seasonalHall(db,{now:end});
  assert.deepEqual(dec.top.map(r=>r.id),['4']);assert.equal(dec.season.key,'2026-12');
  const old=await seasonalHall(db,{now:end,season:'2026-11'});
  assert.deepEqual(old.top,nov.top);
+ assert.match(seasonPage(old),/Past season.*November 2026/);
+ assert.match(seasonPage(old),/<dt>Ended<\/dt><dd><time datetime="2026-12-01T00:00:00.000Z">/);
  await assert.rejects(seasonalHall(db,{now:end,season:'2027-01'}),{status:400});
 });

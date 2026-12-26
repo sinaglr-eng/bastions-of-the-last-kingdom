@@ -35,6 +35,11 @@ export const fr010Eligible=sqliteTable('fr010_eligible',{userId:text('user_id').
 export const fr010Runs=sqliteTable('fr010_runs',{id:text('id').primaryKey().notNull(),userId:text('user_id').notNull().references(()=>user.id),factionId:text('faction_id').notNull(),ruleset:text('ruleset').notNull(),seed:integer('seed').notNull(),sequence:integer('sequence').notNull().default(0),lastBatch:text('last_batch'),outcome:text('outcome').notNull().default('playing'),snapshotJson:text('snapshot_json').notNull(),loadoutJson:text('loadout_json').notNull(),artifactLoadoutJson:text('artifact_loadout_json').notNull().default('{}'),scoreText:text('score_text').notNull().default('0'),scoreDigits:integer('score_digits').notNull().default(1),highestWave:integer('highest_wave').notNull().default(0),progressJson:text('progress_json').notNull().default('{}'),startedAt:integer('started_at').notNull(),updatedAt:integer('updated_at').notNull(),finishedAt:integer('finished_at')},t=>[index('fr010_standings').on(t.ruleset,t.factionId,t.outcome,sql`${t.scoreDigits} DESC`,sql`${t.scoreText} DESC`,sql`${t.highestWave} DESC`,t.finishedAt,t.id),index('fr010_season_finish').on(sql`COALESCE(finished_at,updated_at)`).where(sql`${t.outcome} IN ('lost','won')`),uniqueIndex('fr010_one_active_run').on(t.userId).where(sql`${t.outcome}='playing'`)]);
 export const fr010Active=sqliteTable('fr010_active',{userId:text('user_id').primaryKey().notNull().references(()=>user.id),runId:text('run_id').notNull().references(()=>fr010Runs.id)});
 export const fr010Batches=sqliteTable('fr010_batches',{runId:text('run_id').notNull().references(()=>fr010Runs.id),sequence:integer('sequence').notNull(),batchId:text('batch_id').notNull(),digest:text('digest').notNull(),commandsJson:text('commands_json').notNull(),createdAt:integer('created_at').notNull()},t=>[primaryKey({columns:[t.runId,t.sequence]}),uniqueIndex('fr010_batch_identity').on(t.runId,t.batchId)]);
+export const fr010ReplayWork=sqliteTable('fr010_replay_work',{
+  runId:text('run_id').primaryKey().notNull().references(()=>fr010Runs.id,{onDelete:'cascade'}),
+  sequence:integer('sequence').notNull(),batchId:text('batch_id').notNull(),digest:text('digest').notNull(),
+  cursor:integer('cursor').notNull(),stateJson:text('state_json').notNull(),
+});
 export const accountProgression=sqliteTable('account_progression',{userId:text('user_id').primaryKey().notNull().references(()=>user.id),xpTotal:integer('xp_total').notNull().default(0),creditedWaves:integer('credited_waves').notNull().default(0),permanentJson:text('permanent_json').notNull().default('{}'),migrated:integer('migrated').notNull().default(0),diagnosticsJson:text('diagnostics_json').notNull().default('[]')},t=>[check('account_xp_nonnegative',sql`${t.xpTotal}>=0`),check('account_waves_nonnegative',sql`${t.creditedWaves}>=0`)]);
 export const accountRunProgression=sqliteTable('account_run_progression',{userId:text('user_id').notNull().references(()=>user.id),runId:text('run_id').notNull().references(()=>fr010Runs.id),paidWaves:integer('paid_waves').notNull().default(0),paidBossesJson:text('paid_bosses_json').notNull().default('[]')},t=>[primaryKey({columns:[t.userId,t.runId]})]);
 export const accountXpLedger=sqliteTable('account_xp_ledger',{userId:text('user_id').notNull().references(()=>user.id),sourceId:text('source_id').notNull(),amount:integer('amount').notNull(),createdAt:integer('created_at').notNull()},t=>[primaryKey({columns:[t.userId,t.sourceId]})]);
@@ -76,3 +81,10 @@ export const seasonChests=sqliteTable('season_chests',{
  index('season_chests_owner').on(t.userId,t.openedAt,t.tier,t.earnedAt,t.id),
  check('season_chests_tier',sql`${t.tier} IN (4,5)`),
 ]);
+
+export const bugReports=sqliteTable('bug_reports',{
+ id:text('id').primaryKey().notNull(),
+ version:text('version').notNull(),
+ message:text('message').notNull(),
+ createdAt:integer('created_at').notNull(),
+});

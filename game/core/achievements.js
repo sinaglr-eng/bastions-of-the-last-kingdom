@@ -1,5 +1,6 @@
 import {eligibleChampion,achievementXP} from './account-progression.js';
 import {FACTION_ACHIEVEMENT_DEFINITIONS,factionCollectionAchievements} from './faction-achievements.js';
+import {SET_ACHIEVEMENTS} from './set-achievements.js';
 import {GENERAL_SKILLS} from './general.js';
 import {killMilestone,nextKillTarget} from './kill-milestones.js';
 export {canonicalAchievementId,isSharedAchievement} from './account-progression.js';
@@ -16,7 +17,7 @@ export function achievementCatalog(data,progress=null){
  const highest=Math.max(3,Math.ceil((progress?.streakBest||0)/10)+1);
  for(let n=1;n<=highest;n++)rows.push(streakAchievement(f,n));
  for(const [target,reward]of [[60,3],[75,5],[100,8]])rows.push({id:`endless:${target}`,kind:'endless',name:`Complete wave ${target}`,reward,target});
- rows.push(...commanderMasteryAchievements());
+ rows.push(...SET_ACHIEVEMENTS,...commanderMasteryAchievements());
  const kills=progress?.seasonalKills;
  rows.push(killMilestone(kills?.nextTarget)??killMilestone(nextKillTarget(kills?.claimedTarget||0)));
  return rows.map(row=>({...row,xp:achievementXP(data,row.id)}));

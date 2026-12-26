@@ -27,6 +27,9 @@
 #main-menu .menu-header .menu-rank-link{min-width:0;flex:0 1 auto;background:transparent}
 #main-menu .menu-header .menu-rank-link :is(strong,small,span),#main-menu .menu-player-wallet button{color:#fff2d0}
 #main-menu .menu-header .menu-account-name,#main-menu .menu-header .menu-medal-link{background:transparent}
+#main-menu .menu-header .menu-player-wallet .menu-account-name:is(:hover,:focus-visible){
+  background:#25473a;color:#fff3d2;box-shadow:inset 0 0 0 1px #ba995d;
+}
 #main-menu .menu-account>button[data-nav]{min-height:44px;min-width:83px}
 #main-menu .war-title{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 #main-menu .war-title h1{grid-column:2;text-align:center}
@@ -67,7 +70,25 @@
 .homeland-snapshot{max-width:46%;font-size:15px}.homeland-snapshot span{display:inline-flex;align-items:center;margin-right:8px}.homeland-snapshot img{width:25px;height:25px}.homeland-start-actions{display:grid;gap:5px}
 #main-menu .home-loadout-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #main-menu .home-skill-slot img{width:44px;height:44px;object-fit:contain}
-#main-menu .war-command-deck>.home-maze-entry{min-height:60px}
+#main-menu .war-command-deck>.home-utility-actions{
+  grid-column:1/-1;display:grid;gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:start;
+}
+#main-menu .home-utility-actions .home-maze-entry{
+  box-sizing:border-box;height:120px;min-height:120px;padding:12px 16px;gap:12px;
+}
+#main-menu .home-utility-actions>.home-maze-entry{order:0}
+#main-menu .home-offline-control,#main-menu .home-offline-control offline-game-download{display:grid;align-content:start;gap:5px;min-width:0}
+#main-menu .home-offline-control progress{width:100%;height:6px;accent-color:#276451}
+#main-menu .home-offline-control :is(progress[hidden],small:empty){display:none}
+#main-menu .home-offline-control :is(a,small){font:13px/1.4 var(--war-sans,system-ui);color:#284b3b;padding-inline:5px}
+#main-menu .home-offline-control .offline-download-copy{gap:3px}
+#main-menu .home-offline-control [data-download-size]{padding:0;font-weight:600}
+#main-menu .home-offline-control a{text-underline-offset:3px}
+@media(max-width:900px){
+  #main-menu .war-command-deck>.home-utility-actions{order:3}
+  #main-menu .war-command-deck>.war-helper{order:4}
+}
 #main-menu .homeland-medal{width:46px;height:46px;object-fit:contain}
 #main-menu [data-hall-content]{display:flex;flex-direction:column;gap:12px}
 #main-menu .war-personal-best{order:-1;background:#214133;color:#fff1cd}#main-menu .war-personal-best h2{color:inherit}
@@ -82,16 +103,36 @@
 #main-menu .commander-rank-roadmap li{border-left:3px solid #967b43}
 #main-menu .commander-rank-roadmap li.is-current{background:#e2dcb4;border-left-color:#315c41}
 #main-menu .commander-rank-roadmap li>img{width:65px;height:65px;object-fit:contain}
-#main-menu .commander-vault .commander-paperdoll{width:100%;max-width:none;height:clamp(430px,47vh,620px);overflow:hidden;background:#242c24}
+#main-menu .commander-vault .commander-paperdoll{width:100%;max-width:none;height:clamp(450px,47vh,620px);overflow:hidden;background:#242c24}
 #main-menu .commander-vault .commander-body{inset:0;width:100%;height:100%;transform:none;filter:none;object-fit:cover;object-position:center;}
-#main-menu .paperdoll-slots{position:absolute;inset:0;display:grid;grid-template-columns:72px 1fr 72px;grid-template-rows:repeat(5,1fr);align-items:center;padding:4px 7px}
-#main-menu .commander-vault .paperdoll-slots>.vault-slot{position:static;inset:auto;transform:none;width:68px;height:69px;min-height:44px;padding:1px;background:#20352be3;color:#f8e8bd;border:2px ridge #bd9b5a}
+#main-menu .paperdoll-slots{
+ --paperdoll-slot-size:clamp(76px,5.4vw,84px);
+ position:absolute;inset:0;display:grid;
+ grid-template-columns:var(--paperdoll-slot-size) minmax(0,1fr) var(--paperdoll-slot-size);
+ grid-template-rows:repeat(5,minmax(0,1fr));align-items:center;padding:7px 10px;
+}
+#main-menu .commander-vault .paperdoll-slots>.vault-slot{
+ position:relative;inset:auto;transform:none;box-sizing:border-box;
+ width:100%;height:var(--paperdoll-slot-size);padding:2px;
+ background:#20352be3;color:#f8e8bd;border:2px ridge #bd9b5a;
+}
+#main-menu .paperdoll-slots .vault-slot img{width:68%;height:68%;padding:0}
+#main-menu .paperdoll-slots .vault-slot>span{font-size:clamp(11px,.8vw,12px)}
 .paperdoll-slots .slot-head{grid-area:1/1}.paperdoll-slots .slot-chest{grid-area:2/1}.paperdoll-slots .slot-weapon{grid-area:3/1}.paperdoll-slots .slot-cloak{grid-area:4/1}.paperdoll-slots .slot-ring1{grid-area:5/1}
 .paperdoll-slots .slot-neck{grid-area:1/3}.paperdoll-slots .slot-gloves{grid-area:2/3}.paperdoll-slots .slot-offhand{grid-area:3/3}.paperdoll-slots .slot-feet{grid-area:4/3}.paperdoll-slots .slot-ring2{grid-area:5/3}
 #main-menu .vault-chest-stage{background:linear-gradient(0deg,#f4e4bf 29%,transparent 62%),url('/assets/ui/war-table/homeland/armory.webp') center top/cover}
 #main-menu .vault-chest-stage :is(h2,.progression-eyebrow){color:#fff1cc;text-shadow:0 1px 3px #19251c}
-#main-menu .vault-army-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}
-#main-menu .vault-army-totals>span{padding:5px;border:0;border-right:1px solid #b89962;background:none;text-align:center;border-radius:0}
+#main-menu .vault-army-totals{align-items:stretch}
+#main-menu .vault-army-totals>span{box-sizing:border-box;max-width:100%}
+#main-menu .vault-army-totals>.army-stat{
+ flex:1 1 108px;display:flex;flex-direction:column;justify-content:center;
+ gap:3px;padding:5px;border:0;border-right:1px solid #b89962;background:none;text-align:center;border-radius:0;
+}
+#main-menu .vault-army-totals>.army-effect-note{
+ flex:1 1 auto;min-width:0;padding:7px 10px;overflow-wrap:anywhere;
+ border:1px solid #ceb57c;background:#f9efd5;
+ font:600 14px/1.45 var(--war-sans,system-ui);
+}
 #main-menu :is(.vault-panel,.skills-panel,.menu-replace-panel,.menu-account-settings,.home-maze-workshop){background-color:#f7e9ca;border-radius:3px}
 #main-menu .vault-panel>header:first-child,#main-menu .skills-loadout>header,#main-menu .skills-library>h2{padding:9px 12px;background:#223f32;color:#ffedc7;border-bottom:2px ridge #b9955b}
 #main-menu .vault-panel>header:first-child h2,#main-menu .skills-loadout>header h2{color:inherit}
@@ -104,7 +145,40 @@
 #main-menu .army-stat small{display:block;color:#49391f;font-size:14px}
 .result-loot{display:flex;gap:12px;flex-wrap:wrap}.result-loot span{display:inline-flex;align-items:center;gap:5px}
 #dialog .account-result-paper,.auth-dialog,.artifact-confirm{background:#f4e3bd url('/assets/ui/war-table/homeland/paper.webp') center/850px}
+#main-menu .auth-dialog .auth-close{
+  box-sizing:border-box;display:grid;place-items:center;width:42px;height:42px;min-width:42px;min-height:42px;
+  padding:0;border:1px solid #a47738;border-radius:5px;background:#fff2d1;color:#293d30;
+  box-shadow:inset 0 0 0 1px #fffae9,0 2px 4px #61451e35;font:400 25px/1 system-ui;
+}
+#main-menu .auth-dialog .auth-close:is(:hover,:focus-visible){background:#244439;color:#fff0cc;border-color:#d7b46b}
 #main-menu :is(.menu-account-settings,.menu-replace-panel,.home-maze-workshop){border:2px ridge #ba9a60;padding:clamp(14px,2vw,28px)}
+#main-menu .menu-account-settings{
+  width:min(100%,880px);box-sizing:border-box;margin:20px auto 30px;padding:0;overflow:hidden;
+  border:3px ridge #b99453;border-radius:7px;background:#f6e6bf var(--paper) center/800px;
+  box-shadow:inset 0 0 0 2px #ffe9b8,0 5px 14px #52391f29;
+}
+.account-settings-heading{
+  display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px clamp(16px,3vw,30px);
+  border-bottom:3px ridge #c09b5d;color:#fff0ca;
+  background:linear-gradient(90deg,#142e25f0,#204534cf),url('/assets/ui/war-table/homeland/castle.webp') center 79%/cover;
+}
+.account-settings-heading img{width:48px;height:48px;object-fit:contain}
+#main-menu .account-settings-heading h2{margin:0;color:inherit;font:700 clamp(22px,3vw,31px)/1.1 var(--war-serif,Georgia,serif)}
+#main-menu .account-settings-heading button{
+  margin-inline-start:auto;min-height:44px;padding:7px 14px;color:#fff0ca;border:1px solid #cfaa66;
+  background:#254535;box-shadow:inset 0 0 0 1px #d4a96155;
+}
+#main-menu .account-settings-heading button:is(:hover,:focus-visible){background:#f3dfad;color:#26382a}
+.account-settings-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:clamp(14px,3vw,28px)}
+.account-nickname-form,.account-settings-data{padding:16px;border:1px solid #b69761;border-radius:4px;background:#fff4dbb3}
+.account-nickname-form{align-self:start;gap:12px}
+.account-nickname-form input{border-color:#ac8e56;background:#fff8e8}
+#main-menu .account-nickname-form button{min-height:44px;color:#2d331f;background:#efd28d;border:2px ridge #b28d4a}
+#main-menu .account-nickname-form button:is(:hover,:focus-visible){background:#f7e0a3}
+.account-settings-data p{margin:0 0 10px}
+.account-settings-data .menu-reset{margin:13px 0 0;border-top:1px solid #be9f6c}
+.account-settings-data .menu-reset summary{font-weight:650;color:#7b3027}
+@media(max-width:640px){.account-settings-body{grid-template-columns:1fr}}
 #main-menu .war-collection-heading>p{display:none}
 #main-menu .war-album{display:block;padding:10px}
 #main-menu .war-categories{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;border:0;margin-bottom:10px}
@@ -164,9 +238,6 @@
   #main-menu .skills-detail{grid-area:2/2/4/3}
   #main-menu .skills-slots,#main-menu .skills-rank-track{grid-template-columns:1fr}
   #main-menu .skills-rank-tile{display:grid;grid-template-columns:48px 1fr 1fr;align-items:center;min-height:62px}
-  #main-menu .vault-equipment-layout{display:grid;grid-template-columns:minmax(330px,1fr) minmax(320px,1fr);gap:12px;align-items:start}
-  #main-menu .vault-character-panel{grid-column:1;grid-row:1/3}
-  #main-menu .vault-backpack,#main-menu .vault-inspector{grid-column:2}
 }
 @media(max-width:1150px){
   #main-menu .menu-shell .menu-header{grid-template-columns:minmax(145px,19%) 1fr minmax(72px,8%) auto;padding-inline:10px;gap:3px}
@@ -319,7 +390,6 @@
 #main-menu :is(.war-faction-selection .war-faction-tabs,.commander-subnav)>button:before,
 #main-menu :is(.war-faction-selection .war-faction-tabs,.commander-subnav)>button:is([aria-current=page],[aria-pressed=true]):after,
 #main-menu .menu-header::after{content:none}
-#main-menu .commander-subnav button>b{position:absolute;right:3%;top:-4px;background:#213c2e;color:#fff1c7;border:1px solid #d7ad59;border-radius:50%;min-width:20px}
 #main-menu .menu-shell.war-shell,#main-menu .war-home .war-command-deck>.war-saved-card{background-size:100% 100%;background-repeat:no-repeat}
 #main-menu .menu-header .menu-account>.menu-rank-link,#main-menu .menu-header .menu-account>.menu-rank-link:hover{border:0;background:transparent;box-shadow:none}
 #main-menu .menu-rank-link:focus-visible,#main-menu .rank-select:focus-visible{outline:3px solid #ffbd48;outline-offset:-3px}
@@ -386,12 +456,11 @@
  #main-menu .skills-library{display:flex;flex-direction:column}
  #main-menu .skills-library .skills-list{flex:1 1 0;min-height:210px;max-height:none;align-content:start}
 }
-#main-menu .vault-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;justify-items:stretch;gap:8px;margin-left:auto;width:min(100%,528px)}
+#main-menu .vault-balances{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:clamp(6px,2vw,26px);margin-left:auto}
 #main-menu .vault-balances .vault-balance{display:flex;box-sizing:border-box;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;margin:0;padding:0 2px;background:none;border:0;border-radius:0;box-shadow:none;color:#273b32;text-shadow:none}
 #main-menu .vault-balance img{width:32px;height:32px;object-fit:contain}
 #main-menu .vault-balance b{font:700 20px/1 Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums slashed-zero;color:#1e362f}
-#main-menu .vault-balance>span{font:600 15px/1.15 Georgia,serif}
-#main-menu button.vault-balance:hover>span{text-decoration:underline}
+#main-menu button.vault-balance:hover b{text-decoration:underline;text-underline-offset:3px}
 #main-menu button.vault-balance:focus-visible{outline:2px solid #71541d}
 #main-menu .vault-section-caption:has(>.vault-balances:only-child){justify-content:flex-end}
 #main-menu .war-saved-card.is-empty .homeland-start-actions button[data-menu=new]{background:linear-gradient(#ffe6a0,#e7b951 65%,#d6a340);color:#263222;text-shadow:0 1px #fff2c3;border:2px solid #765123;box-shadow:inset 0 0 0 1px #fff2c3,0 3px 0 #70491f,0 3px 8px #4e3a1938;padding:10px 20px;min-height:52px;font:700 clamp(18px,1.5vw,23px)/1.1 Georgia,serif}
@@ -409,6 +478,9 @@
 #main-menu .chest-folio-hero .chest-hero{display:block;width:clamp(92px,15vw,200px);height:clamp(100px,12vw,170px);object-fit:contain;filter:drop-shadow(0 4px 5px #120d0777)}
 #main-menu .chest-folio-hero h2{margin:4px 0;font:700 clamp(22px,2.5vw,36px)/1.1 Georgia,serif;color:#fff1cb}
 #main-menu .chest-folio-hero p,#main-menu .chest-folio-hero small{margin:4px 0;color:#f2deb4}
+#main-menu .vault-chest-selector>button.is-ready{border-color:#9c6216;box-shadow:inset 4px 0 #bc761a,inset 0 0 0 2px #f7d278,0 1px 5px #6e42052e}
+#main-menu .vault-chest-selector>button.is-ready:not([aria-current=true]){background:linear-gradient(115deg,#fff4cd,#f2d692);color:#31250e}
+#main-menu .chest-ready-label{display:inline-block;align-self:flex-start;padding:2px 7px;border:1px solid #8d4d19;border-radius:4px;background:#ffdb7a;color:#422608;font:750 12px/1.25 var(--war-sans,system-ui)}
 #main-menu .chest-folio-rewards{padding:0 clamp(12px,2vw,28px) 10px}
 #main-menu .chest-outcomes{display:grid;grid-template-columns:1fr 1fr;padding:14px 0;border-bottom:1px solid #b79a63}
 #main-menu .chest-outcomes>div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:10px}
@@ -431,10 +503,8 @@
 #main-menu .chest-folio-actions{display:flex;justify-content:center;gap:10px;margin-top:auto;padding:10px;border-top:1px solid #b99d67;background:#ecdbb6}
 #main-menu .chest-folio-actions button{min-width:100px;min-height:44px}
 @media(max-width:600px){
- #main-menu .vault-balances{gap:1px}
- #main-menu .vault-balances .vault-balance{flex-wrap:wrap;gap:3px}
+ #main-menu .vault-balances .vault-balance{gap:3px}
  #main-menu .vault-balance img{width:26px;height:26px}
- #main-menu .vault-balance>span{flex-basis:100%;text-align:center;font-size:13px}
  #main-menu .chest-outcomes>div{display:flex;flex-direction:column;align-items:center}
 }
 
@@ -464,7 +534,32 @@
  display:grid;place-items:center;min-height:44px;height:auto;border:0;box-shadow:none;background:transparent;padding:0;
 }
 #main-menu .war-faction-selection .war-faction-tabs>button{aspect-ratio:920/202}
-#main-menu .commander-subnav>button{aspect-ratio:740/202}
+#main-menu .commander-subnav>button{position:relative;aspect-ratio:740/202;min-height:54px}
+#main-menu .commander-subnav>button[aria-current=page]{background:transparent;box-shadow:none}
+#main-menu .commander-tab-plate{
+ --plate-cut:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.3vw,17px);
+ padding-inline:8px;isolation:isolate;clip-path:var(--plate-cut);
+ background:linear-gradient(165deg,#fff3be 0%,#a36720 55%,#f0cd75 76%,#664118 100%);
+ color:#23382c;font:700 clamp(16px,2.6vw,41px)/1 Georgia,serif;
+}
+#main-menu .commander-tab-plate::before{
+ content:'';position:absolute;z-index:-1;inset:4px;clip-path:var(--plate-cut);
+ background:radial-gradient(ellipse at 48% 10%,#fff9e1,#e9d5a7 72%,#c7a674);
+}
+#main-menu .commander-subnav>button[aria-current=page] .commander-tab-plate{color:#fff4cf}
+#main-menu .commander-subnav>button[aria-current=page] .commander-tab-plate::before{background:linear-gradient(150deg,#33614c,#102e25 70%)}
+#main-menu .commander-subnav>button:hover .commander-tab-plate{filter:brightness(1.08)}
+#main-menu .commander-tab-plate img{
+ width:clamp(29px,3vw,52px);height:clamp(29px,3vw,52px);flex:none;
+ object-fit:contain;filter:drop-shadow(0 2px 2px #35250d66);
+}
+#main-menu .commander-subnav .chest-ready-count{
+ position:absolute;z-index:1;inset:-5px 4px auto auto;min-width:29px;min-height:29px;
+ box-sizing:border-box;padding:2px 6px;border:2px solid #6e3216;border-radius:999px;
+ background:#ffcd63;color:#431d09;box-shadow:0 1px 4px #29120277;
+ font:800 14px/1 var(--war-sans,system-ui);font-variant-numeric:tabular-nums;
+}
 #main-menu :is(.war-faction-selection .war-faction-tabs,.commander-subnav)>button>.enamel-sign{width:100%;height:auto;object-fit:contain}
 #main-menu :is(.war-faction-selection .war-faction-tabs,.commander-subnav)>button:focus-visible{outline:3px solid #194f65;outline-offset:2px}
 #main-menu .war-home .war-saved-copy h2{font:700 clamp(17px,1.5vw,22px)/1.2 Georgia,serif;text-transform:none;letter-spacing:0;color:#374537}

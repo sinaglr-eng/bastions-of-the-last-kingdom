@@ -12,7 +12,8 @@ export class CommandMoveEffects {
   sync(game){
     if(this.disposed)return;
     const move=game.commandMove;
-    const defenders=move?.active?move.eligibleDefenders:[],walls=move?.active?move.validWalls:[];
+    const defenders=move?.active?move.eligibleDefenders.filter(t=>!move.fixedDefender||t.id===move.defenderId):[];
+    const walls=move?.active?move.validWalls:[];
     const entries=[...defenders.map(t=>({tower:t,role:t.id===move.defenderId?'selected':'defender'})),...walls.map(t=>({tower:t,role:'wall'}))];
     const ids=new Set(entries.map(({tower})=>tower.id));
     for(const [id,mesh]of this.items)if(!ids.has(id)){mesh.removeFromParent();this.items.delete(id);}

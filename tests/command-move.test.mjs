@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Scene,Mesh,BoxGeometry,MeshBasicMaterial,PerspectiveCamera} from 'three';
 import {Game} from '../game/core/game.js';
+import {currentFactionData} from '../game/core/current-data.js';
+import {replayCommands} from '../game/core/run-journal.js';
+import {serializeRun,restoreRun} from '../game/core/run-state.js';
 import {cellKey} from '../game/core/grid.js';
 import {CommandMove} from '../game/core/command-move.js';
 import {CommandMoveEffects} from '../game/render/command-move-effects.js';
@@ -36,6 +39,25 @@ test('selection highlights retained defenders first and then only registered wal
   assert.deepEqual(move.eligibleDefenders,[defender]);assert.deepEqual(move.validWalls,[]);assert.equal(move.select(wall.id),false);
   assert.equal(move.select(defender.id),true);assert.equal(move.defender,defender);assert.equal(move.validWalls.length,4);assert.ok(move.validWalls.every(t=>t.state==='ruin'));assert.equal(move.canTarget(defender.id),false);
   const draft=game.towers.find(t=>t!==defender&&t!==wall);draft.state='draft';assert.equal(move.select(draft.id),false);assert.equal(move.canTarget(draft.id),false);assert.equal(move.defender,defender);
+});
+
+test('Move from an inspected defender starts with the wall destinations and preserves that defender through replay',()=>{
+  const {game,defender,wall}=fixture(currentFactionData('forge'));
+  game.select(defender.id);
+  const before=serializeRun(game),points=game.commandPoints.value;
+  game.journal=[];
+  assert.equal(game.beginMove(defender.id),true);
+  assert.equal(game.commandMove.defender.id,defender.id);
+  assert.ok(game.commandMove.validWalls.some(t=>t.id===wall.id));
+  assert.equal(game.commandPoints.value,points);
+  const restored=restoreRun(game.data,serializeRun(game));
+  assert.equal(restored.commandMove.fixedDefender,true);
+  assert.equal(restored.commandMove.select(defender.id),false);
+  assert.equal(game.selectMove(wall.id),true);
+  const replay=restoreRun(game.data,before);
+  replayCommands(replay,game.journal);
+  assert.deepEqual(replay.towers.map(t=>[t.id,t.x,t.z,t.state]),game.towers.map(t=>[t.id,t.x,t.z,t.state]));
+  assert.equal(replay.commandPoints.value,points-game.commandActions.move.cost);
 });
 
 test('a valid exchange costs once and preserves maze cells, route, identities and defender/wall state',()=>{
@@ -151,7 +173,7 @@ test('actual combat and support systems leave on-map Reserved defenders inactive
 });
 
 test('Reserved defenders retain connected stone foundations and an independent static bookmark pin',()=>{
-  const {game,wall}=fixture();wall.state='reserved';assert.equal(hasWallFoundation(wall),true);const neighbor={id:99,state:'ruin',x:wall.x+1,z:wall.z};assert.equal(wallConnections(wall,[wall,neighbor]),2);assert.equal(wallConnections(neighbor,[wall,neighbor]),8);wall.state='draft';assert.equal(hasWallFoundation(wall),false);assert.equal(wallConnections(neighbor,[wall,neighbor]),0);wall.state='reserved';
+  const {game,wall}=fixture();wall.state='reserved';assert.equal(hasWallFoundation(wall),true);const neighbor={id:99,state:'ruin',x:wall.x+1,z:wall.z};assert.equal(wallConnections(wall,[wall,neighbor]),2);assert.equal(wallConnections(neighbor,[wall,neighbor]),8);wall.state='draft';assert.equal(hasWallFoundation(wall),true);assert.equal(wallConnections(neighbor,[wall,neighbor]),8);wall.state='reserved';
   const scene=new Scene(),effect=new ReservedDefenderEffects(scene),figure=new Mesh(new BoxGeometry(1,2,1),new MeshBasicMaterial({color:'#ffffff'}));figure.position.y=1;const models=new Map([[wall.id,{object:figure}]]),before=structuredClone(wall),color=figure.material.color.getHexString();
   effect.sync(game,models);assert.equal(effect.items.size,1);const pin=effect.items.get(wall.id);assert.equal(pin.userData.towerId,wall.id);assert.equal(pin.userData.inactive,true);assert.equal(pin.userData.height,2);assert.equal(pin.children.length,1);assert.match(pin.children[0].material.map.name,/ui-icons\/pin\.webp$/);assert.equal(pin.position.x,wall.x-18);assert.equal(pin.position.z,wall.z-18);
   const camera=new PerspectiveCamera(38,1,.1,200);camera.position.set(10,40,45);camera.lookAt(0,0,0);effect.update(camera,600);assert.ok(pin.quaternion.equals(camera.quaternion));const pose=pin.matrix.clone();pin.updateMatrix();const stable=pin.matrix.clone();effect.update(camera,600);pin.updateMatrix();assert.deepEqual(pin.matrix.elements,stable.elements);assert.notEqual(pose,stable);

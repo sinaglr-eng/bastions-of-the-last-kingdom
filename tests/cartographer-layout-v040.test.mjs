@@ -77,6 +77,7 @@ function documentFixture(){
 function mainFixture(game,{subscriber=false}={}){
   const dom=documentFixture(),rankPreview=new DefenderRankPreview(),phaseUi=new PhaseUiState();phaseUi.sync(game);
   const context={...dom,game,data,preparedDraftSkill,draftSkillActionsMarkup,cancelDraftSkill,images:{},rankPreview,preparationNavigation:new PreparationRecipeNavigation(),phaseUi,folioLayout:dom.layout,folioRecipeId:null,folioRecipeSelection:null,previewPrevious:null,recipeFocus:null,recipeNavigation:{history:[],index:-1},recipeNavigationVisit,publicRecipe,craftingDockModel,updateCraftingDock,defenderPanelMarkup,DpsMeasurement,dpsMeasurement:new DpsMeasurement(),dpsTracker:new TowerDpsTracker(),icon,endedPhase,panelDetails:new Map(),stampCraftButtons:noop,world:{sync:noop,resize:noop},$:dom.get,tutorial:()=>'<p>Build</p>'};
+  context.arrangeBench=noop;
   const source=[singleLine('syncFolio'),singleLine('cancelRecipePreview'),singleLine('towerPanel'),declaration('renderSidebar'),declaration('renderRecipeBrowser'),singleLine('openRecipePreview')].join('\n');
   const methods=runInNewContext(source+'\n({syncFolio,cancelRecipePreview,renderSidebar,renderRecipeBrowser,openRecipePreview})',context);
   context.render=()=>{methods.renderSidebar();methods.renderRecipeBrowser();methods.syncFolio();};
@@ -109,22 +110,18 @@ test('Potential combinations stays visible without an outer toggle across folio 
   assert.equal(snapshot(game),before);assert.equal(game.rng(),control.rng());
 });
 
-test('one compact attack toggle beside the name runs the real command in both global pause states and disappears after the run',()=>{
-  const game=recipeGame(),control=recipeGame();assert.equal(game.keep(),true);assert.equal(control.keep(),true);assert.equal(game.startCombat(),true);assert.equal(control.startCombat(),true);
-  const view=mainFixture(game),tower=game.selection;
-  Object.assign(view.context,{audio:{unlock:noop},draftCardActivation:{clear:noop},debug:false,codex:noop,warbands:noop,help:noop,sendWave:noop,closeDialog:noop,debugPanel:noop});
-  Object.assign(view.context.world,{maze:{editing:false},doubleTap:{clear:noop}});
-  const handle=runInNewContext(declaration('handleCommand')+'\nhandleCommand',view.context);
-  for(const globalPause of [false,true]){
-    game.paused=globalPause;view.render();
-    let buttons=view.app.querySelectorAll('[data-action="tower-pause"]');assert.equal(buttons.length,1);
-    const button=buttons[0];assert.equal(button.parentNode.className,'defender-name-row');assert.equal(button.attributes['aria-label'],'Pause unit attacks');assert.equal(button.attributes.title,'Pause unit attacks');assert.equal(button.attributes['aria-pressed'],'false');
-    handle({target:button});assert.equal(tower.attackPaused,true);assert.equal(game.paused,globalPause);
-    buttons=view.app.querySelectorAll('[data-action="tower-pause"]');assert.equal(buttons.length,1);assert.equal(buttons[0].attributes['aria-label'],'Resume unit attacks');assert.equal(buttons[0].attributes['aria-pressed'],'true');
-    handle({target:buttons[0]});assert.equal(tower.attackPaused,false);assert.equal(game.paused,globalPause);
+test('the defender inspector leaves orders in the ready bar across combat, pause and run end',()=>{
+  const game=recipeGame();assert.ok(game.keep());
+  const view=mainFixture(game);const tower=game.selection;
+  for(const phase of ['ready','combat','won','lost']){
+    game.phase=phase;
+    for(const paused of [false,true]){
+      game.paused=paused;view.render();
+      assert.equal(view.body.querySelector('[data-action="tower-pause"]'),null);
+      assert.equal(view.body.querySelector('#targeting'),null);
+      assert.equal(game.selected,tower.id);
+    }
   }
-  for(const phase of ['won','lost']){game.phase=phase;view.render();assert.equal(view.app.querySelector('[data-action="tower-pause"]'),null);}
-  assert.equal(game.rng(),control.rng());
 });
 
 test('production responsive folio tabs switch the shared panes without changing real selection, rank, action nodes or RNG',()=>{
@@ -236,7 +233,7 @@ test('actual main combine subscriber replaces recipe receipts with the new defen
     const view=mainFixture(game,{subscriber:true}),pin=game.pinned;view.rankPreview.select(anchor,6,data);view.openRecipePreview(ranger.id);assert.equal(view.context.recipeFocus,ranger.id);assert.equal(game.previewRecipeId,null);
     if(action==='craft'){assert.equal(craftRecipeFromDock(game,ranger.id,id,craftRecipeKey(game,ranger.id,id)),true);}
     else assert.equal(mergeTowerFromBadge(game,id,mergeTowerKey(game,id)),true);
-    assert.equal(game.phase,'ready');assert.equal(game.selection,anchor);assert.equal(anchor.id,id);assert.deepEqual([anchor.x,anchor.z],position);assert.equal(game.pinned,pin);assert.equal(view.context.recipeFocus,null);assert.equal(view.context.previewPrevious,null);assert.equal(game.previewRecipeId,null);assert.equal(view.phaseUi.inspectorOpen,false,'A completed combination leaves the battlefield clear.');assert.equal(view.folio.hidden,true);assert.equal(view.get('folio-preview').innerHTML,'');assert.ok(view.body.innerHTML.includes(`<h2 class="tower-name">${data.towers[anchor.family].name}</h2>`));
+    assert.equal(game.phase,'ready');assert.equal(game.selection,anchor);assert.equal(anchor.id,id);assert.deepEqual([anchor.x,anchor.z],position);assert.equal(game.pinned,pin);assert.equal(view.context.recipeFocus,null);assert.equal(view.context.previewPrevious,null);assert.equal(game.previewRecipeId,null);assert.equal(view.phaseUi.inspectorOpen,action==='merge','A keeper chosen from the draft remains visible in the inspector.');assert.equal(view.folio.hidden,true);assert.equal(view.get('folio-preview').innerHTML,'');assert.ok(view.body.innerHTML.includes(`<h2 class="tower-name">${data.towers[anchor.family].name}</h2>`));
     if(action==='craft'){assert.equal(anchor.family,ranger.id);assert.equal(anchor.tier,1);}else{assert.equal(anchor.family,'archer');assert.equal(anchor.tier,6);}
     const result=snapshot(game);game.select(id);assert.equal(view.phaseUi.inspectorOpen,true,'Explicitly selecting the result opens its details.');assert.equal(view.phaseUi.view,'unit');assert.equal(snapshot(game),result);
   }
@@ -262,11 +259,11 @@ test('a new actual selection starts a fresh cancel snapshot instead of inheritin
   view.rankPreview.select(second,6,data);view.render();const before=snapshot(view.game);view.openRecipePreview(ranger.id);view.cancelRecipePreview();assert.equal(view.game.selection,second);assert.equal(view.rankPreview.view(second,data).tier,6);assert.equal(snapshot(view.game),before);
 });
 
-test('production sidebar restores focus to portaled Keep/Merge/downgrade and retained Move after actual replacement',()=>{
+test('production sidebar restores focus to portaled Keep/Merge/downgrade after replacement and leaves Move out of the next draft',()=>{
   const game=place(new Game(data,{seed:904}),Array.from({length:5},()=>({family:'archer',tier:2})));game.economy.gold=500;const view=mainFixture(game);
   for(const action of ['keep-draw','merge','downgrade']){const old=view.get('folio-actions').querySelector(`[data-action="${action}"]`);assert.ok(old?.id);old.focus();view.body.scrollTop=137;view.render();const current=view.get('folio-actions').querySelector(`[data-action="${action}"]`);assert.notEqual(current,old);assert.equal(old.isConnected,false);assert.equal(view.document.activeElement,current,action);assert.equal(view.body.scrollTop,137);}
   const recipeRow=view.get('folio-recipes').querySelectorAll('[data-action="folio-recipe"]').at(-1),rowId=recipeRow.id;recipeRow.focus();view.render();assert.equal(recipeRow.isConnected,false);assert.equal(view.document.activeElement,view.get(rowId),'A portaled nonfirst recipe row keeps its own identity and focus');
-  assert.equal(game.keep(),true);assert.equal(game.startCombat(),true);game.completeWave();const kept=game.towers.find(tower=>tower.state==='active');game.select(kept.id);const move=view.get('folio-actions').querySelector('[data-action="move"]');assert.ok(move?.id);move.focus();view.render();assert.equal(view.document.activeElement,view.get('folio-actions').querySelector('[data-action="move"]'));
+  assert.equal(game.keep(),true);assert.equal(game.startCombat(),true);game.completeWave();const kept=game.towers.find(tower=>tower.state==='active');game.select(kept.id);assert.equal(view.get('folio-actions').querySelector('[data-action="move"]'),null);
 });
 
 test('actual draft renderer removes Ready/Combat history controls and production 1–5 keys act only in Build/Select',()=>{
@@ -275,7 +272,7 @@ test('actual draft renderer removes Ready/Combat history controls and production
   const from=main.indexOf('function activateDraw('),to=main.indexOf("app.addEventListener('pointerdown'",from);assert.ok(from>=0&&to>from);const activateSource=main.slice(from,to);
   for(const phase of ['build','select','ready','combat']){
     const game=create(phase),control=create(phase),dom=documentFixture();for(const id of ['draft','compact-draft-actions','folio-command-actions','folio-create-actions','dialog'])dom.app.append(new dom.Element(id==='dialog'?'dialog':'div',{id}));
-    const world={keys:new Set(),maze:{editing:false},sync:noop},audio={unlock:noop},callbacks=new Map(),context={game,data,app:dom.app,preparedDraftSkill,draftSkillActionsMarkup,cancelDraftSkill,applyPreparedDraftSkill,images:{},world,audio,$:dom.get,document:dom.document,window:{addEventListener:(type,callback)=>callbacks.set(type,callback)},phaseUi:new PhaseUiState(),rankPreview:new DefenderRankPreview(),mode:50,intelligenceKey:null,draftCardsMarkup,commandPointsMarkup,actualAvailableRecipeActionsMarkup,icon,render:noop,draftCardActivation:new DraftCardActivation()};
+    const world={keys:new Set(),maze:{editing:false},sync:noop},audio={unlock:noop},callbacks=new Map(),context={arrangeBench:noop,game,data,app:dom.app,preparedDraftSkill,draftSkillActionsMarkup,cancelDraftSkill,applyPreparedDraftSkill,images:{},world,audio,$:dom.get,document:dom.document,window:{addEventListener:(type,callback)=>callbacks.set(type,callback)},phaseUi:new PhaseUiState(),rankPreview:new DefenderRankPreview(),mode:50,intelligenceKey:null,draftCardsMarkup,commandPointsMarkup,actualAvailableRecipeActionsMarkup,icon,render:noop,draftCardActivation:new DraftCardActivation()};
     const methods=runInNewContext(declaration('renderDraft')+'\n'+activateSource+'\n'+keyboard+'\n({renderDraft,activateDraw})',context),input=new DraftCardPointerInput({activate:(index,event)=>methods.activateDraw(index,event)});let queries=0;
     dom.document.querySelector=selector=>{queries++;const index=selector.match(/data-index="(\d+)"/)?.[1],card=dom.get('draft').querySelectorAll('[data-action="draw"]').find(card=>card.dataset.index===index);if(card)card.click=()=>input.click(game,{target:card,detail:0});return card;};
     const before=snapshot(game);methods.renderDraft();assert.equal(snapshot(game),before,'Rendering '+phase+' cannot mutate Game');
@@ -289,9 +286,13 @@ test('actual draft renderer removes Ready/Combat history controls and production
   }
 });
 
-test('production map tools keep Suggested maze separate from the Start action, which remains exclusive to Ready',()=>{
-  const commandDock=main.match(/<div class="command-dock"[^\n]+/)[0],mapTools=main.match(/<details class="map-tools"[^\n]+/)[0];
-  assert.doesNotMatch(commandDock,/data-action="maze"|Maze plans/);assert.match(mapTools,/data-action="maze"[^>]+aria-label="Suggested maze"/);
+test('Settings starts with Maze plans while the Start action remains exclusive to Ready',()=>{
+  const commandDock=main.match(/<div class="command-dock"[^\n]+/)[0],mapSettings=main.match(/<div class="map-settings"[^>]*>(.*?)<\/div>/)[1];
+  assert.doesNotMatch(commandDock,/data-action="maze"|Maze plans/);
+  assert.deepEqual([...mapSettings.matchAll(/data-action="([^"]+)"/g)].map(match=>match[1]),['maze','path','grid','ranges','camera']);
+  for(const [name,enabled]of [['path',true],['grid',true],['ranges',false]]){
+    assert.match(mapSettings,new RegExp('data-action="'+name+'" role="switch" aria-checked="'+enabled+'"'));
+  }
   for(const phase of ['build','select','ready','combat']){
     const game=new Game(data,{seed:906});if(phase!=='build')place(game,Array.from({length:5},()=>({family:'archer',tier:2})));if(['ready','combat'].includes(phase))assert.equal(game.keep(),true);if(phase==='combat')assert.equal(game.startCombat(),true);
     const dom=documentFixture(),map=new dom.Element('div',{id:'map-start'}),start=new dom.Element('button',{id:'start-wave'});dom.app.append(map);map.append(start);
@@ -305,7 +306,7 @@ test('production rank command removes a legal Lady Claire Create action for prev
   const create=()=>{const game=new Game(data,{seed:9402});game.economy.xp=100000;return place(game,[...recipe.ingredients,{family:'archer',tier:1},{family:'cleric',tier:1}]);};
   const game=create(),control=create(),view=mainFixture(game),tower=game.selection;assert.equal(tower.tier,5);assert.ok(game.availableRecipes(tower).some(candidate=>candidate.id===recipe.id));
   for(const id of ['draft','compact-draft-actions','folio-command-actions','folio-create-actions'])view.folio.append(new view.Element('div',{id}));
-  Object.assign(view.context,{actualAvailableRecipeActionsMarkup,draftCardsMarkup,commandPointsMarkup,mode:50,intelligenceKey:null,audio:{unlock:noop},draftCardActivation:{clear:noop},debug:false,codex:noop,warbands:noop,help:noop,sendWave:noop,closeDialog:noop,debugPanel:noop});
+  Object.assign(view.context,{arrangeBench:noop,actualAvailableRecipeActionsMarkup,draftCardsMarkup,commandPointsMarkup,mode:50,intelligenceKey:null,audio:{unlock:noop},draftCardActivation:{clear:noop},debug:false,codex:noop,warbands:noop,help:noop,sendWave:noop,closeDialog:noop,debugPanel:noop});
   Object.assign(view.context.world,{maze:{editing:false},doubleTap:{clear:noop}});
   const commands=runInNewContext(declaration('renderDraft')+'\n'+declaration('handleCommand')+'\n({renderDraft,handleCommand})',view.context);
   commands.renderDraft();

@@ -19,7 +19,7 @@ export function electricPathSegments(from,to,{seed=0,clock=0,motion=true}={}){
 export function electricRadius(from,to,camera=null,viewportHeight=720){
   const middle=from.clone().add(to).multiplyScalar(.5),height=Math.max(1,viewportHeight||720);
   const pixel=camera?.isPerspectiveCamera?2*middle.distanceTo(camera.position)*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/height:camera?.isOrthographicCamera?(camera.top-camera.bottom)/Math.max(.001,camera.zoom)/height:.035;
-  return Math.max(.022,Math.min(.14,pixel*.72));
+  return Math.max(.030,Math.min(.17,pixel));
 }
 
 /** Typed, bounded instancing keeps actual weapon shapes during busy waves. */
@@ -47,12 +47,19 @@ export class CombatPathBatch{
     for(const packet of this.records){
       const {from,to,color='#e6dfc8',kind='arrow',motion=true,clock=0,seed=0,progress=0}=packet,delta=to.clone().sub(from),direction=delta.clone().normalize();
       const lightning=['lightning','stormSpear'].includes(kind);
+      if(lightning||packet.style?.element==='lightning'&&delta.lengthSq()>1e-8){
+        const start=lightning?from:to.clone().addScaledVector(direction,-Math.min(.65,delta.length()));
+        const r=electricRadius(start,to,camera,height),pulse=electricPulse(progress,motion),electric=electricPathSegments(start,to,{seed,clock,motion}),coronaColor=new THREE.Color(color);
+        if(coronaColor.b>coronaColor.r*.9)coronaColor.lerp(new THREE.Color('#268fe8'),.55);
+        const coreColor=new THREE.Color('#f4fdff').multiplyScalar(pulse);
+        for(const [a,b] of electric.segments){segment('corona',a,b,r*2.8,coronaColor);segment('core',a,b,r*.84,coreColor);}
+      }
       if(kind==='fire-splash'){
         const reach=Math.max(.01,packet.radius||0)*(motion?.24+.76*Math.sin(Math.min(1,progress*1.8)*Math.PI*.5):.75),fade=Math.max(0,1-progress),tint=new THREE.Color('#ff8d27').multiplyScalar(.6+.4*fade);
         if(packet.eruption!==false)for(let i=0;i<6;i++){const a=i*Math.PI/3,end=to.clone().add(new THREE.Vector3(Math.cos(a)*reach,.12,Math.sin(a)*reach));segment('corona',to,end,Math.max(.025,reach*.10),tint);segment('core',to,to.clone().lerp(end,.56),Math.max(.012,reach*.035),new THREE.Color('#ffd68a').multiplyScalar(.65+.35*fade));}
         for(const at of packet.victims||[])body(at,.075*fade,'#ffab4f',new THREE.Vector3(.7,1.6,.7));continue;
       }
-      if(lightning){const r=electricRadius(from,to,camera,height),pulse=electricPulse(progress,motion),electric=electricPathSegments(from,to,{seed,clock,motion}),coronaColor=new THREE.Color(color);if(coronaColor.b>coronaColor.r*.9)coronaColor.lerp(new THREE.Color('#268fe8'),.55);for(const[a,b]of electric.segments){segment('corona',a,b,r*3.0,coronaColor);segment('core',a,b,r*.68,new THREE.Color('#f4fdff').multiplyScalar(pulse));}continue;}
+      if(lightning)continue;
       if(packet.ricochet||kind==='frost'&&packet.link){
         segment('shafts',from,to,.009,color);
       }
@@ -69,7 +76,6 @@ export class CombatPathBatch{
         if(!['bullet','bulletRapid'].includes(kind))draw.heads.push({a:to.clone().addScaledVector(direction,-.06),b:to.clone().addScaledVector(direction,.05),r:kind==='shell'?.07:kind==='siege'?.08:.045,color:kind==='venomArrow'?color:'#c7ced0'});
         if(['arrow','venomArrow','siege'].includes(kind)){const side=new THREE.Vector3(direction.z,0,-direction.x).normalize().multiplyScalar(kind==='siege'?.075:.045),tail=start.clone().lerp(to,.16);segment('shafts',tail.clone().sub(side),tail.clone().add(side),.010,'#dedecf');}
         if(['bullet','bulletRapid'].includes(kind))segment('core',start,to,.014,color);
-        if(packet.style?.element==='lightning'){const electric=electricPathSegments(start,to,{seed,clock,motion});for(const[a,b]of electric.segments){segment('corona',a,b,.045,color);segment('core',a,b,.012,'#f4fdff');}}
         continue;
       }
       if(['grenade','cannon','stone','forge'].includes(kind)){body(to,kind==='cannon'?.145:kind==='stone'?.17:.10,kind==='cannon'?'#59636b':kind==='stone'?'#929286':kind==='grenade'?'#394247':'#6a7478');if(kind==='grenade')segment('shafts',to.clone().add(new THREE.Vector3(0,.11,0)),to.clone().add(new THREE.Vector3(.015,.21,0)),.012,'#d1b77b');if(kind==='forge')segment('core',to.clone().add(new THREE.Vector3(0,-.07,-.07)),to.clone().add(new THREE.Vector3(0,.07,.07)),.012,'#ffad52');continue;}

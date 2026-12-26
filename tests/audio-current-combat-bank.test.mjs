@@ -19,11 +19,14 @@ class AudioNode{constructor(kind){this.kind=kind;this.gain=new Param();this.play
 class Context{constructor(){this.state='running';this.currentTime=0;this.sampleRate=8;this.destination={};this.nodes=[];}node(kind){const n=new AudioNode(kind);this.nodes.push(n);return n;}createGain(){return this.node('gain');}createBufferSource(){return this.node('source');}createOscillator(){return this.node('oscillator');}createBiquadFilter(){return this.node('filter');}createBuffer(c,n){return {getChannelData:()=>new Float32Array(n)};}decodeAudioData(bytes){return Promise.resolve({id:new Uint8Array(bytes)[0],duration:1,sampleRate:44100,numberOfChannels:1,length:44100});}close(){return Promise.resolve();}}
 function harness({fetchAudio}={}){let time=0;const context=new Context(),ids=new Map([...bank.effects].map(([id,clip],i)=>[clip.url,i+1])),requests=[];const audio=new AudioManager(false,{now:()=>time,contextFactory:()=>context,fetchAudio:fetchAudio||(async url=>{requests.push(url);return {ok:true,arrayBuffer:async()=>new Uint8Array([ids.get(url)]).buffer};})});audio.context=context;audio.recordedEffects=new Map(bank.effects);audio.recordedDefenders=new Map(bank.defenders);audio.syncGameState({phase:'combat'});return {audio,context,requests,advance:n=>time+=n,played:()=>context.nodes.filter(n=>n.started&&n.buffer),idFor:id=>ids.get(bank.effects.get(id).url)};}
 
-test('the current combat bank retains every original recording and adds fifteen exact selected source copies',()=>{
-  assert.equal(RECORDED_ATTACK_TYPES.size,15);assert.equal(raw.effects.length,30);assert.equal(raw.music.length,6);assert.deepEqual(raw.effects.slice(0,15),legacy.effects);assert.deepEqual(raw.music,legacy.music);assert.equal(raw.revision,CURRENT_ATTACK_REVISION);assert.ok(CURRENT_ATTACK_CATALOGUE.endsWith(CURRENT_ATTACK_REVISION));
+test('the current combat bank retains every original recording and adds fifteen approved attack clips plus six approved studio music tracks',()=>{
+  assert.equal(RECORDED_ATTACK_TYPES.size,15);assert.equal(raw.effects.length,30);assert.equal(raw.music.length,12);assert.deepEqual(raw.effects.slice(0,15),legacy.effects);assert.deepEqual(raw.music.slice(0,6),legacy.music);assert.equal(raw.revision,CURRENT_ATTACK_REVISION);assert.ok(CURRENT_ATTACK_CATALOGUE.endsWith(CURRENT_ATTACK_REVISION));
+  const studioMusic=raw.music.slice(6);assert.equal(studioMusic.length,6);
+  assert.deepEqual(studioMusic.map(t=>t.phase),['menu','menu','build','build','battle','battle']);
+  for(const track of studioMusic){const bytes=readFileSync(new URL('../public/assets/audio/combat-effects-current/'+track.url,import.meta.url));assert.equal(sha(bytes),track.sha256);assert.equal(bytes.length,track.bytes);assert.equal(track.approved,true);assert.equal(track.status,'approved');}
   const selected=read('output/implementation/combat-effects-current/audio/selected-clips.json');assert.deepEqual(new Set(selected.clips.map(c=>c.id)),new Set(NEW_COMBAT_EFFECT_IDS));
-  for(const clip of selected.clips){const entry=raw.effects.find(c=>c.id===clip.id),bytes=readFileSync(new URL('../public/assets/audio/combat-effects-current/'+entry.url,import.meta.url));assert.equal(sha(bytes),clip.sha256);assert.equal(bytes.length,clip.bytes);assert.equal(entry.gain,clip.gain);assert.equal(entry.prompt,clip.prompt);assert.equal(entry.approved,false);assert.equal(entry.status,'generated');assert.ok(entry.gain>0&&entry.gain<=16);}
-  assert.equal(raw.effects.find(c=>c.id==='war_drum').gain,16,'The quiet measured drum is mixed without rewriting its source MP3');
+  for(const clip of selected.clips){const entry=raw.effects.find(c=>c.id===clip.id),bytes=readFileSync(new URL('../public/assets/audio/combat-effects-current/'+entry.url,import.meta.url));assert.equal(sha(bytes),clip.sha256);assert.equal(bytes.length,clip.bytes);assert.equal(entry.gain,clip.gain);assert.equal(entry.prompt,clip.prompt);assert.equal(entry.approved,true);assert.equal(entry.status,'approved');assert.ok(entry.gain>0&&entry.gain<=16);}
+  assert.equal(raw.effects.find(c=>c.id==='war_drum').gain,1,'The mastered war drum is normalized to unity mix gain');
 });
 
 test('all 258 live faction/rank weapon contracts have declared cues and native source URLs resolve under every deployment base',()=>{
@@ -36,7 +39,7 @@ test('all 258 live faction/rank weapon contracts have declared cues and native s
 
 test('current native release and artillery impact select distinct recordings with their intended channels and clip gain',async()=>{
   const h=harness();try{await h.audio.play('shot',shot('dw_musketeer'));assert.equal(h.played().at(-1).buffer.id,h.idFor('musket'));await h.audio.play('impact',shot('dw_cinderhowitzer'));assert.equal(h.played().at(-1).buffer.id,h.idFor('explosive_impact'));const impact=[...h.audio.voices].at(-1);assert.equal(impact.gain.gain.value,h.audio.channels.Impacts*bank.effects.get('explosive_impact').gain);
-    await h.audio.play('shot',shot('dw_boarstandard'));const drum=[...h.audio.voices].at(-1);assert.equal(drum.gain.gain.value,h.audio.channels.Attacks*16);assert.equal(drum.gain.connected,h.audio.soundsMaster);h.audio.setCategoryVolume('sounds',0);assert.equal(h.audio.soundsMaster.gain.value,0);assert.equal(drum.gain.gain.value,h.audio.channels.Attacks*16);assert.equal(drum.source.playbackRate.value,1);
+    await h.audio.play('shot',shot('dw_boarstandard'));const drum=[...h.audio.voices].at(-1);const drumGain=bank.effects.get('war_drum').gain;assert.equal(drum.gain.gain.value,h.audio.channels.Attacks*drumGain);assert.equal(drum.gain.connected,h.audio.soundsMaster);h.audio.setCategoryVolume('sounds',0);assert.equal(h.audio.soundsMaster.gain.value,0);assert.equal(drum.gain.gain.value,h.audio.channels.Attacks*drumGain);assert.equal(drum.source.playbackRate.value,1);
   }finally{h.audio.dispose();}
 });
 
@@ -55,9 +58,9 @@ test('native chain cues use actual owner/effect and muted, hidden, stale or paus
   for(const change of [h=>h.audio.syncGameState({phase:'combat',paused:true}),h=>h.audio.resetRun(),h=>{h.audio.muted=true;},h=>h.advance(251),h=>h.audio.dispose()]){let release;const gate=new Promise(resolve=>release=resolve),h=harness({fetchAudio:()=>gate});const playing=h.audio.play('shot',shot('dw_musketeer'));change(h);release({ok:true,arrayBuffer:async()=>new Uint8Array([1]).buffer});assert.equal(await playing,false);assert.equal(h.played().length,0);h.audio.dispose();}
 });
 
-test('explicit current bank review requires all thirty effects plus six music and leaves legacy defaults strict',async()=>{
+test('explicit current bank review requires all thirty effects plus twelve music and leaves legacy defaults strict',async()=>{
   const buffer={duration:1,sampleRate:44100,numberOfChannels:1,length:44100},audio={recordedEffects:bank.effects,music:{tracks:bank.music,cache:new Map(),reviewBuffer:async()=>buffer},context:{state:'running'},preloadRecordedEffects:async()=>Array(30).fill(buffer)};
-  const current=await recordedAudioBankReview(audio,CURRENT_ATTACK_REVIEW);assert.equal(current.status,'passed');assert.equal(current.expected,36);assert.equal(current.decoded,36);assert.equal(current.revision,CURRENT_ATTACK_REVISION);assert.equal((await recordedAudioBankReview(audio)).status,'failed');
+  const current=await recordedAudioBankReview(audio,CURRENT_ATTACK_REVIEW);assert.equal(current.status,'passed');assert.equal(current.expected,42);assert.equal(current.decoded,42);assert.equal(current.revision,CURRENT_ATTACK_REVISION);assert.equal((await recordedAudioBankReview(audio)).status,'failed');
   audio.recordedEffects=new Map([...bank.effects].slice(0,15));audio.preloadRecordedEffects=async()=>Array(15).fill(buffer);assert.equal((await recordedAudioBankReview(audio,CURRENT_ATTACK_REVIEW)).status,'failed');
   for(const options of [{revision:''},{expectedEffects:0},{expectedMusic:NaN}])await assert.rejects(()=>recordedAudioBankReview(audio,options),TypeError);
 });

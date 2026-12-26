@@ -153,8 +153,8 @@ test('a held Pause or Speed command cannot reverse a newer keyboard action befor
 
 test('a held unit Pause cannot reverse an actual unit pause changed after the press',()=>{
   const view=fixture();view.down(view.start);view.up(view.start);const keeper=view.game.towers.find(t=>t.state==='active');view.game.select(keeper.id);
-  const original=view.nodes.get('side-body').querySelectorAll('[data-action]').find(button=>button.dataset.action==='tower-pause');assert.ok(original);view.down(original,2);
-  assert.equal(view.game.setTowerAttackPaused(keeper.id,true),true);const replacement=view.nodes.get('side-body').querySelectorAll('[data-action]').find(button=>button.dataset.action==='tower-pause');view.hit(replacement);view.up(view.canvas,2);
+  const original=view.button('tower-pause');view.app.append(original);view.down(original,2);
+  assert.equal(view.game.setTowerAttackPaused(keeper.id,true),true);const replacement=view.button('tower-pause');view.app.append(replacement);view.hit(replacement);view.up(view.canvas,2);
   assert.equal(keeper.attackPaused,true,'The old press cannot resume a newer actual pause');assert.equal(view.click(replacement).immediateStopped,true);
 });
 

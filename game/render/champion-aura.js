@@ -117,8 +117,11 @@ export function createChampionAura(family,{phase=0}={}){
 
 export function attachChampionAura(actor,family,options={}){
   const aura=createChampionAura(family,options);if(!aura)return null;
-  const presentation=actor.userData.factionAttackEntry?.factionId==='forge'||family==='el_baby_fire_dragon'?(actor.userData.defenderPresentationScale||1):1;
-  aura.scale.setScalar(1/presentation);actor.add(aura);return aura;
+  const scale=actor.getWorldScale(new THREE.Vector3()),radius=aura.userData.tier.radius;
+  // World tiles are one unit wide. Budget the widest part of the effect for
+  // a .92-unit footprint, independently of how large the unit is rendered.
+  aura.scale.set(.46/(radius*Math.abs(scale.x)),1/Math.abs(scale.y),.46/(radius*Math.abs(scale.z)));
+  actor.add(aura);return aura;
 }
 
 export function animateChampionAura(aura,time,{reducedMotion=false}={}){

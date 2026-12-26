@@ -54,7 +54,7 @@ test('every basic rank and champion shows all engine-derived abilities once, wit
       assert.deepEqual(mainEffects(html),expected,`${family} rank ${tier} has a complete bottom ability list`);
       assert.equal((html.match(/class="tower-effects/g)||[]).length,1);assert.doesNotMatch(html,/data-detail-key="abilities"|rank-comparison-stats|concise-effects/);
       assert.ok(html.indexOf('folio-effects')>html.indexOf('folio-metrics'));assert.ok(html.indexOf('folio-metrics')<html.indexOf('folio-recipes'));
-      assert.ok(html.indexOf('class="defender-core"')<html.indexOf('id="targeting"'));
+      assert.doesNotMatch(html,/id="targeting"/);
       const actual=tier===tower.tier,effective=actual?combatTowerStats(tower,game.towers,data):{stats,bonuses:{haste:1}};
       assert.ok(core(html).includes(`Direct DPS</span><strong>${formatTowerNumber(baseAttackDps(effective.stats)*effective.bonuses.haste)}</strong>`));
       assert.ok(core(html).includes(`Range</span><strong>${formatTowerNumber(effective.stats.range)}</strong>`));
@@ -81,9 +81,9 @@ test('previewing VI leaves actual rank I Keep/Merge keys, legal result and stale
 test('targeting, current support, measured peak and MVP belong to the actual unit after previewing another rank',()=>{
   const game=candidates(),tower=game.selection;game.keep();game.mvp.setLevel(tower,7);tower.priority='last';tower.attackPaused=true;
   const preview=new DefenderRankPreview();preview.select(tower,2,data);const before=snapshot(game),html=defenderPanelMarkup(game,tower,{rankPreview:preview,peak:{dps:123}});
-  assert.match(html,/<option value="last" selected>Last/);assert.match(html,/data-action="tower-pause" aria-pressed="true"/);assert.match(html,/MVP Level: 7 \/ 10/);
+  assert.doesNotMatch(html,/id="targeting"|data-action="tower-pause"/);assert.equal(tower.priority,'last');assert.equal(tower.attackPaused,true);assert.match(html,/MVP Level: 7 \/ 10/);
   assert.ok(html.includes(mvpDetailsMarkup(tower).replace(/<button[\s\S]*?<\/button>/,'')));assert.ok(html.includes(selectedSupportMarkup(tower,game.towers,data,{combat:game.combat,phase:game.phase})));
-  assert.match(html,/Measured peak · Actual rank I · 123 DPS/);assert.ok(html.indexOf('class="defender-core"')<html.indexOf('id="targeting"'));assert.ok(html.indexOf('class="mvp-details"')<html.indexOf('class="selected-support"'));assert.ok(html.indexOf('class="selected-support"')<html.indexOf('class="defender-core"'));assert.doesNotMatch(html,/data-detail-key="mvp"|<summary>MVP/);
+  assert.match(html,/Measured peak · Actual rank I · 123 DPS/);assert.doesNotMatch(html,/id="targeting"/);assert.ok(html.indexOf('class="defender-core"')<html.indexOf('class="mvp-details"'));assert.ok(html.indexOf('class="mvp-details"')<html.indexOf('class="selected-support"'));assert.doesNotMatch(html,/data-detail-key="mvp"|<summary>MVP/);
   assert.equal(snapshot(game),before);
   game.phase='lost';const ended=defenderPanelMarkup(game,tower,{rankPreview:preview});assert.match(ended,/Read-only defender inspection/);assert.doesNotMatch(ended,/data-action="(?:keep-draw|merge|downgrade|tower-pause)"|id="targeting"/);
 });

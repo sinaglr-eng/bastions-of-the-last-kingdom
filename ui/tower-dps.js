@@ -1,6 +1,7 @@
 import {towerStats} from '../game/core/math.js';
 import {rankLabel} from '../game/core/recipes.js';
 import {mvpLevel} from '../game/core/mvp.js';
+import {formatTowerNumber} from './grimoire.js';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=value=>value.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -16,7 +17,9 @@ function dpsParts(rows,data,images,{phase='build',paused=false,wave=null,measure
   const summary=`<span class="tower-dps-heading"><span>Σ Peak DPS</span><strong class="tower-dps-summary-score" title="Sum of individual defender peak DPS this wave">${score}</strong><span class="tower-dps-summary-context" title="${context}${phase==='combat'&&paused?' · Paused':''}">${wave?`· W${wave}`:''}</span></span>`;
   const body=`<h2 title="Sum of individual defender peak DPS this wave">Sum peak DPS</h2>${rows.length?`<ol class="tower-dps-list" aria-label="Defenders ordered by peak actual DPS this wave">${rows.map((row,index)=>{
     const stats=towerStats(row,data),name=stats.name,rank=rankLabel(row.tier),portrait=images[`${row.family}:${row.tier}`]||(stats.advanced?images[row.family]:null);
-    return `<li><button type="button" data-action="tower-dps-select" data-id="${row.id}" data-overlay-focus="${row.id}"${row.selectable===false?' disabled':''} aria-label="${row.archived?'Measured':'Select'} ${escape(name)}, rank ${rank}, defender ${row.id}, MVP ${mvpLevel(row)}, ${number(row.dps)} peak DPS${row.archived?'; combined or removed after this wave':' this wave'}"><span class="tower-dps-position" aria-hidden="true">${index+1}</span>${portrait?`<img src="${escape(portrait)}" alt="">`:'<span class="tower-dps-portrait-unavailable" aria-hidden="true"></span>'}<span class="tower-dps-name"><strong>${escape(name)}</strong><small>#${row.id} · ${stats.advanced?'Champion':`Rank ${rank}`} · MVP ${mvpLevel(row)}${row.archived?' · Combined / removed':''}</small></span><strong class="tower-dps-value">${number(row.dps)}</strong><span class="tower-dps-bar" aria-hidden="true" style="width:${highest?row.dps/highest*100:0}%"></span></button></li>`;
+    const hit=Number.isFinite(row.hitDamage)?formatTowerNumber(row.hitDamage):null;
+    const hitLine=hit===null?'':`<small class="tower-dps-hit" title="Direct attack damage before enemy defenses">Damage / hit <b>${hit}</b></small>`;
+    return `<li><button type="button" data-action="tower-dps-select" data-id="${row.id}" data-overlay-focus="${row.id}"${row.selectable===false?' disabled':''} aria-label="${row.archived?'Measured':'Select'} ${escape(name)}, rank ${rank}, defender ${row.id}, MVP ${mvpLevel(row)}, ${number(row.dps)} peak DPS${row.archived?'; combined or removed after this wave':' this wave'}${hit===null?'':', damage per hit '+hit}"><span class="tower-dps-position" aria-hidden="true">${index+1}</span>${portrait?`<img src="${escape(portrait)}" alt="">`:'<span class="tower-dps-portrait-unavailable" aria-hidden="true"></span>'}<span class="tower-dps-name"><strong>${escape(name)}</strong><small>#${row.id} · ${stats.advanced?'Champion':`Rank ${rank}`} · MVP ${mvpLevel(row)}${row.archived?' · Combined / removed':''}</small></span><strong class="tower-dps-value">${number(row.dps)}</strong>${hitLine}<span class="tower-dps-bar" aria-hidden="true" style="width:${highest?row.dps/highest*100:0}%"></span></button></li>`;
   }).join('')}</ol>`:`<p class="tower-dps-empty">${measured?'No defender damage recorded.':'Not measured yet'}</p>`}`;
   return {summary,body,kind:'tower-dps',summaryLabel:`Peak DPS ${score}; ${context}; sum of individual defender peaks`,bodyLabel:'Peak DPS list',scrollSelector:'.tower-dps-list',open:true};
 }

@@ -6,6 +6,17 @@ import {factionPrimaryBonuses} from '../game/core/faction-combat.js';
 import {artifactDefenderNotesMarkup} from './artifact-defender-notes.js';
 import {artifactEffects} from '../game/core/artifact-combat.js';
 
+const damageModifiers=(game,gear,live)=>[
+  ['artifact-damage','Artifacts · own damage',1+(gear.damage||0)],
+  ['commander-damage','Blood Wrath',live?game.general?.multiplier('blood-wrath')||1:1],
+];
+
+export function defenderHitDamage(game,tower){
+  const {stats}=combatTowerStats(tower,game.towers,game.data);
+  if(stats.continuousAttack||!(stats.damage>0))return null;
+  return damageModifiers(game,artifactEffects(game),true).reduce((damage,[,,factor])=>damage*factor,stats.damage);
+}
+
 // Inspection only. Damage comes from the combat engine; the support display
 // supplies the same current attack-clock penalties used by CombatManager.
 // A draft candidate or a hypothetical rank must never inherit live bonuses.
@@ -41,7 +52,7 @@ export function defenderEffectiveStats(game,tower,{data=game.data,view=tower}={}
   const nativeDamage=combat.stats.damage||0,nativeDelta=nativeDamage-damageBase-damageParts.reduce((sum,part)=>sum+part.value,0);
   if(Math.abs(nativeDelta)>1e-9)damageParts.push({key:'native-ability',label:'Native attack abilities',value:nativeDelta});
   let damage=nativeDamage;
-  for(const[key,label,factor]of [['artifact-damage','Artifacts · own damage',1+(gear.damage||0)],['commander-damage','Blood Wrath',live?game.general?.multiplier('blood-wrath')||1:1]])if(factor!==1){damageParts.push({key,label,value:damage*(factor-1)});dpsParts.push({key,label,value:dps*(factor-1)});damage*=factor;dps*=factor;}
+  for(const[key,label,factor]of damageModifiers(game,gear,live))if(factor!==1){damageParts.push({key,label,value:damage*(factor-1)});dpsParts.push({key,label,value:dps*(factor-1)});damage*=factor;dps*=factor;}
   const nativeRange=live?factionPrimaryBonuses(base,tower,game.towers).range:base.range,rangeApplies=!!(base.damage>0||base.continuousAttack),artifactRange=rangeApplies&&(gear.range||gear.rangeTiles)?Math.max(.5,nativeRange*(1+(gear.range||0))+(gear.rangeTiles||0))-nativeRange:0;
   const rangeBonus=combat.stats.range-base.range,commanderRange=combat.bonuses.commanderRange||0,auraRange=combat.stats.damage>0||combat.stats.continuousAttack?combat.bonuses.range:0,ownRange=rangeBonus-auraRange-commanderRange-artifactRange,rangeParts=[];
   if(Math.abs(ownRange)>1e-9){const rage=base.abilities?.find(ability=>ability.familyId==='berserker');rangeParts.push({key:'own-range',label:ownRange<0&&rage?`Berserker −${rage.rangeReductionPercent}% range`:'Own range modifier',value:ownRange});}

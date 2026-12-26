@@ -5,7 +5,7 @@ const constructionPhases=new Set(['build','select','ready','reward']);
 // Move exchanges two existing occupants. No empty cell is created, so the
 // exact maze route remains valid without removing and placing either tower.
 export class CommandMove {
-  constructor(game){this.game=game;this.active=false;this.defenderId=null;}
+  constructor(game){this.game=game;this.active=false;this.defenderId=null;this.fixedDefender=false;}
   get betweenWaves(){return constructionPhases.has(this.game.phase);}
   registered(tower){
     const {grid,towers}=this.game;
@@ -22,10 +22,13 @@ export class CommandMove {
   get canBegin(){return !this.active&&this.eligibleDefenders.length>0&&this.wallCandidates.length>0;}
   get defender(){return this.active?this.eligibleDefenders.find(t=>t.id===this.defenderId)||null:null;}
   get validWalls(){return this.defender?this.wallCandidates:[];}
-  begin(){if(!this.canBegin)return false;this.active=true;this.defenderId=null;return true;}
-  cancel(){const changed=this.active||this.defenderId!==null;this.active=false;this.defenderId=null;return changed;}
+  begin(defenderId=null){
+    if(!this.canBegin||defenderId!==null&&!this.eligibleDefenders.some(t=>t.id===defenderId))return false;
+    this.active=true;this.defenderId=defenderId;this.fixedDefender=defenderId!==null;return true;
+  }
+  cancel(){const changed=this.active||this.defenderId!==null;this.active=false;this.defenderId=null;this.fixedDefender=false;return changed;}
   select(id){
-    if(!this.active||!this.eligibleDefenders.some(t=>t.id===id))return false;
+    if(!this.active||this.fixedDefender||!this.eligibleDefenders.some(t=>t.id===id))return false;
     this.defenderId=id;return true;
   }
   canTarget(id){return this.validWalls.some(t=>t.id===id);}

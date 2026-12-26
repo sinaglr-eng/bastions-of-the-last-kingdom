@@ -1,8 +1,9 @@
 import {siteUrl} from '../game/site-url.js';
+import {ornateIcon} from './icons.js';
 
 export function offlinePlayMarkup(player){
- const accountLink=player.localGuest?'<a href="'+siteUrl('')+'">Return to my account</a>':player.user?'<a href="'+siteUrl('')+'?offline=guest">Play a local guest defense</a>':'';
- return `<section class="offline-game-panel" aria-label="Offline play"><div><strong>Offline play</strong><p>Save all three factions on this device. Start a local guest defense or continue a saved defense without internet.</p>${accountLink}</div><offline-game-download></offline-game-download></section>`;
+ const accountLink=player.localGuest?'<a href="'+siteUrl('')+'">Return to my account</a>':'';
+ return `<div class="home-offline-control"><offline-game-download></offline-game-download>${accountLink}</div>`;
 }
 
 let registration;
@@ -28,8 +29,8 @@ export function registerOfflineControl(){
  if(!globalThis.customElements||customElements.get('offline-game-download'))return;
  customElements.define('offline-game-download',class extends HTMLElement{
   connectedCallback(){
-   this.innerHTML='<button type="button" disabled>Download offline game</button><progress hidden aria-label="Offline game download"></progress><small role="status" aria-live="polite"></small>';
-   this.button=this.querySelector('button');this.meter=this.querySelector('progress');this.message=this.querySelector('small');
+   this.innerHTML=`<button class="home-maze-entry" type="button" disabled><span class="home-maze-emblem">${ornateIcon('offline')}</span><span class="offline-download-copy"><strong>Download offline game</strong></span><small data-download-size hidden></small><span class="rc-utility-arrow" aria-hidden="true">›</span></button><progress hidden aria-label="Offline game download"></progress><small role="status" aria-live="polite"></small>`;
+   this.button=this.querySelector('button');this.label=this.querySelector('strong');this.size=this.querySelector('[data-download-size]');this.meter=this.querySelector('progress');this.message=this.querySelector('[role=status]');
    if(!navigator.serviceWorker||!self.isSecureContext){this.message.textContent='Offline downloads require a browser with Service Worker support.';return;}
    this.listen=event=>{if(event.data?.type==='offline-game-status')this.display(event.data);};
    this.check=()=>{void this.connect(false);};
@@ -50,7 +51,8 @@ export function registerOfflineControl(){
     const worker=await getWorker();
     if(this.isConnected)worker.postMessage({type:download?'offline-game-download':'offline-game-check'});
    }catch{
-    this.button.disabled=false;this.button.textContent='Retry offline download';
+    this.button.disabled=false;this.label.textContent='Retry offline download';
+    this.size.hidden=true;
     this.message.textContent='Connect to the internet to prepare this device for offline play.';
    }
   }
@@ -58,8 +60,10 @@ export function registerOfflineControl(){
    const size=Math.ceil(total/1e6)+' MB';
    this.button.disabled=phase==='downloading'||phase==='ready';
    this.meter.hidden=phase!=='downloading';this.meter.max=total;this.meter.value=bytes;
-   const text={available:['Download offline game · '+size,''],update:['Update offline game · '+size,'Your previous download is still available.'],retry:['Resume download',error+' Files already saved will be reused.'],downloading:['Downloading…',Math.floor(100*bytes/total)+'% of '+size],ready:['Ready to play offline','Reopen this game address in the same browser to play.']};
-   const [label,message]=text[phase];this.button.textContent=label;
+   this.size.hidden=phase!=='available'&&phase!=='update'&&phase!=='retry';
+   this.size.textContent=this.size.hidden?'':size;
+   const text={available:['Download offline game',''],update:['Update offline game','Your previous download is still available.'],retry:['Resume download',error+' Files already saved will be reused.'],downloading:['Downloading…',Math.floor(100*bytes/total)+'% of '+size],ready:['Ready to play offline','Reopen this game address in the same browser to play.']};
+   const [label,message]=text[phase];this.label.textContent=label;
    if(this.message.textContent!==message)this.message.textContent=message;
   }
  });

@@ -1,6 +1,6 @@
 import {factionName} from '../game/core/factions.js';
 import {playerName} from '../backend/validation.js';
-import {GAME_VERSION} from '../game/release.js';
+import {GAME_VERSION,validGameVersion} from '../game/release.js';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function resultScoreVersionMarkup(profile,{version=GAME_VERSION,factionId}={}){
@@ -8,15 +8,14 @@ export function resultScoreVersionMarkup(profile,{version=GAME_VERSION,factionId
   const best=versions.length?versions.join(', '):'Version not recorded';
   return `<div class="result-version"><strong>${escape(version)}</strong><small>Game version</small><span class="result-best-version">Best score version: ${escape(best)}</span></div>`;
 }
-const validVersion=version=>typeof version==='string'&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(version);
-const orderedVersions=versions=>[...new Set(versions.filter(validVersion))].sort((a,b)=>{const left=a.split('.').map(Number),right=b.split('.').map(Number);return right[0]-left[0]||right[1]-left[1]||right[2]-left[2];});
+const orderedVersions=versions=>[...new Set(versions.filter(validGameVersion))].sort((a,b)=>{const left=a.split('.').map(Number),right=b.split('.').map(Number);return right[0]-left[0]||right[1]-left[1]||right[2]-left[2]||(right[3]??0)-(left[3]??0);});
 function singleVersionResult(result,expected=result?.version){
-  if(!validVersion(expected)||result?.version!==expected||!Array.isArray(result.top)||[...result.top,...(result.current?[result.current]:[])].some(row=>row.version&&row.version!==expected))throw new Error('Scores for this version could not be verified. Please try again.');
+  if(!validGameVersion(expected)||result?.version!==expected||!Array.isArray(result.top)||[...result.top,...(result.current?[result.current]:[])].some(row=>row.version&&row.version!==expected))throw new Error('Scores for this version could not be verified. Please try again.');
   return result;
 }
 export const scoreCohortLabel=({factionId=null,version=GAME_VERSION,mode=50}={})=>`Faction · ${factionName(factionId)} · Version ${version} · ${mode}-wave campaign`;
 export function resultLeaderboardMarkup({version=GAME_VERSION,factionId=null,mode=50}={}){
-  const edition=validVersion(version)?version:GAME_VERSION;
+  const edition=validGameVersion(version)?version:GAME_VERSION;
   return `<section class="result-leaderboard" aria-label="Online leaderboard"><form class="score-form"><label for="score-name">Save this score under your name</label><p class="score-run-cohort">${escape(scoreCohortLabel({factionId,version:edition,mode}))}</p><div><input id="score-name" name="name" maxlength="24" autocomplete="nickname" placeholder="Your name" required><button class="primary-button" type="submit">Save score</button></div><small>Letters and numbers, spaces, dots, underscores and hyphens · up to 24 characters.</small><p class="score-status" role="status" aria-live="polite"></p></form><h3>Top 10 commanders</h3><p class="leaderboard-cohort" aria-live="polite">${escape(scoreCohortLabel({factionId,version:edition,mode}))}</p><p class="leaderboard-caption">Scores are retained for every game version. Compare commanders within the same version and campaign.</p><nav class="leaderboard-versions" aria-label="Score versions"><button type="button" aria-pressed="true" data-score-version="${escape(edition)}">${escape(edition)}</button></nav><p class="leaderboard-status" role="status" aria-live="polite">Loading version ${escape(edition)}…</p><div class="leaderboard-rows" aria-label="Selected version standings"></div></section>`;
 }
 export function renderLeaderboard(container,result){
@@ -32,7 +31,7 @@ export function renderLeaderboard(container,result){
 }
 export async function connectResultLeaderboard(container,client){
   const status=container.querySelector('.leaderboard-status'),form=container.querySelector('form'),input=form.querySelector('input'),message=form.querySelector('.score-status'),button=form.querySelector('button'),tabs=container.querySelector('.leaderboard-versions'),rows=container.querySelector('.leaderboard-rows');
-  const runVersion=validVersion(client.tracker?.version)?client.tracker.version:GAME_VERSION;
+  const runVersion=validGameVersion(client.tracker?.version)?client.tracker.version:GAME_VERSION;
   const runFaction=client.tracker?.factionId??null,runMode=client.game?.waveLimit??client.tracker?.game?.waveLimit??50;
   let selected=runVersion,versions=[runVersion],request=0,saving=false,saved=false,deferred=null;
   let legacyVersions=[];const paintTabs=()=>{

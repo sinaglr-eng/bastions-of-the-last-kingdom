@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {FACTIONS} from '../game/core/factions.js';
 import {currentFactionData} from '../game/core/current-data.js';
+import {currentDefenderModel} from '../game/render/antigravity-basics.js';
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 
@@ -12,7 +13,7 @@ const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function verifyOpeningModels(output){
  for(const {id} of FACTIONS){
   const data=currentFactionData(id);
-  for(const asset of data.defenderAssets.filter(a=>a.tier===1&&!data.towers[a.family].advanced)){
+  for(const asset of data.defenderAssets.filter(a=>a.tier===1&&!data.towers[a.family].advanced).map(currentDefenderModel)){
    const packed=fs.readFileSync(path.join(output,asset.packedFile||asset.file));
    const bytes=asset.packedFile?gunzipSync(packed):packed;
    if(digest(bytes)!==asset.sha256||bytes.toString('ascii',0,4)!=='glTF'||bytes.readUInt32LE(4)!==2||bytes.readUInt32LE(8)!==bytes.length)throw Error('Invalid opening model: '+asset.family);
@@ -24,7 +25,8 @@ export function verifyOpeningModels(output){
 
 export function buildOfflineGame(runtime,output='dist'){
  verifyOpeningModels(output);
- const rows=new Map(runtime.assets.filter(r=>r.file==='favicon.svg'||r.file.startsWith('assets/')&&!/^assets\/ui\/faction-scenes-v062\/.+-march\.png$/.test(r.file)).map(r=>[r.file,{file:r.file,bytes:r.bytes,sha256:r.sha256}]));
+ const packed=new Set(runtime.assets.filter(row=>row.decodedSha256).map(row=>row.file.slice(0,-3)));
+ const rows=new Map(runtime.assets.filter(r=>!packed.has(r.file)&&(r.file==='favicon.svg'||r.file.startsWith('assets/')&&!/^assets\/ui\/faction-scenes-v062\/.+-march\.png$/.test(r.file))).map(r=>[r.file,{file:r.file,bytes:r.bytes,sha256:r.sha256}]));
  // Vite owns the entry bundle, CSS, fonts and imported art. The runtime
  // manifest covers the larger asset directories copied after Rollup finishes.
  for(const entry of fs.readdirSync(path.join(output,'assets'),{withFileTypes:true})){
@@ -33,7 +35,7 @@ export function buildOfflineGame(runtime,output='dist'){
   rows.set(file,{file,bytes:bytes.length,sha256:digest(bytes)});
  }
  for(const {id} of FACTIONS){
-  for(const asset of currentFactionData(id).defenderAssets){
+  for(const asset of currentFactionData(id).defenderAssets.map(currentDefenderModel)){
    const row=rows.get(asset.packedFile);
    if(row)row.decodedSha256=asset.sha256;
   }

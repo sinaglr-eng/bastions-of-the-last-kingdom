@@ -8,7 +8,46 @@ import {migrateFr010} from '../backend/migrate-fr010.js';
 import {restoreRun,serializeRun} from '../game/core/run-state.js';
 import {currentFactionData} from '../game/core/current-data.js';
 import {currentSeason,seasonWindow} from '../game/core/seasons.js';
+import {SET_ACHIEVEMENTS} from '../game/core/set-achievements.js';
+import {advanceAchievementSeason} from '../backend/achievement-seasons.js';
+import {achievementData} from '../ui/war-table-view.js';
 import {achievementCatalog} from '../game/core/achievements.js';
+
+test('complete artifact sets unlock across factions, survive dismantling and pay once across seasons',async t=>{
+ const f=fixture();t.after(()=>f.db.sqlite.close());
+ const {user,cookie}=await f.account();
+ const getProfile=async()=>(await f.call('/api/player/profile',null,cookie)).value;
+ const post=(path,body)=>f.call('/api/player/'+path,body,cookie);
+ await getProfile();
+ assert.deepEqual(SET_ACHIEVEMENTS.map(s=>[s.target,s.reward,s.xp]),[
+  ...Array(3).fill([6,5,8]),...Array(3).fill([8,8,12]),...Array(2).fill([10,12,20])]);
+ const [rare]=SET_ACHIEVEMENTS,epic=SET_ACHIEVEMENTS.find(s=>s.rarity==='epic');
+ const pieces=rare.requiredPieces.slice(1),last=rare.requiredPieces[0];
+ f.db.sqlite.prepare("UPDATE artifact_accounts SET owned_json=?,highest_tier=5,dust=10000,gems_json=? WHERE user_id=?").run(JSON.stringify(pieces),JSON.stringify({emerald:5,aquamarine:5}),user.id);
+ const partial=await getProfile(),album=achievementData({profile:partial},'all');
+ assert.equal(album.catalog.filter(row=>row.kind==='set').length,8);
+ assert.equal(album.progress(rare),5);
+ assert.equal((await post('achievements/claim',claim(rare.id))).r.status,409);
+ const craft={artifactId:last,revision:partial.artifacts.revision,requestId:crypto.randomUUID()};
+ for(let i=0;i<2;i++){
+  const {value,r}=await post('artifacts/craft',craft);assert.equal(r.status,200,JSON.stringify(value));
+  assert.equal(value.profile.eligible.filter(row=>row.id===rare.id).length,1);
+ }
+ const {value:salvage}=await post('artifacts/salvage',{artifactId:last,revision:craft.revision+1,requestId:crypto.randomUUID()});
+ assert.equal(salvage.artifacts.owned.includes(last),false);
+ // A legacy account has a durable completion receipt, but no achievement row yet.
+ f.db.sqlite.prepare('DELETE FROM fr010_eligible WHERE user_id=? AND achievement_id=?').run(user.id,rare.id);
+ f.db.sqlite.prepare('UPDATE artifact_accounts SET owned_json=? WHERE user_id=?').run(JSON.stringify(epic.requiredPieces),user.id);
+ const retro=await getProfile();
+ assert.deepEqual(new Set(retro.eligible.filter(row=>row.id.startsWith('set:')).map(row=>row.id)),new Set([rare.id,epic.id]));
+ for(let i=0;i<2;i++){
+  const {value}=await post('achievements/claim',claim(rare.id));assert.equal(value.balance,5);assert.equal(value.xpTotal,8);
+ }
+ const nextSeason=seasonWindow(currentSeason()).end+1000;
+ await advanceAchievementSeason(f.db,user.id,nextSeason);
+ assert.ok(f.db.sqlite.prepare('SELECT 1 FROM fr010_grants WHERE user_id=? AND achievement_id=?').get(user.id,rare.id));
+ assert.ok(f.db.sqlite.prepare('SELECT 1 FROM fr010_eligible WHERE user_id=? AND achievement_id=?').get(user.id,epic.id));
+});
 
 const base='http://127.0.0.1:4174';
 let fixtureNumber=0;

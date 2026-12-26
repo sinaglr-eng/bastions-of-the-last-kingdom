@@ -1,0 +1,1306 @@
+{
+  "revision": "antigravity-basics-v8",
+  "scale": {
+    "crown": 0.8163993756125414,
+    "forge": 1.0701834246488804,
+    "grove": 0.9464219649150075
+  },
+  "models": {
+    "crown__soldier-1": {
+      "socket": "Spear_Head",
+      "release": 0.42,
+      "sha256": "fe8250c8549150074bdaa5a1f3ea9059e676e4103a80437f8bd894ba834b6491",
+      "bytes": 814300,
+      "packedSha256": "c08d4a018336dc05660917894e2e08b0f31f06a712f30ea4463dbff09ea53fdc",
+      "packedBytes": 629528,
+      "source": "models/Humans/crown__soldier-1.glb"
+    },
+    "crown__soldier-2": {
+      "socket": "Sword_Blade",
+      "release": 0.42,
+      "sha256": "58c907250f6fdcf33430060daf64fb491b3eafaab3e98b0da3722d8d2631b015",
+      "bytes": 746944,
+      "packedSha256": "ecbfa535fa2966614da9e8a0570b33a90601af424e6a45d8888aa6fa125a766c",
+      "packedBytes": 537163,
+      "source": "models/Humans/crown__soldier-2.glb"
+    },
+    "crown__soldier-3": {
+      "socket": "Sword_Blade",
+      "release": 0.42,
+      "sha256": "e47de5ee8d7da8269e77c62da6ef9f6de6665a02b59450a90c8b36091d76978c",
+      "bytes": 807844,
+      "packedSha256": "47e08c7c817eb6d6457cba93398e0d504ed999366589bb0de57984ac932dc4bf",
+      "packedBytes": 588015,
+      "source": "models/Humans/crown__soldier-3.glb"
+    },
+    "crown__soldier-4": {
+      "socket": "Sword_Blade",
+      "release": 0.42,
+      "sha256": "eeef4a6352cdd7575903dc7908044997c8c043b45d6899f7b8a5a9b05b844adb",
+      "bytes": 899228,
+      "packedSha256": "472ddc9e99b774671a81e981bf7e8ac947a573c9a4f40e67410c642c99836860",
+      "packedBytes": 615723,
+      "source": "models/Humans/crown__soldier-4.glb"
+    },
+    "crown__soldier-5": {
+      "socket": "Sword_Blade",
+      "release": 0.42,
+      "sha256": "5d4e0a44b61f7382f66bedc58a12234b101f7c8c2af47d0f30a4cfe189dd7aca",
+      "bytes": 990356,
+      "packedSha256": "83a298adcf5c8ed0f594cf8b8ce519a4c586154bb63d236b9d6178c9d3cec98e",
+      "packedBytes": 691385,
+      "source": "models/Humans/crown__soldier-5.glb"
+    },
+    "crown__soldier-6": {
+      "socket": "Sword_Blade",
+      "release": 0.42,
+      "sha256": "f47f7c96fa661dc63b3bd0d9fe9389129ad507307a76b68a51bc1c60d97fb41a",
+      "bytes": 914540,
+      "packedSha256": "b408490f6d7c27e6eb253fd44d916d7fc88aa56c7af7194cdce7d0c5492d16a9",
+      "packedBytes": 631855,
+      "source": "models/Humans/crown__soldier-6.glb"
+    },
+    "crown__archer-1": {
+      "socket": "Arrow_Fletch_1",
+      "release": 0.48,
+      "sha256": "54392326e7a27093d870edc5b8dfb9e4570697e7e886a66a8616ebb8dc499aee",
+      "bytes": 802692,
+      "packedSha256": "2c3af1cb8abe28508d17f394659b7e420e34e0971a613a6bc2cd3b09ebb94fe3",
+      "packedBytes": 643893,
+      "source": "models/Humans/crown__archer-1.glb"
+    },
+    "crown__archer-2": {
+      "socket": "Arrow_Fletch_1",
+      "release": 0.48,
+      "sha256": "ab3a63502da3315a975f35c3b38d22290cad9320bb54fda7e18fd2761d97a96d",
+      "bytes": 971152,
+      "packedSha256": "90c0eb21a512a5d395a2ba76acbbd8fe7863278c4e5a1a734acc2c47cbf49536",
+      "packedBytes": 743630,
+      "source": "models/Humans/crown__archer-2.glb"
+    },
+    "crown__archer-3": {
+      "socket": "Arrow_Fletch_1",
+      "release": 0.48,
+      "sha256": "b3987acd9648702901294936365e85a897897b552d02203fe66c3fe256044d98",
+      "bytes": 1035724,
+      "packedSha256": "6c1fef51322629265628c657cb5b988a5dbd8bb28456e04e5eaadd58efe071f8",
+      "packedBytes": 801863,
+      "source": "models/Humans/crown__archer-3.glb"
+    },
+    "crown__archer-4": {
+      "socket": "Arrow_Fletch_1",
+      "release": 0.48,
+      "sha256": "18b450daaa7ab8414caeec1f21a5dc83b9ab0e622ff6d64d6fa1df46c371a9d4",
+      "bytes": 1192548,
+      "packedSha256": "ddfc6c57bd48ddff401439fb23cb63a2e188ff15a2e894a29a5ca558c106bb64",
+      "packedBytes": 927365,
+      "source": "models/Humans/crown__archer-4.glb"
+    },
+    "crown__archer-5": {
+      "socket": "Arrow_Fletch_1",
+      "release": 0.48,
+      "sha256": "f39fc0e45dc2a5e2bc5569b5aa9bdb129ee7039f58be11e63446d77dca37900b",
+      "bytes": 1409744,
+      "packedSha256": "fb6de1c65c0a95d62b33e9494711db52611b80b8db594888fd684385b3dbff35",
+      "packedBytes": 1083905,
+      "source": "models/Humans/crown__archer-5.glb"
+    },
+    "crown__archer-6": {
+      "socket": "Arrow_Fletch_1",
+      "release": 0.48,
+      "sha256": "5a9f0938b973f7a51b463589bf01a6ec72ff5bc7bfcf74bd9fa842cc98939e9b",
+      "bytes": 1512888,
+      "packedSha256": "b73a2125f61b836005eed263d98d8894cfa2359c137c57a11691ffafccee7d60",
+      "packedBytes": 1114738,
+      "source": "models/Humans/crown__archer-6.glb"
+    },
+    "crown__druid-1": {
+      "socket": "Staff_Leaf_Main",
+      "release": 0.44,
+      "sha256": "329acc1dd985545063cf918de5ea45b8907f2da418e73506f79ea460f59949e6",
+      "bytes": 897820,
+      "packedSha256": "5a6e1562c6d0e6ffa4643d37fcd3a5f805ef5c2eb1ea5b21b93d3d979f277222",
+      "packedBytes": 656890,
+      "source": "models/Humans/crown__druid-1.glb"
+    },
+    "crown__druid-2": {
+      "socket": "Staff_Leaf_Main",
+      "release": 0.44,
+      "sha256": "9c06413981f499f56e36526d332f176eb66fd17dbe1ad5de7a7c9dbcef15ad80",
+      "bytes": 873200,
+      "packedSha256": "27b741e3c3462b08692375c0d6a5c608d0b95c384d16ce8adb9fcf37622252f0",
+      "packedBytes": 632344,
+      "source": "models/Humans/crown__druid-2.glb"
+    },
+    "crown__druid-3": {
+      "socket": "Staff_Leaf_Main",
+      "release": 0.44,
+      "sha256": "21177a93d1ded952f6cf0f7ab911f3f07a665985662142f0934ef9b94b5bf812",
+      "bytes": 871068,
+      "packedSha256": "06a1b2a1e5afde0e5e3b3f1c085d3627bbb87edbc01dc38198b42968198339fa",
+      "packedBytes": 695742,
+      "source": "models/Humans/crown__druid-3.glb"
+    },
+    "crown__druid-4": {
+      "socket": "Staff_GoldTip",
+      "release": 0.44,
+      "sha256": "dd75543bce45a3a8e30fbbef86315ccb6736e443eec7bbe7e832e4027a69ed56",
+      "bytes": 1106980,
+      "packedSha256": "4d9d844763752bdc5538b95ecd7c8282325f0a9ea3457f71cddedadc28bdb31a",
+      "packedBytes": 890251,
+      "source": "models/Humans/crown__druid-4.glb"
+    },
+    "crown__druid-5": {
+      "socket": "Staff_Leaf_Center",
+      "release": 0.44,
+      "sha256": "30016c9bb981427133fef467d05f048d782c594bc317de3ae3c6c7f8c49dd7f6",
+      "bytes": 1046368,
+      "packedSha256": "ee1d3fb579fbe4318938052c4a19c7de1685e1592218e62f3e9e379b592184c1",
+      "packedBytes": 820163,
+      "source": "models/Humans/crown__druid-5.glb"
+    },
+    "crown__druid-6": {
+      "socket": "Staff_Leaf_Center",
+      "release": 0.44,
+      "sha256": "e3d853477a54b979b6193cac166f2012a92fbf55fc319858024cf84ded39059d",
+      "bytes": 1062808,
+      "packedSha256": "b5602e4ec2c1fffd1732edc064fedd33f01d18b368ab90aaba4a41aa29fb149a",
+      "packedBytes": 836426,
+      "source": "models/Humans/crown__druid-6.glb"
+    },
+    "crown__mage-1": {
+      "socket": "Staff_ArcaneCrystal",
+      "release": 0.44,
+      "sha256": "aabcdef986580564657475f7a2ad782f9c62dadcbb7ed90cddd0821f6a398b54",
+      "bytes": 986212,
+      "packedSha256": "4fe0f6a3da1fd4a61a4f5c3407cc24e4ec61505ee1ad9181198a862d20a571a0",
+      "packedBytes": 787708,
+      "source": "models/Humans/crown__mage-1.glb"
+    },
+    "crown__mage-2": {
+      "socket": "Staff_ArcaneCrystal",
+      "release": 0.44,
+      "sha256": "fccaeb31c91182542fe3187f771d49f75f3ab5e8e6b46135c753421dc3de123e",
+      "bytes": 962416,
+      "packedSha256": "21678c40e2044071cab0ff9991cfd3dd14ae79081fe007d4837054b2d5ecff34",
+      "packedBytes": 758992,
+      "source": "models/Humans/crown__mage-2.glb"
+    },
+    "crown__mage-3": {
+      "socket": "Staff_ArcaneCrystal",
+      "release": 0.44,
+      "sha256": "2d5bb30ead1cad1303aec1568aafe397367403a81205260e6f068f3b6ba10245",
+      "bytes": 1067128,
+      "packedSha256": "5f39c6933ec40d58fe80a0a26224ce9d9d0a27f690f72ad7397b003fb25af30d",
+      "packedBytes": 830580,
+      "source": "models/Humans/crown__mage-3.glb"
+    },
+    "crown__mage-4": {
+      "socket": "Staff_ArcaneCrystal",
+      "release": 0.44,
+      "sha256": "2b2215d7610f0dd18fb8eea82a2aeff21a21ba66baae1cfe7582a675b29c3dbe",
+      "bytes": 1370284,
+      "packedSha256": "f56cc7f90d911bee1c5e80c84187d20e534bdcb55539ee311fd42d8560205003",
+      "packedBytes": 1062398,
+      "source": "models/Humans/crown__mage-4.glb"
+    },
+    "crown__mage-5": {
+      "socket": "Staff_ArcaneCrystal",
+      "release": 0.44,
+      "sha256": "62f573dac50bc49bb920abc012f36afc4eefde1c0d9683c6769493e2f1726cf7",
+      "bytes": 1565556,
+      "packedSha256": "1d3fad1682a05d1c166b90c9586ca2978f9e7f24876bf2a8261c4b29827e0c25",
+      "packedBytes": 1191461,
+      "source": "models/Humans/crown__mage-5.glb"
+    },
+    "crown__mage-6": {
+      "socket": "Staff_ArcaneCrystal",
+      "release": 0.44,
+      "sha256": "2bbf37a02df1e3f1194115cfadfc4549c16a6db6dae7d764d63c6dc4eac63b8e",
+      "bytes": 1624732,
+      "packedSha256": "0a1b289f61f2c0a0c50e891f6da016f806ad1267e6e0f54c97ea5897613e430f",
+      "packedBytes": 1234553,
+      "source": "models/Humans/crown__mage-6.glb"
+    },
+    "crown__cleric-1": {
+      "socket": "Staff_Cross_V",
+      "release": 0.44,
+      "sha256": "ea73facfd0a47fb4f2913f2cdeab880292205eaa6dc649aa51c1dec86645930a",
+      "bytes": 924344,
+      "packedSha256": "7e9d4936534f95e53eaf514fb2b7d33c3075422c328dc0c4867c81ede9b1de16",
+      "packedBytes": 694433,
+      "source": "models/Humans/crown__cleric-1.glb"
+    },
+    "crown__cleric-2": {
+      "socket": "Staff_Cross_V",
+      "release": 0.44,
+      "sha256": "e84c6e822a9b23db4b4173b70a4164ef332b3be4e40bb67d2cda5a5bb02c944e",
+      "bytes": 1079212,
+      "packedSha256": "248e96c922b2589f51d2fe169b0f710de095d539abd6637d2ac09ca8dc5ecf33",
+      "packedBytes": 751007,
+      "source": "models/Humans/crown__cleric-2.glb"
+    },
+    "crown__cleric-3": {
+      "socket": "Staff_Cross_V",
+      "release": 0.44,
+      "sha256": "223e4570f6819b2acb06bf49587b7db6ab99434e70ae9a4dfdc8190c4b885dab",
+      "bytes": 1112748,
+      "packedSha256": "efe54d2f80b3e2af307441d1cfec0bf7cc373b3d220e4d2a96a4c386cc5736e5",
+      "packedBytes": 763871,
+      "source": "models/Humans/crown__cleric-3.glb"
+    },
+    "crown__cleric-4": {
+      "socket": "Staff_Cross_V",
+      "release": 0.44,
+      "sha256": "5711681ca2b57f1bc21fbf3c23316864b0bdd8f854d1f0587a1c7fdbb325f9b3",
+      "bytes": 1345128,
+      "packedSha256": "be504b745ab7c0f8b79a043339e7abed4fc9f2d998a86e8ece00f74e23734d36",
+      "packedBytes": 944221,
+      "source": "models/Humans/crown__cleric-4.glb"
+    },
+    "crown__cleric-5": {
+      "socket": "Staff_Cross_V",
+      "release": 0.44,
+      "sha256": "a23b9fc4b7099c78a7cc42b75a1491ad14f31979ede6f3a2a170003193e86390",
+      "bytes": 1361140,
+      "packedSha256": "c6c573cae0157b0a0420e504d6a445336be1978f4d5b0991ee84b50d34772954",
+      "packedBytes": 934847,
+      "source": "models/Humans/crown__cleric-5.glb"
+    },
+    "crown__cleric-6": {
+      "socket": "Staff_Cross_V",
+      "release": 0.44,
+      "sha256": "5b72db539dfb710f8d8c88729269e661ca315e021ed1658b4d3a27300f59a55f",
+      "bytes": 1320732,
+      "packedSha256": "49d0bf16beb04e8bf88354f27490c05a30d63150d1cbf76dbb20195cb680caaf",
+      "packedBytes": 945049,
+      "source": "models/Humans/crown__cleric-6.glb"
+    },
+    "crown__runebreaker-1": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "sha256": "1d23d269b1633457146ef4e109a8fcc7832f875c050acd2af793291c8e064fb2",
+      "bytes": 1144184,
+      "packedSha256": "8d3ca7944f7cbc93cc07510c6593d9361ff2e7fb7c82977d7e6c2af59b6cd4fe",
+      "packedBytes": 830868,
+      "source": "models/Humans/crown__runebreaker-1.glb"
+    },
+    "crown__runebreaker-2": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "sha256": "978e162a51ae3085b105ce9677db4422a34908132b9a3f87ee441dbc2447656c",
+      "bytes": 1171280,
+      "packedSha256": "1a9cf13b8266d12db2978ac65947f04abcaa9bc7bbddcb623074ce489a06628e",
+      "packedBytes": 805962,
+      "source": "models/Humans/crown__runebreaker-2.glb"
+    },
+    "crown__runebreaker-3": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "sha256": "24548dccb397662682636e76a0a65d94ec885a0f81b4c6ccb398b597ffe927d9",
+      "bytes": 1229416,
+      "packedSha256": "9ee52574515577c1402986bbf18e10233b3869dfa26b09833aff226f490d35eb",
+      "packedBytes": 829787,
+      "source": "models/Humans/crown__runebreaker-3.glb"
+    },
+    "crown__runebreaker-4": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "sha256": "2274bddc0b583fef853ae1b01507a9073c12401705916ebf6984d61dfde1ba66",
+      "bytes": 1419544,
+      "packedSha256": "8eb49763b0c8d184ff250aef60f32f97a252d52236710ee42da1199bdd3284e6",
+      "packedBytes": 985076,
+      "source": "models/Humans/crown__runebreaker-4.glb"
+    },
+    "crown__runebreaker-5": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "sha256": "9f0f4d1631abb42fbb4c1e87f44ae225658ae750bfcf518e73d4fedfa8033a8b",
+      "bytes": 1421928,
+      "packedSha256": "d6008df6426c53c47f31a6e89d635738721176c98cb02dbbcf25c5f38f8f6ecf",
+      "packedBytes": 980289,
+      "source": "models/Humans/crown__runebreaker-5.glb"
+    },
+    "crown__runebreaker-6": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "sha256": "a507c2ef860bd7831f3ed37bc593104140c8bce72462776cc5ac39682d04184f",
+      "bytes": 1513852,
+      "packedSha256": "6174a8866bcc22fc0341e6e85725fbbb95207bc820577f897831f7146f3c3f28",
+      "packedBytes": 1038140,
+      "source": "models/Humans/crown__runebreaker-6.glb"
+    },
+    "crown__frostwarden-1": {
+      "socket": "Ice_Spearhead",
+      "release": 0.42,
+      "sha256": "638eb1e92aca0cf412e03b19f45e9e47622e65d37ca4993737bf16534735f0a9",
+      "bytes": 995716,
+      "packedSha256": "808124e7b70385daaacb564981f89040a225bcf1cd1a4dd6720afec5e037442f",
+      "packedBytes": 784322,
+      "source": "models/Humans/crown__frostwarden-1.glb"
+    },
+    "crown__frostwarden-2": {
+      "socket": "Ice_SpearCollar",
+      "release": 0.42,
+      "sha256": "9670ba8173449ee4f9440aff2ba80250c849a2210cf400091716e0d567a4a0e7",
+      "bytes": 964824,
+      "packedSha256": "a5a51e35d5740f3fe9bdefc8e0a279f3dbabaa0f52843cc26309d496a50dfddc",
+      "packedBytes": 743906,
+      "source": "models/Humans/crown__frostwarden-2.glb"
+    },
+    "crown__frostwarden-3": {
+      "socket": "Ice_Spearhead",
+      "release": 0.42,
+      "sha256": "7a8f01b5b9c67b0b42a647afe3ca56c3e853f6e583263a08510bc3361a6fc2b2",
+      "bytes": 966828,
+      "packedSha256": "ed789f4f0c5c40e64e1a5fc3da5350de7fc9bb14fe28970ecc142d79790f9c82",
+      "packedBytes": 751364,
+      "source": "models/Humans/crown__frostwarden-3.glb"
+    },
+    "crown__frostwarden-4": {
+      "socket": "Ice_Spearhead",
+      "release": 0.42,
+      "sha256": "3d70fb4c997709b279be88a53046423dfc4662218e3903b6c31666e7f3c58394",
+      "bytes": 1088580,
+      "packedSha256": "9bf0d3544a9f4061f7ea2ef16cc63b770e0a5b917452fc053c13a8c673b7c3d2",
+      "packedBytes": 863016,
+      "source": "models/Humans/crown__frostwarden-4.glb"
+    },
+    "crown__frostwarden-5": {
+      "socket": "Ice_Spearhead",
+      "release": 0.42,
+      "sha256": "9f433caa2ef1e7624a76ad4627dc5d8306e545adacf2a880bd6e28e18dc3221d",
+      "bytes": 1237704,
+      "packedSha256": "1db5be014e2c270a099cfdba49f886015157248a95e7d8c33fcaf8c102737bf2",
+      "packedBytes": 991361,
+      "source": "models/Humans/crown__frostwarden-5.glb"
+    },
+    "crown__frostwarden-6": {
+      "socket": "Ice_SpearCollar",
+      "release": 0.42,
+      "sha256": "8dcf8d6ad8aafbf696ec5f551c2d0e6cb1d726717fc47000245270bcdf266417",
+      "bytes": 1244072,
+      "packedSha256": "080797930481dd1429997d2c11487ad0b687fcb090382f50ce12bacfc454b445",
+      "packedBytes": 999566,
+      "source": "models/Humans/crown__frostwarden-6.glb"
+    },
+    "crown__stormcaller-1": {
+      "socket": "Lightning_Bolt_Main",
+      "release": 0.42,
+      "sha256": "48193cbe935aede249dbd21076404c0ac027815e41d5a12639183680e34137e4",
+      "bytes": 1109148,
+      "packedSha256": "65167e913aa4acd6c3bd2d71d81e0064360eb84d2838cdf4a5720db4528fdd85",
+      "packedBytes": 899537,
+      "source": "models/Humans/crown__stormcaller-1.glb"
+    },
+    "crown__stormcaller-2": {
+      "socket": "Lightning_Bolt_Main",
+      "release": 0.42,
+      "sha256": "a88fc0511d60e3870d69795f846d7dee032c402f385b59c7b1532a887095054a",
+      "bytes": 1110920,
+      "packedSha256": "6cc332bbdafc6ba12cf4e16c884c55f6f5aaa0ae46a1c9a4839d92a56a209c7f",
+      "packedBytes": 863286,
+      "source": "models/Humans/crown__stormcaller-2.glb"
+    },
+    "crown__stormcaller-3": {
+      "socket": "Lightning_Bolt_Main",
+      "release": 0.42,
+      "sha256": "91064a474e5e7de82dcfa8aa99dde0c2512432003084a54354176523e9be298c",
+      "bytes": 1251416,
+      "packedSha256": "a3b0ace3d78aa0df432b29351af1b0e6d3db7545314add6fcaed9ed35db76567",
+      "packedBytes": 997883,
+      "source": "models/Humans/crown__stormcaller-3.glb"
+    },
+    "crown__stormcaller-4": {
+      "socket": "Lightning_Bolt_Main",
+      "release": 0.42,
+      "sha256": "72da1ff7995215cf00fa3aee2cd9a3767a9f04409a3c8fc43953dc6dbbdb464f",
+      "bytes": 1341100,
+      "packedSha256": "55db565921fb543b930660bb155ce16b5d164dade6f87de935c595a44bc8d7ca",
+      "packedBytes": 1062635,
+      "source": "models/Humans/crown__stormcaller-4.glb"
+    },
+    "crown__stormcaller-5": {
+      "socket": "Lightning_Bolt_Center",
+      "release": 0.42,
+      "sha256": "04cb5376b388928797a9980363023b6ee60bd87667ad47675a5a48995528ec25",
+      "bytes": 1255844,
+      "packedSha256": "433ba5fa389cd46d806916afa973eaa0210d7946d3b141c30936abdf54f0d647",
+      "packedBytes": 991197,
+      "source": "models/Humans/crown__stormcaller-5.glb"
+    },
+    "crown__stormcaller-6": {
+      "socket": "Lightning_Bolt_Center",
+      "release": 0.42,
+      "sha256": "8dff54cdd751a5259379864d543ddfc30f690471ed6ec477faa97e0c0b37a1d8",
+      "bytes": 1370444,
+      "packedSha256": "eb988ce9d0504e47e54c46041c6fdc6e62105e7ecbef0326bac65751fb85b470",
+      "packedBytes": 1067624,
+      "source": "models/Humans/crown__stormcaller-6.glb"
+    },
+    "forge__dw_shieldguard-1": {
+      "socket": "Axe_Blade",
+      "release": 0.42,
+      "sha256": "85946ee37d0bb894a32ff41c015668299650b34c3ce99c5b210da79aed6093fc",
+      "bytes": 1120088,
+      "packedSha256": "eb079374eed9b70a90add2d0998756791dbf7b50a87d82d2adbc890115eb6c43",
+      "packedBytes": 793276,
+      "source": "models/Dwarves/forge__dw_shieldguard-1.glb"
+    },
+    "forge__dw_shieldguard-2": {
+      "socket": "Axe_Blade",
+      "release": 0.42,
+      "sha256": "923b57abb57e2b1d26cf40bfabdcd439b40ba36db1daf7e4ffc4f7d83b6f232e",
+      "bytes": 1217228,
+      "packedSha256": "05350a1807eed3a82e6d68c9288c54926460131e8b02926d06512e50a344f7c6",
+      "packedBytes": 858530,
+      "source": "models/Dwarves/forge__dw_shieldguard-2.glb"
+    },
+    "forge__dw_shieldguard-3": {
+      "socket": "Axe_Blade",
+      "release": 0.42,
+      "sha256": "cd4b948ebcce505293fef33e84c00324b97aafe77cb24ada648a70737a5df1a2",
+      "bytes": 1220056,
+      "packedSha256": "538edcfa663c554c1bf9c0a202bc3dbe427012fadbe8aaad2befc68beeafa8f7",
+      "packedBytes": 818690,
+      "source": "models/Dwarves/forge__dw_shieldguard-3.glb"
+    },
+    "forge__dw_shieldguard-4": {
+      "socket": "Axe_Blade",
+      "release": 0.42,
+      "sha256": "af972b557af4ce4b5d58b1dd0c04b091523d638db37ac36f1f33ec5a6cc1a9c3",
+      "bytes": 1326140,
+      "packedSha256": "25a77d5bea33aabe4361faca629580488a3cd5613166c1a2da559f166e6349f6",
+      "packedBytes": 863725,
+      "source": "models/Dwarves/forge__dw_shieldguard-4.glb"
+    },
+    "forge__dw_shieldguard-5": {
+      "socket": "Axe_Blade",
+      "release": 0.42,
+      "sha256": "20cd0ec3f8bc86b018ea6e8b98d67372838963908ed654c007a1cc137a326374",
+      "bytes": 1431764,
+      "packedSha256": "8d99cd659b32cb94af6cd7b3fae0b577d2aa830a1a9ca6e7e22426c59d5929a7",
+      "packedBytes": 971655,
+      "source": "models/Dwarves/forge__dw_shieldguard-5.glb"
+    },
+    "forge__dw_shieldguard-6": {
+      "socket": "Axe_Blade",
+      "release": 0.42,
+      "sha256": "0b22f6e7019e65e2894ba8f02c67c9035b736ee8b2b290fe8738d2526ad5e839",
+      "bytes": 1586868,
+      "packedSha256": "aacc47e7e3fb512cea3f877627c152c8a34c187fbc9f4e7763f9b2c30be07769",
+      "packedBytes": 1137316,
+      "source": "models/Dwarves/forge__dw_shieldguard-6.glb"
+    },
+    "forge__dw_musketeer-1": {
+      "socket": "Musket_MuzzleCollar",
+      "release": 0.4,
+      "sha256": "8a3e3c8ca14372c6b643bd0eb3b82cd0b75851140e298871de8af7041605e1aa",
+      "bytes": 1318512,
+      "packedSha256": "ed6b601146926af89f02bf669743084a6c01097e54e45bcf53506a29eed2ff82",
+      "packedBytes": 996863,
+      "source": "models/Dwarves/forge__dw_musketeer-1.glb"
+    },
+    "forge__dw_musketeer-2": {
+      "socket": "Musket_MuzzleCollar",
+      "release": 0.4,
+      "sha256": "a93e9f428803fc2e9beec600fb2edcdab6f10bd86885920d12f63226e0fea893",
+      "bytes": 1319216,
+      "packedSha256": "a1d8463c32c3e1797b2d7d0d1f4f97dd1dda9d596daefcaf1f90fd872d64ee4b",
+      "packedBytes": 960655,
+      "source": "models/Dwarves/forge__dw_musketeer-2.glb"
+    },
+    "forge__dw_musketeer-3": {
+      "socket": "Musket_MuzzleCollar",
+      "release": 0.4,
+      "sha256": "edd35e07d6452ca9b81e79242b2ade00f96aadfe8b2616e63bc0cc4aa2c8ea18",
+      "bytes": 1194876,
+      "packedSha256": "b718e527f4348a6a11acc1e4bf40f9496c75ef3507c48c0c2f3a79d0b19e078a",
+      "packedBytes": 861349,
+      "source": "models/Dwarves/forge__dw_musketeer-3.glb"
+    },
+    "forge__dw_musketeer-4": {
+      "socket": "Musket_MuzzleCollar",
+      "release": 0.4,
+      "sha256": "43c4f63f64e33bc66d076589d385e06bd5eaee01e4760620fa25b95bf5b296ff",
+      "bytes": 1387568,
+      "packedSha256": "63c19b0b750eb880f622878c6a456c765f1c4ab9e0d14b2beafbd297aa20d8e7",
+      "packedBytes": 991849,
+      "source": "models/Dwarves/forge__dw_musketeer-4.glb"
+    },
+    "forge__dw_musketeer-5": {
+      "socket": "Musket_MuzzleCollar",
+      "release": 0.4,
+      "sha256": "0d4e4643dae4c17feb7bc7d607ca16795ddbbc656390e132bee5502efd358a78",
+      "bytes": 1555696,
+      "packedSha256": "c15ad333f2d1979406beb4e6da06ac579076680b8ebacead701d2bca25e1c9d0",
+      "packedBytes": 1053603,
+      "source": "models/Dwarves/forge__dw_musketeer-5.glb"
+    },
+    "forge__dw_musketeer-6": {
+      "socket": "Musket_MuzzleCollar",
+      "release": 0.4,
+      "sha256": "aaf931e60012e7e0afd38999aca8be0c79e8a2f5a3b2e80ac8f315524ac382d0",
+      "bytes": 1645856,
+      "packedSha256": "b5bd1a1fd60ebec530b229a148b848efcabd75179dff56f0b1fe54773299fdf2",
+      "packedBytes": 1134801,
+      "source": "models/Dwarves/forge__dw_musketeer-6.glb"
+    },
+    "forge__dw_runesmith-1": {
+      "socket": "RuneHammer_Head",
+      "release": 0.42,
+      "sha256": "617677415d678db1fc5a7cca18516efce44c5f1b562e036bc2c9be0f6e162166",
+      "bytes": 1353628,
+      "packedSha256": "1e167c1f81b9985522fe44a9e3ac06dacf8b309588046f7d87b4a51110991ecc",
+      "packedBytes": 849536,
+      "source": "models/Dwarves/forge__dw_runesmith-1.glb"
+    },
+    "forge__dw_runesmith-2": {
+      "socket": "RuneHammer_Head",
+      "release": 0.42,
+      "sha256": "9e0be6188e1250a7b49d6c6a3bb72e4006769d260ec6f4ae426cc651f380ae21",
+      "bytes": 1603308,
+      "packedSha256": "2720bd0df8e4e471eef8e93d8f5ddc36d6876d66c8c5697ef9e727d11860b41a",
+      "packedBytes": 967399,
+      "source": "models/Dwarves/forge__dw_runesmith-2.glb"
+    },
+    "forge__dw_runesmith-3": {
+      "socket": "RuneHammer_Head",
+      "release": 0.42,
+      "sha256": "b1cd0b2bf81e59a83398db434422610ce348dd25fbfb95c082649464f6dec980",
+      "bytes": 1741916,
+      "packedSha256": "a23b543246e6a178929ddec39b667dec44bf9c7d5365b73e022a9ce3da53c967",
+      "packedBytes": 1059014,
+      "source": "models/Dwarves/forge__dw_runesmith-3.glb"
+    },
+    "forge__dw_runesmith-4": {
+      "socket": "RuneHammer_Head",
+      "release": 0.42,
+      "sha256": "f52c9c3b9193587668dea1dfc2e83201f39cc2ec69caed9bee1019e39c3a9e2e",
+      "bytes": 2178968,
+      "packedSha256": "26bb97d57ad6c193dc741f1f16575b36aee07a518c04f3ce0974db48748c3f8b",
+      "packedBytes": 1213590,
+      "source": "models/Dwarves/forge__dw_runesmith-4.glb"
+    },
+    "forge__dw_runesmith-5": {
+      "socket": "RuneHammer_Head",
+      "release": 0.42,
+      "sha256": "e651a06bb85f10129a0f0f2ab0e70440a4be2e25f2ee90d86eb6f349f03aa50e",
+      "bytes": 2145040,
+      "packedSha256": "3d33880cbf51da8a8955e2cd9605e9334610835fc46ef879d4bb60d05af654fa",
+      "packedBytes": 1101957,
+      "source": "models/Dwarves/forge__dw_runesmith-5.glb"
+    },
+    "forge__dw_runesmith-6": {
+      "socket": "RuneHammer_Head",
+      "release": 0.42,
+      "sha256": "cb9bdb5d83bfea02f761c591ba887ea65123da5d2167b179801a7e1806fcf9de",
+      "bytes": 2086092,
+      "packedSha256": "a4ece47faa25662412f7b648453b6c08a77246e38e13fef3820d2a23f9c6b4d1",
+      "packedBytes": 1152871,
+      "source": "models/Dwarves/forge__dw_runesmith-6.glb"
+    },
+    "forge__dw_boarrider-1": {
+      "socket": "Spear_Blade",
+      "release": 0.4,
+      "sha256": "8d58dc19131b6b4074040d1d9c55fe42528842f613e67dfaa2fde64cc288dce6",
+      "bytes": 1414180,
+      "packedSha256": "2ac66f7660682b8f60379957c1f1a38745316a3e4caa8fd2b28220717639474d",
+      "packedBytes": 976189,
+      "source": "models/Dwarves/forge__dw_boarrider-1.glb"
+    },
+    "forge__dw_boarrider-2": {
+      "socket": "Spear_Blade",
+      "release": 0.4,
+      "sha256": "75d058cb5cd5752e82492e020d0b836340d64230bc3c33aba21fe44e97546099",
+      "bytes": 1488112,
+      "packedSha256": "c257fe936cbab94c07a82fa4ce56a0f8e26e4bd349398f8852f56631809f79f4",
+      "packedBytes": 1027593,
+      "source": "models/Dwarves/forge__dw_boarrider-2.glb"
+    },
+    "forge__dw_boarrider-3": {
+      "socket": "Spear_Blade",
+      "release": 0.4,
+      "sha256": "1e5436af5e97f1fcb8fe3ffbba79cd256926acd9713dcd1bb7c5dc2d664c5f3f",
+      "bytes": 1706348,
+      "packedSha256": "4921750900c11742ec5b14d69d816f27282fc9d86ea738d8afd246cdeb6aed99",
+      "packedBytes": 1178285,
+      "source": "models/Dwarves/forge__dw_boarrider-3.glb"
+    },
+    "forge__dw_boarrider-4": {
+      "socket": "Spear_Blade",
+      "release": 0.4,
+      "sha256": "1d1cb89c270c598582ece04ea3fa9cdd02d711c2a28da9a231517f2f889fd687",
+      "bytes": 1812568,
+      "packedSha256": "8fc1380421bc39e8253812708d121f28cd86bd6b9dc4f7c10b3a38740407fe0a",
+      "packedBytes": 1213449,
+      "source": "models/Dwarves/forge__dw_boarrider-4.glb"
+    },
+    "forge__dw_boarrider-5": {
+      "socket": "Spear_Blade",
+      "release": 0.4,
+      "sha256": "b485de9236e0d820051f0a8856df2ea02a742ae83d238deba87905541c4cec17",
+      "bytes": 1924512,
+      "packedSha256": "29b52c4548920d16f4f59f48ab372e7aab0d5547f5c6e81b61315b7c65a91bfe",
+      "packedBytes": 1211106,
+      "source": "models/Dwarves/forge__dw_boarrider-5.glb"
+    },
+    "forge__dw_boarrider-6": {
+      "socket": "Spear_Blade",
+      "release": 0.4,
+      "sha256": "64953747213c54545b42a27b213f4beff8d753e2207778fdf594e0be4a77968e",
+      "bytes": 1840680,
+      "packedSha256": "e469ea160186ec4df54f8d47a1c29e7abd39b0460a6cf73667b09351351c8e43",
+      "packedBytes": 1103052,
+      "source": "models/Dwarves/forge__dw_boarrider-6.glb"
+    },
+    "forge__dw_grenadier-1": {
+      "socket": "MainBomb_Sphere",
+      "release": 0.42,
+      "sha256": "43db3551b1565b5fa23cd38831de8baf3a8a6f0f35a91d41181f3b96b4ea0aaa",
+      "bytes": 1202388,
+      "packedSha256": "e107163f2f1c55c04b72594d7d9358d07abaff0ccf3eb7fd05922b8b764054d1",
+      "packedBytes": 845349,
+      "source": "models/Dwarves/forge__dw_grenadier-1.glb"
+    },
+    "forge__dw_grenadier-2": {
+      "socket": "MainBomb_Sphere",
+      "release": 0.42,
+      "sha256": "aa92d65761539b0f2c56cb4564edd73551bcf02890e020950f3c906208c90834",
+      "bytes": 1300056,
+      "packedSha256": "218924d00f9bcf22a0bd4b99d8084d0f1ed7f139923e004f68377172bc2d2ca7",
+      "packedBytes": 839794,
+      "source": "models/Dwarves/forge__dw_grenadier-2.glb"
+    },
+    "forge__dw_grenadier-3": {
+      "socket": "MainBomb_Sphere",
+      "release": 0.42,
+      "sha256": "c0273cf21b8796bad47b8240ae7def3b2f62d3c4df65778b454f63460a0ff579",
+      "bytes": 1372692,
+      "packedSha256": "51850a9c3a09c8a25245e78b29b3ad88973ce2bce9eb9ed3ac967bee231e0ab1",
+      "packedBytes": 979630,
+      "source": "models/Dwarves/forge__dw_grenadier-3.glb"
+    },
+    "forge__dw_grenadier-4": {
+      "socket": "MainBomb_Sphere",
+      "release": 0.42,
+      "sha256": "1a91206e52aa096e096bc0f0fa09ec366e9ed31545964f6840cf1b6e5fb61658",
+      "bytes": 1335716,
+      "packedSha256": "fe511edd03c527f6398cdc36f8fa21d904d4276456e8fd66c5cb1e59e80185f9",
+      "packedBytes": 905424,
+      "source": "models/Dwarves/forge__dw_grenadier-4.glb"
+    },
+    "forge__dw_grenadier-5": {
+      "socket": "MainBomb_Sphere",
+      "release": 0.42,
+      "sha256": "a2eb74d3696558c9026b3dff04fd07e3187d70dd1f7aaa713d626b096baa77cd",
+      "bytes": 1475884,
+      "packedSha256": "6b2acae633c2df4ba683c67b3667f025f0b003bff69a603c0c102151c30ce7dc",
+      "packedBytes": 968363,
+      "source": "models/Dwarves/forge__dw_grenadier-5.glb"
+    },
+    "forge__dw_grenadier-6": {
+      "socket": "MainBomb_Sphere",
+      "release": 0.42,
+      "sha256": "0f056eeab8fa4ffdc990869154a41f002e272c875647ff5451a53602e7a27165",
+      "bytes": 1703492,
+      "packedSha256": "3ddd83984fc2e80f892a70877e3d545a9f0111a63aa9fc281ce383c51373a3a8",
+      "packedBytes": 1137057,
+      "source": "models/Dwarves/forge__dw_grenadier-6.glb"
+    },
+    "forge__dw_engineer-1": {
+      "socket": "Pickaxe_Blade_R",
+      "release": 0.42,
+      "sha256": "d3dba3fda22a1dfc710b413e0a1855d183ac8ad50c26c8cb2309bcf15612d5bf",
+      "bytes": 1116896,
+      "packedSha256": "d6585d614b45ba560c970d5a0b7f373ace24272ceace8608b6479e4fcd790c22",
+      "packedBytes": 802491,
+      "source": "models/Dwarves/forge__dw_engineer-1.glb"
+    },
+    "forge__dw_engineer-2": {
+      "socket": "Pickaxe_Blade_R",
+      "release": 0.42,
+      "sha256": "325d90869c5b8cc34358e7aedea6221314be29f7e5da024d9d117f8705275024",
+      "bytes": 1150136,
+      "packedSha256": "789b52930bf419e40e14df338f3b1a63d594c9bd78d1d2a55e57efb48b335ac7",
+      "packedBytes": 823891,
+      "source": "models/Dwarves/forge__dw_engineer-2.glb"
+    },
+    "forge__dw_engineer-3": {
+      "socket": "Pickaxe_Blade_R",
+      "release": 0.42,
+      "sha256": "a2ff0289734850a36764ee8bf932ce8b956702aa6f20be766361ea16228e2733",
+      "bytes": 1256504,
+      "packedSha256": "3d7201e9603c95e65550ddf7c1f45da6c886977a5bcc950b7dc89ceef42797df",
+      "packedBytes": 831685,
+      "source": "models/Dwarves/forge__dw_engineer-3.glb"
+    },
+    "forge__dw_engineer-4": {
+      "socket": "Pickaxe_Blade_R",
+      "release": 0.42,
+      "sha256": "51d0c65c6606d0ba0d48594f060bc19d66449b2726ca2b28b1dff36209de8261",
+      "bytes": 1344484,
+      "packedSha256": "d1bb98188b928b8afacbc0da303bb6992c4fb0c2d6df9ecfe45f8a258fdaeb98",
+      "packedBytes": 876551,
+      "source": "models/Dwarves/forge__dw_engineer-4.glb"
+    },
+    "forge__dw_engineer-5": {
+      "socket": "Pickaxe_Blade_R",
+      "release": 0.42,
+      "sha256": "d6dffd3de7fa17bf6a2d3aa40cdcb227eca56fb12f25842abca43a1704c5a680",
+      "bytes": 1449068,
+      "packedSha256": "8223c50096744940197b04d14a8d88a0f16c66a2de79d8763e39f390c6c28664",
+      "packedBytes": 942118,
+      "source": "models/Dwarves/forge__dw_engineer-5.glb"
+    },
+    "forge__dw_engineer-6": {
+      "socket": "Pickaxe_Blade_R",
+      "release": 0.42,
+      "sha256": "d145ebd7834aeaf2b2a5cff30592bbc705e5132cc83bfee33efc9b09aff53fd5",
+      "bytes": 1467072,
+      "packedSha256": "7bd011188d3afa2a82ce5064747798a8a4c3a633d7c96ab1043ff0acb5aeb54a",
+      "packedBytes": 960251,
+      "source": "models/Dwarves/forge__dw_engineer-6.glb"
+    },
+    "forge__dw_griffinhandler-1": {
+      "socket": "Griffin_UpperBeak",
+      "release": 0.42,
+      "sha256": "8945289b98c43d58dfd46560215dfa1cc0848b41f734d62053801a0654e2d13c",
+      "bytes": 1995580,
+      "packedSha256": "cb0f1c771989f9c1c1adade3a68b7025454f0c113ba198feebb700e5ab82cbef",
+      "packedBytes": 1316436,
+      "source": "models/Dwarves/forge__dw_griffinhandler-1.glb"
+    },
+    "forge__dw_griffinhandler-2": {
+      "socket": "Griffin_UpperBeak",
+      "release": 0.42,
+      "sha256": "e71edddfe8c10f2b985752a255995b24a028cc61ac2ce6cae273e0ef30bb0f52",
+      "bytes": 1987720,
+      "packedSha256": "af4e0ece97f7caa16daa2dc60a1ded9c4f8356eaa42c8b3bbe60a652701fafed",
+      "packedBytes": 1291641,
+      "source": "models/Dwarves/forge__dw_griffinhandler-2.glb"
+    },
+    "forge__dw_griffinhandler-3": {
+      "socket": "Griffin_UpperBeak",
+      "release": 0.42,
+      "sha256": "ccecb53061236fbee2a3e796838fd4703f47ead278a038591d2c8f7a0965affe",
+      "bytes": 1942432,
+      "packedSha256": "2c955d07766bd1b3d6e9bef24c9a4e970c587ef8c3da39f7d872dc87dde8ac47",
+      "packedBytes": 1242899,
+      "source": "models/Dwarves/forge__dw_griffinhandler-3.glb"
+    },
+    "forge__dw_griffinhandler-4": {
+      "socket": "Griffin_UpperBeak",
+      "release": 0.42,
+      "sha256": "6ce608669c876eb7df2fda2aaca7a7b054d5d27e70af32e65b3a94a48519cbce",
+      "bytes": 2062624,
+      "packedSha256": "a23e1d4dcccf89a8dae9aa608c448c648096f249ff57693e6ead234c484aa0c9",
+      "packedBytes": 1349947,
+      "source": "models/Dwarves/forge__dw_griffinhandler-4.glb"
+    },
+    "forge__dw_griffinhandler-5": {
+      "socket": "Griffin_UpperBeak",
+      "release": 0.42,
+      "sha256": "69689f81a22d232c89ba5630d17fc87904b49d3109f3bcc995b816c68d809447",
+      "bytes": 2199268,
+      "packedSha256": "ce421a9361072368e23e6bdac23bca8c186dc1174c8c3903b509893912554e57",
+      "packedBytes": 1360064,
+      "source": "models/Dwarves/forge__dw_griffinhandler-5.glb"
+    },
+    "forge__dw_griffinhandler-6": {
+      "socket": "Griffin_UpperBeak",
+      "release": 0.42,
+      "sha256": "01b621862860524bdf5e58799d9ef6784001c9957ff0a699c6d595c47edc00b9",
+      "bytes": 2026032,
+      "packedSha256": "db1a1a1161f38fa781c4ac38ad29714fcf65c26e81dc10f4ac3fae10b9539e0b",
+      "packedBytes": 1246486,
+      "source": "models/Dwarves/forge__dw_griffinhandler-6.glb"
+    },
+    "forge__dw_furnacetender-1": {
+      "socket": "ForgeHammer_Head",
+      "release": 0.44,
+      "sha256": "1948425a941dffb1ae36e7762a69793d0585918ac30d29b54d00f08c7eebc9fa",
+      "bytes": 995588,
+      "packedSha256": "b9e6e0724c26cbe5f143c16470e1f5fdba9427c74351268552bb4c1885bed88c",
+      "packedBytes": 759879,
+      "source": "models/Dwarves/forge__dw_furnacetender-1.glb"
+    },
+    "forge__dw_furnacetender-2": {
+      "socket": "ForgeHammer_Head",
+      "release": 0.44,
+      "sha256": "55748efb9024f3ac7986361134591673c5e7be4ceeabacdf62385e2cf40e1fa4",
+      "bytes": 1078912,
+      "packedSha256": "f81ddbb42ba5f9c42bbc46fb27522a51d1bae5f3717b4435f717e3bfc6ffbd6d",
+      "packedBytes": 821649,
+      "source": "models/Dwarves/forge__dw_furnacetender-2.glb"
+    },
+    "forge__dw_furnacetender-3": {
+      "socket": "ForgeHammer_Head",
+      "release": 0.44,
+      "sha256": "c72d210ae490683b7ed898dacfb1cc0f1fd9b07f01d28936b964f021dba7ecba",
+      "bytes": 1059604,
+      "packedSha256": "008a59ee0f7365dc31088789c5006fb8ca6701857c3dcb45364dd1b4f30431be",
+      "packedBytes": 783567,
+      "source": "models/Dwarves/forge__dw_furnacetender-3.glb"
+    },
+    "forge__dw_furnacetender-4": {
+      "socket": "ForgeHammer_Head",
+      "release": 0.44,
+      "sha256": "b05c091e88becaf1074031ec029fa111a48154b1ed5939ede047ba1eefdff565",
+      "bytes": 1104272,
+      "packedSha256": "e13c5ffec4b088d2cea56c57df21e83b51309a0880442f2ba4451a1f0b4b3d84",
+      "packedBytes": 823388,
+      "source": "models/Dwarves/forge__dw_furnacetender-4.glb"
+    },
+    "forge__dw_furnacetender-5": {
+      "socket": "ForgeHammer_Head",
+      "release": 0.44,
+      "sha256": "c9819498ad00784e3b9424369b8a2eedadad7e0285ff87e073939c61215f12e6",
+      "bytes": 1203220,
+      "packedSha256": "75bd7a219077cb0428b279bd9df7827245f92ac1cd68724f4071a6563b6ee319",
+      "packedBytes": 876655,
+      "source": "models/Dwarves/forge__dw_furnacetender-5.glb"
+    },
+    "forge__dw_furnacetender-6": {
+      "socket": "ForgeHammer_Head",
+      "release": 0.44,
+      "sha256": "2fb305136cb3433c4776a2d5bd71a61655b4d9cbd8a11354d4ca5942d34615ac",
+      "bytes": 1323068,
+      "packedSha256": "df95d5e7d5f3611fdbb270b631a10d5a0d79f580238d1087c71c6a7aefa7b5c6",
+      "packedBytes": 971842,
+      "source": "models/Dwarves/forge__dw_furnacetender-6.glb"
+    },
+    "grove__el_moonblade-1": {
+      "socket": "Saber_Blade",
+      "release": 0.4,
+      "sha256": "5b4e7b3eca23353d777d2e53b92bc711f87ec4f9ce6218313a08326683cc5080",
+      "bytes": 1696772,
+      "packedSha256": "f12e5503620e1b59a75d2c100711d462cfe66332546c93562e80c3bbfe98d2f3",
+      "packedBytes": 1033941,
+      "source": "models/Elves/grove__el_moonblade-1.glb"
+    },
+    "grove__el_moonblade-2": {
+      "socket": "Saber_Blade",
+      "release": 0.4,
+      "sha256": "15d2ba6230b5a34b06fabc942c993e43491777ba9f3a65fa843720255741eaa6",
+      "bytes": 1899684,
+      "packedSha256": "07fb1ae401ef4259d246a3cbd69f0ee9e242179795d0739be9fe61f9b0587d44",
+      "packedBytes": 1225333,
+      "source": "models/Elves/grove__el_moonblade-2.glb"
+    },
+    "grove__el_moonblade-3": {
+      "socket": "Saber_Blade",
+      "release": 0.4,
+      "sha256": "72547308a1cbdcb59c1ddf8a7d6111f788d72aa700ca4f540de2f4a589219914",
+      "bytes": 1952540,
+      "packedSha256": "baa931fa458a0311c70402cd47d7758c64840a3e45b07449b84f0b1502b82321",
+      "packedBytes": 1240626,
+      "source": "models/Elves/grove__el_moonblade-3.glb"
+    },
+    "grove__el_moonblade-4": {
+      "socket": "Saber_Blade",
+      "release": 0.4,
+      "sha256": "c322e5096dc459bb461f38b7c7cf093ef4b2fc2a9fc5b718fdae3e9f54e9f39f",
+      "bytes": 2046880,
+      "packedSha256": "51e07e2a66a7ff317b781db69ed4e8e496d0d9857a60cf43343014ce530eae95",
+      "packedBytes": 1326672,
+      "source": "models/Elves/grove__el_moonblade-4.glb"
+    },
+    "grove__el_moonblade-5": {
+      "socket": "Saber_Blade",
+      "release": 0.4,
+      "sha256": "960b341387651789a5386033a521607fcd43c3a4de31d666b16dc6522830fcfe",
+      "bytes": 2114244,
+      "packedSha256": "f119e6d0d650fb31b5ce1bee7104d4c86c1553b65e0bb10bf6f49025d569ee5d",
+      "packedBytes": 1369927,
+      "source": "models/Elves/grove__el_moonblade-5.glb"
+    },
+    "grove__el_moonblade-6": {
+      "socket": "Saber_Blade",
+      "release": 0.4,
+      "sha256": "450857443ba3ecd64ff6e3295ddbbe6b8ac570444a98310ec715e8ceff1d3bb9",
+      "bytes": 2156216,
+      "packedSha256": "02c32ad0434acd9b058bfc73f885bee39e400bd2a080b4966295aab52fee7c13",
+      "packedBytes": 1336476,
+      "source": "models/Elves/grove__el_moonblade-6.glb"
+    },
+    "grove__el_grove_archer-1": {
+      "socket": "Elven_Bow_Grip",
+      "release": 0.46,
+      "sha256": "dfedf50fd174069e80b94247b3af6f2d2d1280a33220d06c59ad2da8709f9cc4",
+      "bytes": 1299664,
+      "packedSha256": "47bda21dbaf6ec6784f336549d806ff1b7865d615252c712a92d0dd0eb175f04",
+      "packedBytes": 892857,
+      "source": "models/Elves/grove__el_grove_archer-1.glb"
+    },
+    "grove__el_grove_archer-2": {
+      "socket": "Elven_Bow_Grip",
+      "release": 0.46,
+      "sha256": "ba8678d118055ea79bcc45c619c380f823c80e8a36e5ee132300dd31925b93c1",
+      "bytes": 1525888,
+      "packedSha256": "314a2d81b52b967887f95fbf60358c222f1396c04b69a8a54f0d3fe224bfd19f",
+      "packedBytes": 944870,
+      "source": "models/Elves/grove__el_grove_archer-2.glb"
+    },
+    "grove__el_grove_archer-3": {
+      "socket": "Elven_Bow_Grip",
+      "release": 0.46,
+      "sha256": "61e10bb73c624c48ad3ef0ef0aaac5910b853b7bd1ea430956ce563fad3b60e8",
+      "bytes": 1655280,
+      "packedSha256": "6e1e5f2f45545b3dbd97cc1d90c0502c16cf1e1346628a84b3c857cc1169c5ff",
+      "packedBytes": 1090528,
+      "source": "models/Elves/grove__el_grove_archer-3.glb"
+    },
+    "grove__el_grove_archer-4": {
+      "socket": "Elven_Bow_Grip",
+      "release": 0.46,
+      "sha256": "3c7e21780a8c5d35673b484dcde4b5a97e626bcf23c8d18601912eec0701d6db",
+      "bytes": 1700288,
+      "packedSha256": "33186a2672bdc3e275f3f44997f3221ace54494b96b048c3c0cec717f3d32d40",
+      "packedBytes": 1047533,
+      "source": "models/Elves/grove__el_grove_archer-4.glb"
+    },
+    "grove__el_grove_archer-5": {
+      "socket": "Elven_Bow_Grip",
+      "release": 0.46,
+      "sha256": "0c42f5347232527138b6e29deab3a12410910c5f82dc67fa1670faf2db250e86",
+      "bytes": 1559108,
+      "packedSha256": "601288463e50072ca94d34aa86237f6ad9c4d4107656aa87059877593e1ca7c0",
+      "packedBytes": 883700,
+      "source": "models/Elves/grove__el_grove_archer-5.glb"
+    },
+    "grove__el_grove_archer-6": {
+      "socket": "Elven_Bow_Grip",
+      "release": 0.46,
+      "sha256": "138f05faaaceadfaf35a4db5a2c13899e9a2b7f94a40fe9bfd0c1f9f87635a6b",
+      "bytes": 1599476,
+      "packedSha256": "af7fc3fc78234f1dd562673e477bf82119153c4c81de86aafe24cf4ed7044b07",
+      "packedBytes": 880344,
+      "source": "models/Elves/grove__el_grove_archer-6.glb"
+    },
+    "grove__el_spark_adept-1": {
+      "socket": "StormSpear_CenterBlade",
+      "release": 0.42,
+      "sha256": "041adbd6c506188ce73508c4ce5bb97e8ca79ca32b142c6d0c41685f3ac92076",
+      "bytes": 1238480,
+      "packedSha256": "24f055364555ac9124809b9571c5d71dc48eaddc59e4a07d4684fb8171236d7a",
+      "packedBytes": 821589,
+      "source": "models/Elves/grove__el_spark_adept-1.glb"
+    },
+    "grove__el_spark_adept-2": {
+      "socket": "StormSpear_CenterBlade",
+      "release": 0.42,
+      "sha256": "9b20434fad526eb1052de2589718ca130bd781990c7018837494072cda06ab98",
+      "bytes": 1223272,
+      "packedSha256": "a23d43ba589948bb9c5dfa4e812005354eec3e5aee07f3eef8686254d7db3e26",
+      "packedBytes": 785868,
+      "source": "models/Elves/grove__el_spark_adept-2.glb"
+    },
+    "grove__el_spark_adept-3": {
+      "socket": "StormSpear_CenterBlade",
+      "release": 0.42,
+      "sha256": "f5657c1465f19442de298e11e5781ec7a03df21a2121a0f50af7f4cad80d2109",
+      "bytes": 1344004,
+      "packedSha256": "2dc0e7232c4da3450515c4deb7eb7ea9b04e9da0c382b2383c1d6b4b7ca78141",
+      "packedBytes": 813432,
+      "source": "models/Elves/grove__el_spark_adept-3.glb"
+    },
+    "grove__el_spark_adept-4": {
+      "socket": "StormSpear_CenterBlade",
+      "release": 0.42,
+      "sha256": "b6a5b0e43c3c47ee02fa20d276d7921ce7c5fbf8973883a9268da86ca4dafad9",
+      "bytes": 1459808,
+      "packedSha256": "5d32942bfcd4009f2c26b7c859efad3706cf0114e77ee0212ab8cf39cb3ea407",
+      "packedBytes": 913532,
+      "source": "models/Elves/grove__el_spark_adept-4.glb"
+    },
+    "grove__el_spark_adept-5": {
+      "socket": "StormSpear_CenterBlade",
+      "release": 0.42,
+      "sha256": "a6d8e1ea6cabc093211fc1e2f469895ae5f8c33cf027a46682885cdea313b0cb",
+      "bytes": 1677160,
+      "packedSha256": "f29d2d9a7c4f8fce4b2272a2905cfe253a3d213509840298b4ed02d7b4822c3f",
+      "packedBytes": 1102971,
+      "source": "models/Elves/grove__el_spark_adept-5.glb"
+    },
+    "grove__el_spark_adept-6": {
+      "socket": "StormSpear_CenterBlade",
+      "release": 0.42,
+      "sha256": "2ec15a5fb31524d82350b3a8c82cfd240d7c80c5a11f65e5dbe5433c127a0841",
+      "bytes": 1617352,
+      "packedSha256": "9521e65f17b3b183ad5b98ef3c32f0c28fbc804bd75a9e8975c07806dc662bae",
+      "packedBytes": 929476,
+      "source": "models/Elves/grove__el_spark_adept-6.glb"
+    },
+    "grove__el_sealweaver-1": {
+      "socket": "ShamanStaff_BoneMoon",
+      "release": 0.44,
+      "sha256": "89a285c3bbded02222b6c2910cf09ce13f56b239170d4c06d2e4a9126690e0da",
+      "bytes": 1395804,
+      "packedSha256": "278c0d8610b7658eb1309b1a4ac72585801be3eb1653b9c228e193411472c558",
+      "packedBytes": 914017,
+      "source": "models/Elves/grove__el_sealweaver-1.glb"
+    },
+    "grove__el_sealweaver-2": {
+      "socket": "ShamanStaff_BoneMoon",
+      "release": 0.44,
+      "sha256": "366eb22652be8281871b06481d9a1c60b5102f87a7ca76630c933966b8dae561",
+      "bytes": 1567688,
+      "packedSha256": "77296b53012b93e86d2435890c4aa56a256aa8ab6981e848b016d3e9f0b95aff",
+      "packedBytes": 916167,
+      "source": "models/Elves/grove__el_sealweaver-2.glb"
+    },
+    "grove__el_sealweaver-3": {
+      "socket": "ShamanStaff_BoneMoon",
+      "release": 0.44,
+      "sha256": "78b8dea70e0d75dd7ee20be3e735b09a6bdc145751ef139929bdb4387911d9b3",
+      "bytes": 1627932,
+      "packedSha256": "20c0874e7676a70382dc4435a2da412319677969e6f04d58d70985fa0353d472",
+      "packedBytes": 934187,
+      "source": "models/Elves/grove__el_sealweaver-3.glb"
+    },
+    "grove__el_sealweaver-4": {
+      "socket": "ShamanStaff_BoneMoon",
+      "release": 0.44,
+      "sha256": "4d83f55133e1c475931c5efc6c2b8093bb4310247fbd96aaf725a54b450eae6f",
+      "bytes": 1786124,
+      "packedSha256": "7b4ed9fa398bc4e68a394ad8cc1f80f9c434b5b8d426f70b74b9d41b8ac53767",
+      "packedBytes": 997741,
+      "source": "models/Elves/grove__el_sealweaver-4.glb"
+    },
+    "grove__el_sealweaver-5": {
+      "socket": "ShamanStaff_BoneMoon",
+      "release": 0.44,
+      "sha256": "dbcc328f209413ee3445a82aedeeb5636b478d95ab7b51c67377c852f3d7297a",
+      "bytes": 1819584,
+      "packedSha256": "687f3469f2581f3ddde37689b9247b56911c001f733fb35463128e36b9e243d6",
+      "packedBytes": 1004756,
+      "source": "models/Elves/grove__el_sealweaver-5.glb"
+    },
+    "grove__el_sealweaver-6": {
+      "socket": "ShamanStaff_BoneMoon",
+      "release": 0.44,
+      "sha256": "2bceee4a58711bfa8b62d952a8c4d1dd0c966396f833500c4bc80a842e8956a0",
+      "bytes": 1773508,
+      "packedSha256": "9bbc307731f78cc41e1b20dff6a5489f19e86fe1e22ce6206f646626814bfa20",
+      "packedBytes": 962093,
+      "source": "models/Elves/grove__el_sealweaver-6.glb"
+    },
+    "grove__el_drow_cinder-1": {
+      "socket": "Spider_Fang_+1",
+      "release": 0.42,
+      "sha256": "11ad0e5e25487d1d49632e7c4d7d2223a26d45b24138fb0ec54ac017db32711f",
+      "bytes": 682264,
+      "packedSha256": "54012483fe888170738a99b65fc755cd24a1a6da7d429f53ffdad0e64e8a6231",
+      "packedBytes": 453851,
+      "source": "models/Elves/grove__el_drow_cinder-1.glb"
+    },
+    "grove__el_drow_cinder-2": {
+      "socket": "Spider_Fang_+1",
+      "release": 0.42,
+      "sha256": "d1826c3f46119f09b226223d21a0130037d38dc3754e78201863e7fc9fe84c86",
+      "bytes": 711124,
+      "packedSha256": "e24e1e398942b612246756bcb36d78c2edcb6d737a9a86d1967a0d28ef8d13ac",
+      "packedBytes": 472200,
+      "source": "models/Elves/grove__el_drow_cinder-2.glb"
+    },
+    "grove__el_drow_cinder-3": {
+      "socket": "Spider_Fang_+1",
+      "release": 0.42,
+      "sha256": "9c5395a03eb78920fe96b8385f02716b386676b202a28ac812693bcbadbb6c3b",
+      "bytes": 697768,
+      "packedSha256": "d77f69d067e586cc6a1de0d0f5164823b840a11a8e1a6e0fe5e27ec4312cf082",
+      "packedBytes": 455596,
+      "source": "models/Elves/grove__el_drow_cinder-3.glb"
+    },
+    "grove__el_drow_cinder-4": {
+      "socket": "Spider_Fang_+1",
+      "release": 0.42,
+      "sha256": "862b2ed131c7c4e6accb0688908e414f0d4f06e5b457b387d3c74508f2dc949e",
+      "bytes": 723100,
+      "packedSha256": "3664a39b57e807b4368f51da568d1f523da6116fa3b4638d267b5c6749905142",
+      "packedBytes": 465368,
+      "source": "models/Elves/grove__el_drow_cinder-4.glb"
+    },
+    "grove__el_drow_cinder-5": {
+      "socket": "Spider_Fang_+1",
+      "release": 0.42,
+      "sha256": "64198ded18c5c3718f4769312c9b25a30e7f692773681d652c466fda5631a094",
+      "bytes": 739892,
+      "packedSha256": "b36a73a8c5a26056c8991acbf9bc82cf5d6275c3efc8745ef513cf62e100862f",
+      "packedBytes": 461431,
+      "source": "models/Elves/grove__el_drow_cinder-5.glb"
+    },
+    "grove__el_drow_cinder-6": {
+      "socket": "Spider_Fang_+1",
+      "release": 0.42,
+      "sha256": "4d883d95ccf30330b7429badacc4357cbf8f29eb53f004b9d268de618f8a919c",
+      "bytes": 781700,
+      "packedSha256": "2838affcfddf0c60859131037ddf56269672ff61e40ff96c59c07b6095575c89",
+      "packedBytes": 474576,
+      "source": "models/Elves/grove__el_drow_cinder-6.glb"
+    },
+    "grove__el_drow_blade-1": {
+      "socket": "Dagger_Blade",
+      "release": 0.4,
+      "sha256": "6afdb22c11edd4b23ee67a50aa6125e2e8844a69c7530de257f320eebe828fd0",
+      "bytes": 991364,
+      "packedSha256": "8907970bdc018563f2036f01dadfecb2cf9086c68951d76bd64e9672df3add96",
+      "packedBytes": 714712,
+      "source": "models/Elves/grove__el_drow_blade-1.glb"
+    },
+    "grove__el_drow_blade-2": {
+      "socket": "Scimitar_Blade",
+      "release": 0.4,
+      "sha256": "a5c51541cea8c57a98940d26161865a0da2b15be0a6816cc03f457f61777c739",
+      "bytes": 1223292,
+      "packedSha256": "58d1a41c078d372a0637a3f56334e128e0170bade7eafffed5427537589cacb8",
+      "packedBytes": 803028,
+      "source": "models/Elves/grove__el_drow_blade-2.glb"
+    },
+    "grove__el_drow_blade-3": {
+      "socket": "Dagger_Blade",
+      "release": 0.4,
+      "sha256": "5904b071aa56335a99aecb92d5cf119df0afe110ff75cc0af87d534f62f3f646",
+      "bytes": 1213336,
+      "packedSha256": "ecdbc1c0c4f4c5b0d94582b4c523cd389cf8de49a76704acdf7ab65f013d799d",
+      "packedBytes": 754410,
+      "source": "models/Elves/grove__el_drow_blade-3.glb"
+    },
+    "grove__el_drow_blade-4": {
+      "socket": "Katana_Blade",
+      "release": 0.4,
+      "sha256": "7fdc6214335ca305ba9d159b5424480f7fbe961acfc2b9d61c6459a062e46c34",
+      "bytes": 1161916,
+      "packedSha256": "c920483dbb5245b122da164e8a4e570a03eee931dcaca51b2b834c39727a7f27",
+      "packedBytes": 681326,
+      "source": "models/Elves/grove__el_drow_blade-4.glb"
+    },
+    "grove__el_drow_blade-5": {
+      "socket": "Katana_Blade",
+      "release": 0.4,
+      "sha256": "33b6857dacfc9b223c7ce8caa00190ab6df8ebf9ef7c3177cf77f0747f5cff35",
+      "bytes": 1233872,
+      "packedSha256": "df86d7ea268812950588ef8de0f0b422d7a0c7e4355c74dc2f05ffddc29f23da",
+      "packedBytes": 698676,
+      "source": "models/Elves/grove__el_drow_blade-5.glb"
+    },
+    "grove__el_drow_blade-6": {
+      "socket": "Moonblade_ScytheBlade",
+      "release": 0.4,
+      "sha256": "379d2083bf3e560d866d1e138701ba52280f8b5490abc91cdbbe100c997f3b38",
+      "bytes": 1309924,
+      "packedSha256": "52102218a92af483872b7a32027b9792c847d51fafa05243706ad55ceb334654",
+      "packedBytes": 725122,
+      "source": "models/Elves/grove__el_drow_blade-6.glb"
+    },
+    "grove__el_drow_acolyte-1": {
+      "socket": "MoonStaff_Crystal",
+      "release": 0.44,
+      "sha256": "ec043756baef3fb43901a80f69ba3fd1e877c44e57b68459dd49f9c38377f47d",
+      "bytes": 1328444,
+      "packedSha256": "f1d9cedd4d2d388a907b91b358a9ba55a0e0c9b38af635e2d124fe1ce9962607",
+      "packedBytes": 926512,
+      "source": "models/Elves/grove__el_drow_acolyte-1.glb"
+    },
+    "grove__el_drow_acolyte-2": {
+      "socket": "MoonStaff_Crystal",
+      "release": 0.44,
+      "sha256": "19aded6d0fca06222d664c3b30c8d43fd58c88c0f67f61f298f9be309505f291",
+      "bytes": 1438592,
+      "packedSha256": "608c63b542239934c1459069fe3f1464175cd943b9c0177b777ae11ea4d84033",
+      "packedBytes": 972307,
+      "source": "models/Elves/grove__el_drow_acolyte-2.glb"
+    },
+    "grove__el_drow_acolyte-3": {
+      "socket": "MoonStaff_Crystal",
+      "release": 0.44,
+      "sha256": "fa34d21d07d7b35d36eed705424d520720e96ed5f48664891df9b5b19ee7f20d",
+      "bytes": 1365216,
+      "packedSha256": "80acf62c654837bfb15f177f6f123c197344d577210d1cfc6581a146b2ac763a",
+      "packedBytes": 868217,
+      "source": "models/Elves/grove__el_drow_acolyte-3.glb"
+    },
+    "grove__el_drow_acolyte-4": {
+      "socket": "MoonStaff_Crystal",
+      "release": 0.44,
+      "sha256": "15debe040a3c76ef760bde0f5aeb652782fe9a262371849480939de5c71f5ad4",
+      "bytes": 1545388,
+      "packedSha256": "9bc885e0eefff39f4ba609c48d9817e3dcde28b7a1c10e06c198e5bc15bdef94",
+      "packedBytes": 974660,
+      "source": "models/Elves/grove__el_drow_acolyte-4.glb"
+    },
+    "grove__el_drow_acolyte-5": {
+      "socket": "MoonStaff_Crystal",
+      "release": 0.44,
+      "sha256": "88dbd9d1d5b4207fae965c605b3ae3020da582db9dd6e54e8c2aee86d10cfe37",
+      "bytes": 1539448,
+      "packedSha256": "120be89f34eaf6c09577e533d791b57212a7c3902933caaa2cd74d986106d472",
+      "packedBytes": 917956,
+      "source": "models/Elves/grove__el_drow_acolyte-5.glb"
+    },
+    "grove__el_drow_acolyte-6": {
+      "socket": "MoonStaff_Crystal",
+      "release": 0.44,
+      "sha256": "cee168d20ce1b3183cae693443604b5b1f66246cdb00b46a041dded1319c665b",
+      "bytes": 1561824,
+      "packedSha256": "9c25c6f5e44db364dd128aeda995f521666ecfb01cb20426950b9f5bbf8ffa78",
+      "packedBytes": 928352,
+      "source": "models/Elves/grove__el_drow_acolyte-6.glb"
+    },
+    "grove__el_dragon_keeper-1": {
+      "socket": "Dragon_Egg_Core",
+      "release": 0.44,
+      "sha256": "d298e14b47398405efbc71defe86078c0dc273e824c827981167e014e34db0ca",
+      "bytes": 1187180,
+      "packedSha256": "a2f5ad74291f85eb48ceafb9138d665d8649bdd44c335675f4833f172be1c2ab",
+      "packedBytes": 807973,
+      "source": "models/Elves/grove__el_dragon_keeper-1.glb"
+    },
+    "grove__el_dragon_keeper-2": {
+      "socket": "Dragon_Egg_Core",
+      "release": 0.44,
+      "sha256": "5dd1ce33a7220244eaa2cc1de88bf82f5b3a811aef210af432202bed9e62a933",
+      "bytes": 1170752,
+      "packedSha256": "d29b46546032fbcdc5e52af49ab764e3309619fb70aa73cedf102b64fe5ab7fc",
+      "packedBytes": 791447,
+      "source": "models/Elves/grove__el_dragon_keeper-2.glb"
+    },
+    "grove__el_dragon_keeper-3": {
+      "socket": "Dragon_Egg_Core",
+      "release": 0.44,
+      "sha256": "b7181190ba2e2ad2a62d5c98b95c4f477b5212a4cda040429fd27256368f71c2",
+      "bytes": 1195208,
+      "packedSha256": "5c07dcec6ee06b33dada06f328d0834700f7bf11cd9639b6e77b7e172cd2c5ce",
+      "packedBytes": 805552,
+      "source": "models/Elves/grove__el_dragon_keeper-3.glb"
+    },
+    "grove__el_dragon_keeper-4": {
+      "socket": "Dragon_Egg_Core",
+      "release": 0.44,
+      "sha256": "e26d200863c0f70eeec0d1fcc2362043b0ee3fa7f89240ef29564ef773d4755a",
+      "bytes": 1496408,
+      "packedSha256": "5d51f87067dc447259a8c08156deaa9fbaedd488650e6208c92735d8ff056689",
+      "packedBytes": 970813,
+      "source": "models/Elves/grove__el_dragon_keeper-4.glb"
+    },
+    "grove__el_dragon_keeper-5": {
+      "socket": "Dragon_Egg_Core",
+      "release": 0.44,
+      "sha256": "bf45577e68ea7c7b10cb1d76119d9aea989c7da8dfa18ecd7db0247232efedb9",
+      "bytes": 1732092,
+      "packedSha256": "23f709c79eddb52a23b78b2d1c009d5fe92904521082a1c6f7791b7ba53685ac",
+      "packedBytes": 1180838,
+      "source": "models/Elves/grove__el_dragon_keeper-5.glb"
+    },
+    "grove__el_dragon_keeper-6": {
+      "socket": "Dragon_Egg_Core",
+      "release": 0.44,
+      "sha256": "606554ed5fc5adba1770f64b99129ecd5a04900efcb04de0d70d0a4c5428df28",
+      "bytes": 1741424,
+      "packedSha256": "a1b8a505787605c1ca11ebf3f9383a6ebb6529fb93ce2aa552c5f0693d259c3f",
+      "packedBytes": 1127853,
+      "source": "models/Elves/grove__el_dragon_keeper-6.glb"
+    }
+  }
+}

@@ -26,7 +26,7 @@ test('local guest entry keeps the signed-in account, its save and pending comman
  assert.equal(guest.owner,'guest');assert.equal(context.game.accountId,null);
  assert.deepEqual(await store.get(user.id),saved);assert.deepEqual(await store.batch(game.runId,1),batch);
  assert.equal((await store.get('guest')).meta.factionId,'grove');assert.equal(requests,0);
- assert.match(offlinePlayMarkup(account),/\?offline=guest/);assert.match(offlinePlayMarkup(guest),/Return to my account/);
+ assert.doesNotMatch(offlinePlayMarkup(account),/\?offline=guest/);assert.match(offlinePlayMarkup(guest),/Return to my account/);
  store.close();
 });
 

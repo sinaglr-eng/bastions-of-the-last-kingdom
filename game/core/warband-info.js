@@ -55,17 +55,17 @@ export function warbandTraitDetails(enemy,R=ENEMY_RULES) {
   if(enemy.recharge>0)add(`Restores ${percent(enemy.recharge)} missing health every ${R.recharge.period}s · healing block prevents recharge`,'recharge',`Health Recharge – ${percent(enemy.recharge)} missing HP/${R.recharge.period}s`);
   if(enemy.stealth||enemy.cloakDaggers){
     const cloak=enemy.stealth?'Cloaked continuously':`Cloaked for ${R.cloak.hiddenDuration}s, visible for ${R.cloak.period-R.cloak.hiddenDuration}s, every ${R.cloak.period}s`;
-    add(`${cloak} · revealed within ${R.reveal.checkpointRadius} tiles of checkpoints, ${R.reveal.defenderRadius} of defenders, or ${R.reveal.clericRadius} of Clerics (detector abilities may reach farther)`,null,enemy.stealth?'Stealth – permanent cloak':`Cloak – hidden ${R.cloak.hiddenDuration}s/${R.cloak.period}s`);
+    add(`${cloak} · revealed within ${R.reveal.checkpointRadius} tiles of checkpoints, ${R.reveal.defenderRadius} of defenders, or ${R.reveal.clericRadius} of Clerics (detector abilities may reach farther)`,'stealth',enemy.stealth?'Stealth – permanent cloak':`Cloak – hidden ${R.cloak.hiddenDuration}s/${R.cloak.period}s`);
   }
-  if(enemy.disarm)add(`Disarms defenders within ${R.disarm.radius} tiles for ${R.disarm.duration}s every ${R.disarm.period}s · control resistance shortens duration`,null,`Disarm – ${R.disarm.duration}s`);
-  if(enemy.blink>0)add(`Blinks ${enemyNumber(enemy.blink)} tiles every ${R.blink.period}s`,null,`Blink – ${enemyNumber(enemy.blink)} tiles`);
-  if(enemy.rush>0)add(`Blood rush · ×${enemyNumber(enemy.rush)} speed for ${R.rush.duration}s every ${R.rush.period}s`,null,`Blood Rush – ×${enemyNumber(enemy.rush)} speed`);
-  if(enemy.hasteAura>1)add(`Invaders within ${R.support.radius} tiles gain ${percent(enemy.hasteAura-1)} movement speed for ${R.support.hasteDuration}s every ${R.support.hastePeriod}s`,null,`Haste Aura – +${percent(enemy.hasteAura-1)}`);
+  if(enemy.disarm)add(`Disarms defenders within ${R.disarm.radius} tiles for ${R.disarm.duration}s every ${R.disarm.period}s · control resistance shortens duration`,'disarm',`Disarm – ${R.disarm.duration}s`);
+  if(enemy.blink>0)add(`Blinks ${enemyNumber(enemy.blink)} tiles every ${R.blink.period}s`,'blink',`Blink – ${enemyNumber(enemy.blink)} tiles`);
+  if(enemy.rush>0)add(`Blood rush · ×${enemyNumber(enemy.rush)} speed for ${R.rush.duration}s every ${R.rush.period}s`,'rush',`Blood Rush – ×${enemyNumber(enemy.rush)} speed`);
+  if(enemy.hasteAura>1)add(`Invaders within ${R.support.radius} tiles gain ${percent(enemy.hasteAura-1)} movement speed for ${R.support.hasteDuration}s every ${R.support.hastePeriod}s`,'hasteAura',`Haste Aura – +${percent(enemy.hasteAura-1)}`);
   if(enemy.untouchable>0)add(`Dread · a defender dealing actual HP damage loses ${percent(enemy.untouchable)} attack speed for ${R.dread.duration}s, regardless of range · owned DOT and secondary hits refresh it; no stacking · control resistance reduces slowing`,'untouchable',`Dread – −${percent(enemy.untouchable)} attack speed`);
-  if(enemy.thief>0)add(`Steals ${enemyNumber(enemy.thief)} gold on reaching the keep`,null,`Gold Theft – steals ${enemyNumber(enemy.thief)} gold`);
-  if(enemy.type==='shaman')add(`Invaders within ${R.support.radius} tiles gain ${percent(R.support.shamanHaste-1)} movement speed continuously`,null,`Haste Aura – +${percent(R.support.shamanHaste-1)}`);
-  if(enemy.type==='berserker')add(`Below ${percent(R.rush.berserkerThreshold)} health · ×${R.rush.berserkerSpeed} movement speed`,null,`Berserk – low HP: ×${R.rush.berserkerSpeed} speed`);
-  if(enemy.type==='sapper')add(`Scorches barricades within ${R.sapper.radius} tiles for ${R.sapper.duration}s · defenders within ${R.sapper.defenderRadius} tiles of each scorched barricade lose ${percent(R.sapper.attackPenalty)} attack speed`,null,`Scorch – −${percent(R.sapper.attackPenalty)} attack speed`);
+  if(enemy.thief>0)add(`Steals ${enemyNumber(enemy.thief)} gold on reaching the keep`,'thief',`Gold Theft – steals ${enemyNumber(enemy.thief)} gold`);
+  if(enemy.type==='shaman')add(`Invaders within ${R.support.radius} tiles gain ${percent(R.support.shamanHaste-1)} movement speed continuously`,'hasteAura',`Haste Aura – +${percent(R.support.shamanHaste-1)}`);
+  if(enemy.type==='berserker')add(`Below ${percent(R.rush.berserkerThreshold)} health · ×${R.rush.berserkerSpeed} movement speed`,'berserk',`Berserk – low HP: ×${R.rush.berserkerSpeed} speed`);
+  if(enemy.type==='sapper')add(`Scorches barricades within ${R.sapper.radius} tiles for ${R.sapper.duration}s · defenders within ${R.sapper.defenderRadius} tiles of each scorched barricade lose ${percent(R.sapper.attackPenalty)} attack speed`,'scorch',`Scorch – −${percent(R.sapper.attackPenalty)} attack speed`);
   return traits;
 }
 

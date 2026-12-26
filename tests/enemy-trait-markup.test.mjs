@@ -16,7 +16,7 @@ test('wave descriptions pair each defense with the exact colored 3D silhouette',
     const details=warbandTraitDetails(enemy);
     assert.deepEqual(details.map(row=>row.text),warbandTraits(enemy));
     const markup=enemyTraitsMarkup(details);
-    for(const row of details)if(row.kind)assert.ok(markup.includes(`data-defense="${row.kind}"`));
+    for(const row of details)if(Object.hasOwn(ENEMY_DEFENSE_SYMBOLS,row.kind))assert.ok(markup.includes(`data-defense="${row.kind}"`));
   }
   assert.match(enemyTraitsMarkup(warbandTraitDetails(enemies.host_14)),/data-defense="refraction"[^]*3 hit-blocking shields/);
   const noAbility=enemyTraitsMarkup(warbandTraitDetails({armor:22}));

@@ -1,3 +1,4 @@
+import {validGameVersion} from '../release.js';
 import {STATISTICS_API_URL} from '../statistics-config.js';
 import {RunStatistics} from './run-statistics.js';
 
@@ -55,7 +56,7 @@ export class StatisticsClient {
   async leaderboard(version=this.tracker.version){
     if(this.game.developerMode)throw new Error('Developer Mode — statistics disabled.');
     if(!this.enabled)throw new Error('The online leaderboard is not connected yet.');
-    if(typeof version!=='string'||!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(version))throw new Error('Choose one game version.');
+    if(!validGameVersion(version))throw new Error('Choose one game version.');
     const result=await this.request(`/api/leaderboard?mode=${this.game.waveLimit}&version=${encodeURIComponent(version)}&faction=${encodeURIComponent(this.legacyStandings?'legacy':this.tracker.factionId||'legacy')}&id=${this.tracker.id}`);
     return this.editionStandings(result,version);
   }

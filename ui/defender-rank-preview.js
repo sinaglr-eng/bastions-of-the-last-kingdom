@@ -18,7 +18,7 @@ export class DefenderRankPreview {
   }
 }
 
-export function defenderRankPreviewMarkup(tower,view,data){
+export function defenderRankPreviewMarkup(tower,view,data,images={}){
   if(!isBasic(tower,data))return '';
-  return `<section class="rank-preview" aria-label="Compare defender ranks"><div class="rank-preview-heading"><span>COMPARE RANKS</span><span>Actual rank ${ROMAN[tower.tier-1]}</span></div><div class="rank-preview-buttons">${ROMAN.map((rank,index)=>`<button type="button" data-action="preview-rank" data-tier="${index+1}" aria-label="Preview rank ${rank}" aria-pressed="${view.tier===index+1}"${tower.tier===index+1?' data-current="true" title="Current rank on the battlefield"':''}>${rank}</button>`).join('')}</div><p class="rank-preview-caption">${view.tier===tower.tier?'Current defender':`Preview rank ${ROMAN[view.tier-1]} · Actual rank ${ROMAN[tower.tier-1]} unchanged`}</p></section>`;
+  return `<section class="rank-preview" aria-label="Compare defender ranks"><div class="rank-preview-heading"><span>COMPARE RANKS</span><span>Actual rank ${ROMAN[tower.tier-1]}</span></div><div class="rank-preview-buttons">${ROMAN.map((rank,index)=>`<button type="button" data-action="preview-rank" data-tier="${index+1}" aria-label="Preview rank ${rank}" aria-pressed="${view.tier===index+1}"${tower.tier===index+1?' data-current="true" title="Current rank on the battlefield"':''}>${images[tower.family+':'+(index+1)]?`<img src="${images[tower.family+':'+(index+1)]}" alt="">`:''}<span>${rank}</span></button>`).join('')}</div><p class="rank-preview-caption">${view.tier===tower.tier?'Current defender':`Preview rank ${ROMAN[view.tier-1]} · Actual rank ${ROMAN[tower.tier-1]} unchanged`}</p></section>`;
 }

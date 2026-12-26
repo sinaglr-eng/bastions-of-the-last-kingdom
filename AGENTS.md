@@ -28,7 +28,7 @@
 - Herní pravidla patří do `game/core/` a schválené hodnoty do `data/`. `ui/` a `game/render/` zobrazují stav a předávají vstupy. Vizuální efekty nemají měnit výsledek simulace ani spotřebu herního RNG.
 - Před úpravou balancu nebo vln ověř výsledek přes `currentFactionData()` a následné modifikátory, ne jen v základním JSON. Drž stabilní ID, ranky, vazby mezi recepty a trasu přes všechny checkpointy. Historické fixture zachovej.
 - Změny ukládání a účtů posuzuj na klientu i serveru. Zachovej kompatibilitu uložených her, pořadí příkazů při replay a serverové ověřování odměn. Měníš-li schéma, prověř migrace pro lokální SQLite i hostované D1.
-- Upravuj zdroje a generátory, ne ručně obsah `dist/`. Verzi měň jen při schváleném releasu. Při změně pravidel ověř dotčené regresní testy; před vydáním ověř kompletní testy a build podle CI.
+- Upravuj zdroje a generátory, ne ručně obsah `dist/`. Každou dokončenou aktualizaci hry automaticky očísluj přes `pnpm release:prepare` (oprava nebo úprava rozhraní) nebo `pnpm release:prepare --feature` (nová funkce). Opakovaná sestavení stejného obsahu používají stejné číslo. Novou hlavní či vedlejší řadu, například 0.10 nebo 1.0, zahaj pouze na výslovný pokyn vlastníka. Číslování a nasazení jsou samostatné kroky. Při změně pravidel ověř dotčené regresní testy; před vydáním ověř kompletní testy a build podle CI.
 
 ## Povinná synchronizace Codex ↔ Google Antigravity / Gemini
 
@@ -66,4 +66,4 @@ The user rejected variant C, “Kingdom of Miniatures”. Do not revive it, prop
 
 # Game release retention
 
-Maintain only the current approved game release (currently 0.9 locally and publicly). Do not retain previous game releases, source/production backup packages, release tags or backup branches unless the user explicitly requests one. Replace the current release when a new version is authorized. Preserve current runtime dependencies, approved original artwork and models, exact recorded prompts/reviews, required regression fixtures and player score records. Ordinary Git change history is not a maintained release or backup; do not rewrite it without an explicit request.
+Maintain only the current approved game release. Read the local edition from `public/release.json` and the live edition from the production deployment record. Do not retain previous game releases, source/production backup packages, release tags or backup branches unless the user explicitly requests one. Replace the current release when a new version is authorized. Preserve current runtime dependencies, approved original artwork and models, exact recorded prompts/reviews, required regression fixtures and player score records. Ordinary Git change history is not a maintained release or backup; do not rewrite it without an explicit request.

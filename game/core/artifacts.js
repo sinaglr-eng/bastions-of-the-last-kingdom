@@ -87,7 +87,7 @@ export function rollArtifactChest(account,tier,seed){
  const chest=CHESTS[tier];if(!chest)throw Error('Unknown chest tier.');
  const owned=new Set(account.owned||[]),pity=normalizeArtifactPity(account.pity),rng=artifactRng(seed),items=[],excluded=new Set();let dustGained=chest.baseDust;
  const forced=(pity[tier]||0)>=chest.pityEvery-1;
- const artifactDrop=forced||rng()*100<(chest.artifactChance??100);
+ const artifactDrop=(forced&&chest.tier!==5)||rng()*100<(chest.artifactChance??100);
  for(let i=0;artifactDrop&&i<chest.draws;i++){
   let roll=rng()*100,rarity=Object.keys(chest.weights).at(-1);for(const[k,w]of Object.entries(chest.weights)){roll-=w;if(roll<0){rarity=k;break;}}
   if(forced&&i===0&&rank(rarity)<rank(chest.pityRarity))rarity=chest.pityRarity;
@@ -97,6 +97,6 @@ export function rollArtifactChest(account,tier,seed){
   const duplicate=owned.has(a.id),dust=duplicate?RARITIES[a.rarity].dust:0;owned.add(a.id);dustGained+=dust;items.push({id:a.id,duplicate,dust});
  }
  if(!items.length)dustGained=chest.noArtifactDust;
- pity[tier]=items.some(row=>rank(ARTIFACTS[row.id].rarity)>=rank(chest.pityRarity))?0:(pity[tier]||0)+1;
+ pity[tier]=items.some(row=>rank(ARTIFACTS[row.id].rarity)>=rank(chest.pityRarity))?0:(pity[tier]||0)+(artifactDrop||chest.tier!==5?1:0);
  return {owned:[...owned].sort(),pity,dust:(account.dust||0)+dustGained,dustGained,baseDust:chest.baseDust,items};
 }

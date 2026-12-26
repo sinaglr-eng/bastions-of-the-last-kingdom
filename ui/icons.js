@@ -2,11 +2,13 @@ import {siteUrl} from '../game/site-url.js';
 
 const artwork={
   maze:'ornate/maze-builder.webp?v=faceted-maze',
+  offline:'war-table/commander-icons/offline.webp',
+  chests:'war-table/commander-icons/chests.webp',
   wave:'hud-generated/wave.webp', shield:'hud-generated/keep-health.webp',
   coin:'hud-generated/gold.webp', command:'hud-generated/command-points.webp',
   clock:'hud-generated/time.webp', spark:'hud-generated/command-points.webp',
   commander:'commander-generated/commander.webp', book:'hud-generated/recipes.webp',
-  warband:'hud-generated/enemy-waves.webp', sound:'commander-generated/skill-war-horn.webp',
+  warband:'hud-generated/enemy-waves.webp', sound:'war-table/ui-icons/sound-settings.webp',
   settings:'hud-generated/settings.webp', crown:'commander-feedback/champions.webp',
   basic:'commander-feedback/basic-defenders.webp', swords:'commander-generated/skill-blood-wrath.webp',
   bow:'commander-generated/skill-extended-range.webp',

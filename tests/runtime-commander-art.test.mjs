@@ -12,6 +12,7 @@ test('production packaging includes every current artifact and both recipe categ
  const write=(file,bytes)=>{const destination=path.join(source,file);fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,bytes);};
  try{
   const generated=JSON.parse(fs.readFileSync('public/assets/ui/commander-generated/manifest.json')),hud=JSON.parse(fs.readFileSync('public/assets/ui/hud-generated/manifest.json'));
+  write('assets/factions/v060/manifest.json',JSON.stringify({assets:[]}));
   write('assets/ui/commander-generated/manifest.json',JSON.stringify(generated));write('assets/ui/hud-generated/manifest.json',JSON.stringify(hud));write('assets/geometric/geometric-enemies.json',JSON.stringify({assets:[]}));
   const categories=['assets/ui/commander-feedback/champions.webp','assets/ui/commander-feedback/basic-defenders.webp'];
   const scenery=[BATTLEFIELD_ASSET,...Object.values(STRONGHOLD_ASSETS)];

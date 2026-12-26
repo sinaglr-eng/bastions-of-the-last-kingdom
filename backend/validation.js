@@ -1,3 +1,5 @@
+import {validGameVersion} from '../game/release.js';
+
 export function playerName(value){
   if(typeof value!=='string')throw new Error('Enter a player name.');
   const name=value.normalize('NFKC').trim().replace(/ +/g,' ');
@@ -16,7 +18,7 @@ export function validateFactionIdentity(row){
 }
 export function validateSnapshot(s,{families,waveDefinitions,enemyDefinitions}){
   if(!s||!validId(s.id)||!integer(s.sequence,1,100000)||!integer(s.mode,1,waveDefinitions.length)||!['playing','abandoned','lost','won'].includes(s.outcome)||!integer(s.score,0,100000000)||!integer(s.durationMs,0,7*86400000)||!integer(s.health,0,30)||!integer(s.kingdomLevel,1,10000)||!integer(s.gold,0,10000000))throw new Error('Invalid run.');
-  if(typeof s.version!=='string'||!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(s.version)||!Number.isFinite(s.seed))throw new Error('Invalid edition.');
+  if(!validGameVersion(s.version)||!Number.isFinite(s.seed))throw new Error('Invalid edition.');
   validateFactionIdentity(s);
   if(Object.hasOwn(s,'durationSeconds')&&(!Number.isFinite(s.durationSeconds)||s.durationSeconds<0||s.durationSeconds>7*86400))throw new Error('Invalid elapsed run duration.');
   const validUnit=t=>t&&Object.hasOwn(families,t.family)&&integer(t.id,1,250)&&integer(t.tier,1,s.factionId&&families[t.family].advanced?1:6)&&integer(t.x,0,36)&&integer(t.z,0,36);

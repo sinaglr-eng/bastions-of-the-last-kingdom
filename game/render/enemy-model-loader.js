@@ -27,9 +27,17 @@ export class EnemyModelLoader{
     for(const key of keys){
       if(this.loaded.has(key)){const value=this.loaded.get(key);this.loaded.delete(key);this.loaded.set(key,value);continue;}
       const failure=this.failures.get(key);if(failure&&(failure.at+15000>Date.now()||failure.attempts>=3))continue;
-      if(!this.pending.has(key)&&this.entries.has(key))this.pending.set(key,{entry:this.entries.get(key),running:false});
+      if(!this.pending.has(key)&&this.entries.has(key)){
+        let resolve;
+        const promise=new Promise(done=>{resolve=done;});
+        this.pending.set(key,{entry:this.entries.get(key),running:false,promise,resolve});
+      }
     }
     this.pump();
+  }
+  waitFor(keys){
+    this.request(keys);
+    return Promise.all(keys.map(key=>this.loaded.has(key)||this.pending.get(key)?.promise||false));
   }
   pump(){
     if(this.disposed)return;
@@ -41,7 +49,7 @@ export class EnemyModelLoader{
         try{if(this.install(row.entry,asset)===false){this.release(key,asset);return;}this.loaded.set(key,asset);this.failures.delete(key);this.onReady(row.entry);}
         catch(error){this.release(key,asset);throw error;}
       }).catch(error=>{if(!this.disposed){this.failures.set(key,{at:Date.now(),attempts:(this.failures.get(key)?.attempts||0)+1});this.onFailure(row.entry,error);}}).finally(()=>{
-        this.running--;this.pending.delete(key);this.trim();this.pump();
+        row.resolve(this.loaded.has(key));this.running--;this.pending.delete(key);this.trim();this.pump();
       });
     }
   }
@@ -49,5 +57,5 @@ export class EnemyModelLoader{
     const protectedSet=this.protectedKeys();
     for(const [key,asset]of this.loaded){if(this.loaded.size<=this.cacheSize)break;if(protectedSet.has(key))continue;this.loaded.delete(key);this.release(key,asset);}
   }
-  dispose(){if(this.disposed)return;this.disposed=true;this.pending.clear();for(const [key,asset]of this.loaded)this.release(key,asset);this.loaded.clear();this.entries.clear();}
+  dispose(){if(this.disposed)return;this.disposed=true;for(const row of this.pending.values())row.resolve(false);this.pending.clear();for(const [key,asset]of this.loaded)this.release(key,asset);this.loaded.clear();this.entries.clear();}
 }

@@ -8,9 +8,29 @@ const number=n=>Math.round((Number(n)||0)*100)/100;
 const unit=t=>({id:t.id,family:t.family,tier:t.tier,x:t.x,z:t.z});
 const commanderSkill=p=>typeof p.commanderSkill==='string'?p.commanderSkill:p.source?.kind==='commander'?p.source.skill||'decisive-strike':p.commanderSkill?'decisive-strike':null;
 const commanderPerformance=()=>({damage:0,hits:0,kills:0,bossKills:0,activations:0});
+
+const localReports=new WeakMap();
+export function restoreLocalReport(game,report){
+  if(report?.version===1&&Array.isArray(report.waves))localReports.set(game,report);
+}
+export function localReportSnapshot(game){
+  const report=localReports.get(game);
+  if(!report)return undefined;
+  if(report.version===1&&typeof report.event!=='function')return report;
+  return {version:1,waves:report.waves,current:report.current};
+}
 export class RunStatistics {
   constructor(game,{id=crypto.randomUUID(),clock=()=>Date.now(),version=GAME_VERSION}={}){
     this.game=game;this.factionId=game.factionId;this.rulesetRevision=game.data.rulesetRevision;this.contentManifestId=game.data.contentManifestId;this.clock=clock;this.id=id;this.startedAt=clock();this.version=version;this.sequence=0;this.waves=[];this.draws=[];this.decisions=[];this.current=null;this.outcome='playing';this.lastSources=new Map();this.sampleClock=0;this.commander=game.data.fr010?{loadout:structuredClone(game.general?.loadout||{}),maxLives:game.maxLives??game.data.balance.startingLives,actions:[]}:null;this.unsubscribe=game.on((type,payload)=>this.event(type,payload));
+    const saved=localReports.get(game);
+    if(saved?.version===1){
+      this.waves=saved.waves;
+      if(game.phase==='combat'&&saved.current?.index===game.round){
+        this.current=saved.current;
+        this.waveUnits=new Map(this.current.towers.map(row=>[row.id,row]));
+      }
+    }
+    localReports.set(game,this);
   }
   event(type,p){
     if(this.game.developerMode)return;
@@ -22,7 +42,7 @@ export class RunStatistics {
     if(this.commander&&type==='general-promoted')this.commander.actions.push({skill:'field-promotion',wave:g.round,phase:g.phase,cost:p.cost??3,reroll:!!p.reroll,drawIds:g.draft.draws.filter(d=>d.placed).map(d=>d.towerId),upgrades:(p.upgrades||[]).map(u=>({towerId:u.towerId??u.tower?.id,family:u.tower?.family??g.towers.find(t=>t.id===u.towerId)?.family,from:u.from,to:u.to,x:u.x??u.tower?.x,z:u.z??u.tower?.z}))});
     if(this.commander&&type==='general-strike')this.commander.actions.push({skill:'decisive-strike',wave:g.round,phase:g.phase,cost:0,targets:(p.targets||[]).map(t=>({id:t.enemy?.id??t.id,type:t.enemy?.type??t.type,boss:!!(t.enemy?.boss??t.boss),visible:t.visible??t.visibleBeforeDeath??null}))});
     if(type==='wave'){
-      this.current={index:g.round,boss:!!g.wave.boss,completed:false,startHealth:g.lives,endHealth:g.lives,healthLost:0,kills:0,bossKills:0,leaks:0,spawned:0,durationMs:0,routeLength:g.grid.route.length-1,kingdomLevel:g.economy.level,mastery:g.economy.mastery,enemyTypes:{},towers:g.towers.filter(t=>t.state==='active').map(t=>({...unit(t),damage:0,hits:0,shots:0,kills:0,controlSeconds:0,supportSeconds:0})),effects:{},...(this.commander?{commander:commanderPerformance()}:{} )};
+      this.current={index:g.round,boss:!!g.wave.boss,completed:false,observedFrom:g.combat.elapsed||0,startHealth:g.lives,endHealth:g.lives,healthLost:0,kills:0,bossKills:0,leaks:0,spawned:0,durationMs:0,routeLength:g.grid.route.length-1,kingdomLevel:g.economy.level,mastery:g.economy.mastery,enemyTypes:{},towers:g.towers.filter(t=>t.state==='active').map(t=>({...unit(t),damage:0,hits:0,shots:0,kills:0,controlSeconds:0,supportSeconds:0})),effects:{},...(this.commander?{commander:commanderPerformance()}:{} )};
       this.waveUnits=new Map(this.current.towers.map(t=>[t.id,t]));
     }
     const w=this.current;
@@ -35,7 +55,7 @@ export class RunStatistics {
     if(w&&type==='hit')this.lastSources.set(p.enemy.id,commanderSkill(p)?{commanderSkill:commanderSkill(p)}:p.source?.id);
     if(w?.commander&&type==='general-strike')w.commander.activations++;
     if(w&&type==='leak'){w.leaks++;w.healthLost+=p.healthLost??(p.enemy.leak||1);if(w.enemyTypes[p.enemy.type])w.enemyTypes[p.enemy.type].leaks++;}
-    if(type==='reward')this.finishWave(true);
+    if(type==='wave-complete'||type==='reward')this.finishWave(true);
     if(type==='won'){this.finishWave(true);this.outcome='won';this.finishedAt=this.clock();}
     if(type==='lost'){this.finishWave(false);this.outcome='lost';this.finishedAt=this.clock();}
   }
@@ -62,7 +82,7 @@ export class RunStatistics {
       if(seconds)w.effects.melancholy=(w.effects.melancholy||0)+seconds;
     }
   }
-  finishWave(completed){if(!this.current)return;this.current.completed=completed;this.current.endHealth=this.game.lives;this.current.durationMs=Math.round(this.game.combat.elapsed*1000);this.waves.push(this.current);if(this.game.data.fr010&&this.waves.length>50)this.waves.shift();if(this.game.data.fr010){this.draws=this.draws.slice(-1000);this.decisions=this.decisions.slice(-1000);}this.current=null;this.lastSources.clear();this.sampleClock=0;}
+  finishWave(completed){if(!this.current)return;this.current.completed=completed;this.current.endHealth=this.game.lives;this.current.durationMs=Math.round(this.game.combat.elapsed*1000);this.waves.push(this.current);if(this.game.data.fr010){this.draws=this.draws.slice(-1000);this.decisions=this.decisions.slice(-1000);}this.current=null;this.lastSources.clear();this.sampleClock=0;}
   snapshot({abandoned=false}={}){
     const g=this.game;let waves=this.waves.map(w=>structuredClone(w));
     if(this.current)waves.push({...structuredClone(this.current),endHealth:g.lives,durationMs:Math.round(g.combat.elapsed*1000)});

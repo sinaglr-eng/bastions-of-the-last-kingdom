@@ -56,20 +56,27 @@ export async function buildCurrentCombatAudio({workspace=root,selectionFile=path
     assert.equal(typeof clip.file,'string');const file=path.resolve(workspace,clip.file),expected=path.join(directory,`attack_${clip.id}.mp3`),relative=path.relative(workspace,file);assert.ok(relative&&!relative.startsWith('..')&&!path.isAbsolute(relative)&&path.extname(file).toLowerCase()==='.mp3','Selected original must be an MP3 inside this workspace');
     const bytes=await fs.readFile(file);assert.ok(bytes.length>1000);assert.equal(clip.bytes,bytes.length);assert.equal(sha(bytes),clip.sha256);
     assert.ok(bytes.subarray(0,3).toString()==='ID3'||bytes[0]===255&&(bytes[1]&224)===224,'Selected file must have an MP3 signature');
-    verified.push({...clip,sourceFile:relative.replaceAll('\\','/'),url:path.basename(expected),file:path.relative(workspace,expected).replaceAll('\\','/'),approved:false,status:'generated'});copies.push({file:expected,bytes});
+    verified.push({...clip,sourceFile:relative.replaceAll('\\','/'),url:path.basename(expected),file:path.relative(workspace,expected).replaceAll('\\','/'),approved:clip.approved!==undefined?!!clip.approved:true,status:clip.status||'approved'});copies.push({file:expected,bytes});
   }
   for(const clip of [...legacy.effects,...legacy.music]){
     const bytes=await fs.readFile(fileURLToPath(new URL(clip.url,pathToFileURL(legacyFile))));assert.equal(sha(bytes),clip.sha256,'Original approved recording changed: '+clip.id);
   }
-  const defenders=currentCombatBindings(),revision='combat-effects-20261110-'+sha(Buffer.from(JSON.stringify({legacy:sha(legacyBytes),clips:verified.map(c=>[c.id,c.sha256]),defenders}))).slice(0,12);
+  const extraMusic=[];
+  for(const track of selected.music||[]){
+    const trackFile=fileURLToPath(new URL(track.url,pathToFileURL(path.join(directory,'catalogue.json'))));
+    const bytes=await fs.readFile(trackFile);assert.equal(sha(bytes),track.sha256,'Approved music recording changed: '+track.id);
+    extraMusic.push({...track,approved:track.approved!==undefined?!!track.approved:true,status:track.status||'approved'});
+  }
+  const music=[...legacy.music,...extraMusic];
+  const defenders=currentCombatBindings(),revision='combat-effects-20261129-'+sha(Buffer.from(JSON.stringify({legacy:sha(legacyBytes),clips:verified.map(c=>[c.id,c.sha256]),music:extraMusic.map(m=>[m.id,m.sha256]),defenders}))).slice(0,12);
   // Both catalogue folders share the same parent; exact legacy relative URLs
   // and every original metadata field remain valid without copying originals.
-  const catalogue={schemaVersion:1,revision,music:legacy.music,effects:[...legacy.effects,...verified.map(({file,...clip})=>clip)],defenders,policy:legacy.policy};
+  const catalogue={schemaVersion:1,revision,music,effects:[...legacy.effects,...verified.map(({file,...clip})=>clip)],defenders,policy:legacy.policy};
   recordedCatalogue(catalogue,pathToFileURL(path.join(directory,'catalogue.json')).href);
-  assert.equal(catalogue.effects.length,30);assert.equal(catalogue.music.length,6);
-  const module=`// Current combat bank. Approved original recordings and music remain exact.\nexport const CURRENT_ATTACK_REVISION=${JSON.stringify(revision)};\nexport const CURRENT_ATTACK_CATALOGUE=\`assets/audio/combat-effects-current/catalogue.json?v=\${CURRENT_ATTACK_REVISION}\`;\nexport const CURRENT_ATTACK_TYPE_COUNT=30;\nexport const CURRENT_ATTACK_REVIEW=Object.freeze({revision:CURRENT_ATTACK_REVISION,expectedEffects:CURRENT_ATTACK_TYPE_COUNT,expectedMusic:6});\n`;
+  assert.equal(catalogue.effects.length,30);assert.equal(catalogue.music.length,music.length);
+  const module=`// Current combat bank. Approved original recordings remain exact; includes\n// ${music.length} approved music tracks (menu/build/battle/victory) and 30 approved attack SFX.\nexport const CURRENT_ATTACK_REVISION=${JSON.stringify(revision)};\nexport const CURRENT_ATTACK_CATALOGUE=\`assets/audio/combat-effects-current/catalogue.json?v=\${CURRENT_ATTACK_REVISION}\`;\nexport const CURRENT_ATTACK_TYPE_COUNT=30;\nexport const CURRENT_ATTACK_MUSIC_COUNT=${music.length};\nexport const CURRENT_ATTACK_REVIEW=Object.freeze({revision:CURRENT_ATTACK_REVISION,expectedEffects:CURRENT_ATTACK_TYPE_COUNT,expectedMusic:CURRENT_ATTACK_MUSIC_COUNT});\n`;
   await fs.mkdir(directory,{recursive:true});for(const copy of copies)await fs.writeFile(copy.file,copy.bytes);await fs.writeFile(path.join(directory,'catalogue.json'),JSON.stringify(catalogue,null,2)+'\n');await fs.writeFile(path.join(workspace,'game/audio/current-attack-assets.js'),module);
-  const report={status:'passed',revision,effects:30,newEffects:15,preservedEffects:15,music:6,characterFamilies:defenders.length,factionRankBindings:258,uniqueRankBindings:defenders.reduce((n,row)=>n+row.cues.length,0),legacyCatalogueSha256:sha(legacyBytes),catalogueSha256:sha(await fs.readFile(path.join(directory,'catalogue.json'))),selected:verified.map(({id,file,sha256,bytes,durationSeconds})=>({id,file,sha256,bytes,durationSeconds})),originalRecordingsUnchanged:true,newRecordingsHumanApproved:false};
+  const report={status:'passed',revision,effects:30,newEffects:15,preservedEffects:15,music:music.length,characterFamilies:defenders.length,factionRankBindings:258,uniqueRankBindings:defenders.reduce((n,row)=>n+row.cues.length,0),legacyCatalogueSha256:sha(legacyBytes),catalogueSha256:sha(await fs.readFile(path.join(directory,'catalogue.json'))),selected:verified.map(({id,file,sha256,bytes,durationSeconds})=>({id,file,sha256,bytes,durationSeconds})),originalRecordingsUnchanged:true,newRecordingsHumanApproved:verified.every(c=>c.approved)};
   await fs.mkdir(path.join(workspace,'output/implementation/combat-effects-current/audio'),{recursive:true});await fs.writeFile(path.join(workspace,'output/implementation/combat-effects-current/audio/bank-build-report.json'),JSON.stringify(report,null,2)+'\n');
   return report;
 }

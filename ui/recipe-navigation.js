@@ -1,4 +1,4 @@
-import {siteUrl} from '../game/site-url.js';
+import {fieldGlyph} from './field-heraldry.js';
 import {publicRecipe} from './recipe-visibility.js';
 import {recipeFamily,recipeTier,rankLabel,recipeTreeProgress} from '../game/core/recipes.js';
 import {defenderCode} from '../game/core/unit-label.js';
@@ -74,10 +74,8 @@ export function pinnedMissingBasicSummary(game,recipe=game.pinned){
   return target?missingBasicFrontier(recipeTreeProgress(target,recipeDisplayInventory(game,target),game.data),game.data):{items:[],total:0,summary:'None'};
 }
 
-const recipeStatusImages={
- built:'war-table/ui-icons/check.webp',draft:'commander-generated/skill-recruitment-focus.webp',missing:'war-table/ui-icons/help.webp'
-};
+const statusMarks={built:'check',draft:'rally',missing:'missingPiece'};
 export function recipeStatusIcon(state){
- const file=recipeStatusImages[state];
- return file?`<img class="recipe-status-image" src="${siteUrl('assets/ui/'+file)}" alt="" width="18" height="18">`:'';
+ const mark=statusMarks[state];
+ return mark?fieldGlyph(mark,'recipe-status-image recipe-status-'+state):'';
 }

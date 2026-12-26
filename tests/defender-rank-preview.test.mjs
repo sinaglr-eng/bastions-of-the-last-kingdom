@@ -163,8 +163,8 @@ test('production defender panel removes descriptive, Strong/Weak and pause-expla
       const html=render(tower);
       assert.doesNotMatch(html,/<p class="(?:strength|weakness)"|Strong:|Weak:|<small>Pauses new attacks|Support and MVP auras stay active/);
       assert.doesNotMatch(html,/<p class="role">/);if(html.includes('<p>No combination uses this defender at the viewed rank.</p>'))fallback=true;
-      assert.match(html,/<h2 class="tower-name">/);assert.match(html,/class="defender-heading folio-identity"/);assert.match(html,/class="tower-effects/);assert.match(html,/Damage \/ hit/);assert.match(html,/Direct DPS/);assert.match(html,/Target priority/);
-      assert.match(html,/MVP Level: 10 \/ 10/);assert.match(html,/Own damage \+50%/);assert.doesNotMatch(html,/Nearby allies gain|Enemy armor −/);assert.match(html,/data-action="tower-pause" aria-pressed="false" aria-label="Pause unit attacks"/);assert.ok(html.indexOf('data-action="tower-pause"')<html.indexOf('</header>'));assert.ok(html.indexOf('class="rank-preview"')<html.indexOf('Target priority')||definition.advanced);assert.ok(html.indexOf('class="mvp-details"')<html.indexOf('class="selected-support"'));assert.ok(html.indexOf('class="selected-support"')<html.indexOf('Target priority'));
+      assert.match(html,/<h2 class="tower-name">/);assert.match(html,/class="defender-heading folio-identity"/);assert.match(html,/class="tower-effects/);assert.match(html,/Damage \/ hit/);assert.match(html,/Direct DPS/);assert.doesNotMatch(html,/Target priority/);
+      assert.match(html,/MVP Level: 10 \/ 10/);assert.match(html,/Own damage \+50%/);assert.doesNotMatch(html,/Nearby allies gain|Enemy armor −/);assert.doesNotMatch(html,/data-action="tower-pause"/);assert.ok(html.indexOf('class="mvp-details"')<html.indexOf('class="selected-support"'));assert.match(html,/field-ability-details/);
       if(!definition.advanced)assert.equal((html.match(/data-action="preview-rank"/g)||[]).length,6);
     }
     assert.equal(panelGameSnapshot(game),before,'Panel changes and comparisons leave actual towers and draft unchanged');

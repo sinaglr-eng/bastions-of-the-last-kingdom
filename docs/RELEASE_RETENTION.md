@@ -1,6 +1,6 @@
 # Current game release only
 
-The sole maintained game release is **0.9** (`0.9.0` in the manifest), served publicly at [forgedalliances.com](https://forgedalliances.com/). The active production and staging identities are recorded in [current state](CURRENT_STATE.md). The [deployment guide](DEPLOYMENT.md) identifies the legacy Sites records and the separate GitHub Pages workflow.
+The [release manifest](../public/release.json) identifies the current local game edition. The [production manifest](https://forgedalliances.com/release.json) identifies the edition served to players. The active production and staging identities are recorded in [current state](CURRENT_STATE.md). The [deployment guide](DEPLOYMENT.md) identifies the legacy Sites records and the separate GitHub Pages workflow.
 
 Previous playable releases, source/production backup packages, release tags and backup branches are not maintained. Publication advances the existing remote history without rewriting the shared checkout's branch or index. Ordinary Git history remains intact.
 

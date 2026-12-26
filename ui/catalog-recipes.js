@@ -33,7 +33,7 @@ export function championCatalogModel(game,data=game.data,state={}){
     const progress=walk(tree).some(node=>node.towerId!==null),available=legal.has(recipe.id);
     const matches=recipeLabel(recipe,data).toLocaleLowerCase('en-US').includes(query)&&recipeMatches(stats,filters,{family})&&(filters.status==='all'||filters.status==='available'&&available||filters.status==='progress'&&progress);
     const craftable=selectedLegal.has(recipe.id),reason=craftable?'':available?'Select an eligible ingredient on the battlefield to choose the result foundation.':game.commandMove.active?'Finish or cancel Move before combining.':['won','lost'].includes(game.phase)?'Run ended · Read-only recipe catalog.':game.phase==='combat'?'Recruit champions between waves.':counts.draft&&game.phase==='build'?'Place all five recruits before combining current candidates.':counts.missing?`${counts.missing} exact ${counts.missing===1?'ingredient is':'ingredients are'} missing.`:'Select a matching ingredient and satisfy the recipe’s current-round rules.';
-    return {recipe,family,name:recipeLabel(recipe,data),stats,inventory,tree,counts,builtBasics,progress,available,craftable,reason,builtCount:builtTowerCount(game.towers,family),matches};
+    return {recipe,family,name:recipeLabel(recipe,data),stats,inventory,tree,counts,basics,builtBasics,progress,available,craftable,reason,builtCount:builtTowerCount(game.towers,family),matches};
   });
   return {state:filters,rows,matches:rows.filter(row=>row.matches),selected:rows.find(row=>row.recipe.id===filters.recipeId)||null};
 }

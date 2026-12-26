@@ -1,3 +1,4 @@
+import {validGameVersion} from '../game/release.js';
 import factionRegistry from '../data/faction-memberships.json' with {type:'json'};
 import {playerName,validId,validateSnapshot,validateFactionIdentity} from './validation.js';
 import families from '../data/towers.json' with {type:'json'};
@@ -8,8 +9,8 @@ import {servicePage,seasonPage,STATISTICS_EDITION,STATISTICS_RELEASE_NAME} from 
 const hash=async value=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const response=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const validToken=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
-async function body(request){
-  const limit=500000;if(Number(request.headers.get('Content-Length'))>limit)throw new Error('Request too large.');
+async function body(request,limit=500000){
+  if(Number(request.headers.get('Content-Length'))>limit)throw new Error('Request too large.');
   const reader=request.body?.getReader();if(!reader)throw new Error('Invalid request body.');let size=0,text='';const decoder=new TextDecoder('utf-8',{fatal:true});
   for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw new Error('Request too large.');}text+=decoder.decode(value,{stream:true});}text+=decoder.decode();return JSON.parse(text);
 }
@@ -50,9 +51,24 @@ export async function handle(request,env,ctx){
     return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});
   }
   if(!db)return response({error:'Statistics storage is unavailable.'},503);
+  if(path==='/api/bug-reports'&&request.method==='POST'){
+    if(!request.headers.get('Content-Type')?.startsWith('application/json'))return response({error:'Use a JSON report.'},415);
+    if(!await rateLimit(request,env,'bug-report',12,3600000))return response({error:'Too many reports. Try again later.'},429);
+    const report=await body(request,12000);
+    const message=typeof report?.message==='string'?report.message.trim():'';
+    if(!validId(report?.id)||!validGameVersion(report?.version)||message.length<5||message.length>2000)
+      return response({error:'Enter 5–2,000 characters and a valid game version.'},400);
+    const result=await db.prepare('INSERT INTO bug_reports(id,version,message,created_at) VALUES (?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(report.id,report.version,message,Date.now()).run();
+    const inserted=Number(result.meta?.changes??result.changes)>0;
+    if(!inserted){
+      const previous=await db.prepare('SELECT version,message FROM bug_reports WHERE id=?').bind(report.id).first();
+      if(previous?.message!==message||previous.version!==report.version)return response({error:'This report reference is already used.'},409);
+    }
+    return response({id:report.id},inserted?201:200);
+  }
   if(path==='/api/health'){await db.prepare('SELECT COUNT(*) AS tables FROM sqlite_schema WHERE name = ?').bind('runs').first();return response({ok:true,storage:'SQLite',edition:STATISTICS_EDITION,releaseName:STATISTICS_RELEASE_NAME});}
   if(request.method==='POST'&&path==='/api/runs'){
-    const b=await body(request);if(!validId(b.id)||!validToken(b.writeToken)||!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(b.version)||![10,50].includes(b.mode)||!Number.isFinite(b.seed))return response({error:'Invalid new run.'},400);
+    const b=await body(request);if(!validId(b.id)||!validToken(b.writeToken)||!validGameVersion(b.version)||![10,50].includes(b.mode)||!Number.isFinite(b.seed))return response({error:'Invalid new run.'},400);
     validateFactionIdentity(b);const existing=await owner(db,b.id,b.writeToken);if(existing){const identity=JSON.parse(existing.summary_json);if(existing.version!==b.version||existing.mode!==b.mode||existing.seed!==String(b.seed)||(identity.factionId??null)!==(b.factionId??null)||identity.rulesetRevision!==b.rulesetRevision||identity.contentManifestId!==b.contentManifestId)return response({error:'Run identity cannot change.'},400);return response({id:b.id},201);}
     if(!await rateLimit(request,env,'start',30,3600000))return response({error:'Too many new runs. Please try again later.'},429);
     await db.prepare('DELETE FROM request_limits WHERE period < ?').bind(Date.now()-86400000).run();
@@ -63,7 +79,7 @@ export async function handle(request,env,ctx){
   const exclusionPath=path.match(/^\/api\/runs\/([a-f0-9-]{36})\/developer-mode$/i);
   if(request.method==='POST'&&exclusionPath){
     const b=await body(request),id=exclusionPath[1];
-    if(!validId(id)||!validToken(b.writeToken)||!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(b.version)||![10,50].includes(b.mode)||!Number.isFinite(b.seed))return response({error:'Invalid run exclusion.'},400);
+    if(!validId(id)||!validToken(b.writeToken)||!validGameVersion(b.version)||![10,50].includes(b.mode)||!Number.isFinite(b.seed))return response({error:'Invalid run exclusion.'},400);
     validateFactionIdentity(b);
     const identity=JSON.stringify(b.factionId?{factionId:b.factionId,rulesetRevision:b.rulesetRevision,contentManifestId:b.contentManifestId}:{});
     // The tombstone also covers a run whose first checkpoint is still in flight.
@@ -105,7 +121,7 @@ export async function handle(request,env,ctx){
     await db.prepare("UPDATE runs SET name = ? WHERE id = ? AND name IS NULL AND outcome IN ('won','lost')").bind(name,id).run();return response(await standings(db,run.mode,b.leaderboardVersion==='all'?'all':run.version,id,JSON.parse(run.summary_json).factionId??null));
   }
   if(request.method==='GET'&&path==='/api/leaderboard'){
-    const mode=Number(url.searchParams.get('mode')),version=url.searchParams.get('version');if(![10,50].includes(mode)||!(version==='all'||/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(version||'')))return response({error:'Choose a valid campaign and edition.'},400);
+    const mode=Number(url.searchParams.get('mode')),version=url.searchParams.get('version');if(![10,50].includes(mode)||!(version==='all'||validGameVersion(version)))return response({error:'Choose a valid campaign and edition.'},400);
     const factionId=url.searchParams.get('faction');if(factionId&&!['legacy','crown','forge','grove'].includes(factionId))return response({error:'Invalid faction.'},400);return response(await standings(db,mode,version,url.searchParams.get('id'),factionId==='legacy'?null:factionId));
   }
   if(request.method==='GET'&&path==='/api/admin/statistics'){

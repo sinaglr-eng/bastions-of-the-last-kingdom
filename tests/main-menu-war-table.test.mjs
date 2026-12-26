@@ -1,12 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {homeMenuMarkup,replaceRunMarkup} from '../ui/home-menu.js';
+
+test('offline download sits beside Maze Builder and omits the redundant guest shortcut',()=>{
+ const html=homeMenuMarkup({player:{user:{id:'player'}},offlineDownloads:true});
+ assert.match(html,/home-utility-actions[\s\S]*data-nav="maze"[\s\S]*<offline-game-download>/);
+ assert.doesNotMatch(html,/offline-game-panel|\?offline=guest/);
+});
 import {MainMenu} from '../ui/main-menu.js';
 
 const saved={meta:{phase:'combat',factionId:'crown',round:7,elapsedSeconds:93},savedAt:1};
 test('Guest can choose a new faction and keep an independent saved continuation; account actions are locked',()=>{
  const html=homeMenuMarkup({player:{user:null},saved,selectedFaction:'grove'});
- assert.match(html,/data-new-faction="grove" aria-pressed="true"/);assert.match(html,/New Game · Elves/);assert.match(html,/Human · Wave 7<\/h3>/);
+ assert.equal((html.match(/data-faction-scene=/g)||[]).length,1);
+ assert.match(html,/homeland\/grove-banner\.webp/);
+ assert.match(html,/controls\/elves-selected\.webp/);
+ assert.match(html,/controls\/dwarves-idle\.webp/);
+ assert.match(html,/controls\/human-idle\.webp/);
+ assert.match(html,/data-new-faction="grove" aria-pressed="true"/);assert.match(html,/New Elves defense/);assert.match(html,/Human · Wave 7<\/h2>/);
  assert.doesNotMatch(html,/war-destinations|Your next medal/);assert.match(html,/data-nav="maze"/);assert.equal((html.match(/Sign in to equip skills, slot/g)||[]).length,3);
  const shell=MainMenu.prototype.shell.call({page:'home',player:{user:null}},'',html);for(const page of ['achievements','general'])assert.match(shell,new RegExp(`data-nav="${page}"[^>]*disabled`));
  assert.doesNotMatch(html,/data-nav="settings"/);
@@ -14,6 +25,24 @@ test('Guest can choose a new faction and keep an independent saved continuation;
 });
 test('Guest cannot navigate directly into account-only menu pages',async()=>{
  for(const page of ['general','achievements','account']){const opened=[];let message;await MainMenu.prototype.show.call({player:{user:null},show:async p=>opened.push(p),status:text=>{message=text;}},page);assert.deepEqual(opened,['sign-in']);assert.match(message,/Sign in/);}
+});
+test('the open Home screen changes the last battle and chest count as soon as rewards arrive',()=>{
+ const result={runId:'last-battle',phase:'lost',wave:24,score:'133707'},player={user:{id:'player'},lastBattle:result,profile:{artifacts:{counts:[]}},battleReceipt:()=>null};
+ const html=homeMenuMarkup({player});
+ assert.match(html,/Defeat · Wave 24 · 133,707 score/);assert.match(html,/Account rewards are syncing/);assert.match(MainMenu.prototype.shell.call({page:'home',player},'',html),/data-chest-count/);
+ const status={dataset:{lastBattle:result.runId}},chests={setAttribute(){}},root={hidden:false,querySelectorAll:()=>[],querySelector:selector=>({'[data-last-battle]':status,'[data-chest-count]':chests})[selector]};
+ const menu=Object.assign(Object.create(MainMenu.prototype),{player,root,page:'home'});
+ player.profile.artifacts.counts=[{status:'ready',count:2}];player.battleReceipt=()=>({status:'confirmed',amount:7});
+ menu.refreshAccount();
+ assert.equal(status.textContent,'+7 XP added to your account.');assert.equal(chests.textContent,2);
+});
+test('Home uses the just-saved result without waiting for another storage read or the active-run endpoint',async()=>{
+ const calls=[],meta={runId:'completed',accountId:'player',phase:'lost',round:24},player={user:{id:'player',name:'Player'},online:true,
+  store:{get(){calls.push('local');return {meta};}},
+  request(){calls.push('cloud');return {run:null};}};
+ const menu=Object.assign(Object.create(MainMenu.prototype),{player,app:{},root:{hidden:true,querySelector:()=>null},page:'home'});
+ await menu.show('home',{skipCloudCheck:true,localSave:{meta}});
+ assert.deepEqual(calls,[]);assert.equal(menu.root.hidden,false);assert.match(menu.root.innerHTML,/Last defense[\s\S]*Defeat · Wave 24/);
 });
 test('Starting a selected faction commits only once while model preparation is pending and clears busy state on failure',async()=>{
  const attrs=new Map(),calls=[];let finish;const pending=new Promise(resolve=>{finish=resolve;});

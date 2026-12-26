@@ -155,14 +155,6 @@
 
 .war-faction-scene[hidden]{display:none}
 
-.offline-game-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #c7ab76;margin:16px 0 0;padding:14px 0 0;color:#264e45}
-.offline-game-panel p,.offline-game-panel small{margin:3px 0;font-size:.88em}
-.offline-game-panel a{color:#285746;text-underline-offset:3px}
-.offline-game-panel offline-game-download{display:grid;justify-items:end;gap:4px}
-.offline-game-panel progress{width:100%;height:6px;accent-color:#276451}
-.offline-game-panel progress[hidden]{display:none}
-.offline-game-panel button{min-height:40px}
-@media(max-width:650px){.offline-game-panel{align-items:start;flex-direction:column}.offline-game-panel offline-game-download{justify-items:start}}
 
 
 #main-menu[aria-busy=true] .page-home>.menu-status::before,
@@ -172,8 +164,35 @@
  content:"";display:inline-block;width:2.25rem;height:2.25rem;margin-inline-end:.45rem;
  vertical-align:middle;background:var(--game-loading-art) center/contain no-repeat
 }
-.season-summary{margin-block:1rem;padding:1rem 1.25rem;background:#faf3de;border:1px solid #d0b77d;border-radius:.4rem}
-.season-summary h2,.season-summary p{margin:0 0 .5rem}
+#main-menu .season-summary{
+ position:relative;isolation:isolate;overflow:hidden;
+ margin-block:1rem;padding:clamp(14px,2vw,25px);
+ border:1px solid #b6924c;border-radius:5px;
+ background:radial-gradient(ellipse at top left,#3e5a3e,#1c362c 68%);color:#fff1ce;
+ box-shadow:inset 0 0 0 3px #e5bf713f,0 3px 8px #583f2033;
+}
+#main-menu .season-summary-art{
+ position:absolute;z-index:-1;inset:0 auto 0 23%;width:59%;height:100%;
+ display:block;object-fit:cover;object-position:center 43%;opacity:.78;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 31%,#000 70%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 31%,#000 70%,transparent);
+}
+#main-menu .season-summary-header{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}
+#main-menu .season-summary-status{
+ display:inline-block;padding:4px 9px;border:1px solid #c9a760;border-radius:3px;
+ color:#f3d79b;font:700 12px/1.2 var(--war-sans,system-ui);letter-spacing:.05em;text-transform:uppercase;
+}
+#main-menu .season-summary-status.is-current{background:#f2d181;color:#382c16}
+#main-menu .season-summary-header h2{margin:7px 0 0;font:700 clamp(26px,3vw,40px)/1.1 Georgia,serif;color:#fff3cf}
+#main-menu .season-summary-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#main-menu .season-summary-dates>div{
+ min-width:0;padding:8px clamp(9px,1.6vw,22px);border:1px solid #c2a168;border-radius:4px;
+ background:linear-gradient(120deg,#fff2d2,#ead3a3);color:#293729;
+}
+#main-menu .season-summary-dates dt{font:700 12px/1.3 var(--war-sans,system-ui);color:#614c28}
+#main-menu .season-summary-dates dd{margin:3px 0 0;font:700 clamp(15px,1.5vw,20px)/1.25 Georgia,serif}
+#main-menu .season-summary-dates time span{display:block;font:600 12px/1.35 var(--war-sans,system-ui)}
+#main-menu .season-summary p{margin:12px 0 0;color:#f8e9c9;text-shadow:0 1px 3px #142a20,0 0 8px #142a20}
 #main-menu .war-hall-controls{align-items:flex-end}
 #main-menu .war-hall-controls .war-faction-tabs{flex:1 1 max-content}
 #main-menu .war-hall-controls .war-faction-tabs button{min-height:46px}
@@ -193,7 +212,14 @@
 @media(max-width:1000px){
  #main-menu .war-hall-controls .war-faction-tabs{flex-basis:100%}
 }
+@media(max-width:760px){
+ #main-menu .season-summary-art{
+  position:static;width:100%;height:clamp(104px,29vw,158px);margin-bottom:12px;
+  border-radius:3px;opacity:1;-webkit-mask-image:none;mask-image:none;
+ }
+}
 @media(max-width:600px){
+ #main-menu .season-summary-dates{width:100%}
  #main-menu .war-hall-controls{gap:8px}
  #main-menu .war-hall-controls .war-select-control{flex:1 1 9rem;min-width:0}
  #main-menu .war-hall-controls select{min-width:0}

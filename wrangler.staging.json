@@ -1,0 +1,28 @@
+{
+  "name": "forged-alliances-staging",
+  "main": "backend/cloudflare-staging.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "PLAYER_CHECKPOINTS": "true",
+    "AUTH_BASE_URL": "https://forged-alliances-staging.sinagl-r.workers.dev",
+    "GAME_ORIGINS": "https://forged-alliances-staging.sinagl-r.workers.dev",
+    "AUTH_MAIL_MODE": "email",
+    "AUTH_ENABLE_EMAIL": "true",
+    "AUTH_EMAIL_FROM": "Forged Alliances TD <accounts@mail.forgedalliances.com>"
+  },
+  "assets": {
+    "directory": "./artifacts/cloudflare-staging",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "forged-alliances-staging",
+      "database_id": "52ceb6b7-267d-4d9d-b7e5-e9437048ed13",
+      "migrations_dir": "backend/drizzle"
+    }
+  ]
+}

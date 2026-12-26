@@ -13,12 +13,12 @@ export const factionTemplateBatching=scene=>factionBatches.get(scene)||null;
 // A pending asset must not impersonate a defender from a different renderer
 // or rank. This low, selectable marker retains the occupied tile while the
 // exact approved figure loads. It has no character rig or source materials.
-export function defenderLoadingTemplate(status='loading'){
+export function defenderLoadingTemplate(status='loading',portrait=null){
   const root=new Group();root.name=status==='unavailable'?'Defender model unavailable':'Loading approved defender model';
   root.userData.defenderModelStatus=status;
-  const art=status==='unavailable'?'assets/ui/war-table/ui-icons/close.webp':'assets/ui/hud-generated/time.webp';
-  const marker=battlefieldIcon(siteUrl(art),.74,{depthTest:true});
-  marker.rotation.x=-Math.PI/2;marker.position.y=.07;root.add(marker);
+  const art=portrait||'assets/ui/war-table/ui-icons/status-guest-lock.webp';
+  const marker=battlefieldIcon(siteUrl(art),portrait ? .88 : .60,{depthTest:true});
+  marker.rotation.x=portrait ? -.78 : -Math.PI/2;marker.position.y=portrait ? .46 : .07;root.add(marker);
   return root;
 }
 

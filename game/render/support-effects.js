@@ -1,3 +1,4 @@
+import {auraMarks,SUPPORT_EFFECT_STYLES} from './aura-marks.js';
 import {supportArtwork,applyStatusTexture} from './status-art.js';
 import * as THREE from 'three';
 import {distance,readTowerStats as towerStats,offensiveAuraRange,damageDefenseBreakdown,combatTowerStats} from '../core/math.js';
@@ -9,17 +10,7 @@ import {skyHuntAura,skyHuntSlow} from '../core/sky-hunt.js';
 // Read-only display of the actual rules in supportBonuses/CombatManager.
 // A source includes itself in the current game. Maxima win inside each haste
 // ordinary group; the Otomad group adds independently. Other auras use maxima.
-export const SUPPORT_EFFECT_STYLES=Object.freeze({
-  haste:Object.freeze({label:'Attack speed',color:'#53dcff',glyph:'clock'}),
-  damage:Object.freeze({label:'Damage',color:'#ffc36b',glyph:'blade'}),
-  range:Object.freeze({label:'Range',color:'#54e5c1',glyph:'arrows'}),
-  controlResistance:Object.freeze({label:'Control protection',color:'#b393ff',glyph:'shield'}),
-  trueStrike:Object.freeze({label:'Unfailing aim',color:'#fff8e4',glyph:'target'}),
-  dread:Object.freeze({label:'Dread',color:'#dd71df',glyph:'spiral'}),
-  disarm:Object.freeze({label:'Disarmed',color:'#ff514e',glyph:'brokenSword'}),
-  weakened:Object.freeze({label:'Barricade disruption',color:'#e69b69',glyph:'crack'}),
-  melancholy:Object.freeze({label:'Melancholy',color:'#9bb4ed',glyph:'moon'}),
-});
+export {SUPPORT_EFFECT_STYLES} from './aura-marks.js';
 export const ENEMY_EFFECT_STYLES=Object.freeze({
   slow:Object.freeze({label:'Slowed',color:'#71d1e6',glyph:'clock'}),
   freeze:Object.freeze({label:'Frozen',color:'#cef6ff',glyph:'snowflake'}),
@@ -38,10 +29,7 @@ export const ENEMY_EFFECT_STYLES=Object.freeze({
 });
 const positiveKeys=['haste','damage','range','controlResistance','trueStrike'];
 const negativeKeys=['dread','disarm','weakened','melancholy'];
-// One legible wall hue, in the same stable order as the effect legend. Every
-// simultaneous effect retains its own independent glyph and halo segment.
-export const SUPPORT_TINT_PRIORITY=Object.freeze([...positiveKeys,...negativeKeys]);
-export const supportTintKey=state=>SUPPORT_TINT_PRIORITY.find(key=>state.byKey[key])||null;
+// The subtle wall tint follows the first effect. Each effect also has its own symbol.
 const percent=n=>`${Math.round(n*100)}%`;
 const unique=values=>[...new Set(values)];
 const combatActive=options=>!!options.combat&&(options.phase??options.combat.game?.phase??'combat')==='combat';
@@ -173,7 +161,7 @@ export function enemyStatusState(enemy,towers,data,options={}){
 }
 
 const noPick=()=>{};
-function geometryFor(glyph,{inner=.51,outer=.58,glyphRadius=.74,angle=.65}={}){
+function geometryFor(glyph,{inner=.51,outer=.58,glyphRadius=.74,angle=.65}={},mark){
   const vertices=[],uvs=[];
   for(let i=0;i<16;i++){
     if(i%4===3)continue;
@@ -184,13 +172,26 @@ function geometryFor(glyph,{inner=.51,outer=.58,glyphRadius=.74,angle=.65}={}){
   }
   const glyphStart=vertices.length/3;
   const half=.18,z=-glyphRadius;
-  vertices.push(-half,0,z-half,-half,0,z+half,half,0,z-half,half,0,z-half,-half,0,z+half,half,0,z+half);
-  uvs.push(0,1,0,0,1,1,1,1,0,0,1,0);
+  if(mark){
+    const unit=.205/32;
+    for(const path of mark)for(let i=1;i<path.length;i++){
+      const [ax,az]=path[i-1],[bx,bz]=path[i];
+      const dx=bx-ax,dz=bz-az,factor=.0105/Math.hypot(dx,dz);
+      const ox=-dz*factor,oz=dx*factor;
+      const at=(x,y,sign)=>[(x-16)*unit+sign*ox,.004,z+(y-16)*unit+sign*oz];
+      const a=at(ax,az,-1),b=at(ax,az,1),c=at(bx,bz,-1),d=at(bx,bz,1);
+      vertices.push(...a,...b,...c,...c,...b,...d);
+    }
+    while(uvs.length<vertices.length/3*2)uvs.push(0,0);
+  }else{
+    vertices.push(-half,0,z-half,-half,0,z+half,half,0,z-half,half,0,z-half,-half,0,z+half,half,0,z+half);
+    uvs.push(0,1,0,0,1,1,1,1,0,0,1,0);
+  }
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
   geometry.addGroup(0,glyphStart,0);
-  geometry.addGroup(glyphStart,6,1);
+  geometry.addGroup(glyphStart,vertices.length/3-glyphStart,1);
   geometry.computeBoundingSphere();
   geometry.userData.glyph=glyph;
   return geometry;
@@ -202,10 +203,11 @@ function dashedRadius(){
 }
 const defaultPosition=(x,y,z)=>new THREE.Vector3(x,y,z);
 export class SupportEffects{
-  constructor(scene,{position=defaultPosition,baseHeight=.15,pedestalHeight=.74,reducedMotion=()=>false,isVisible=enemy=>!enemy.cloaked,maxTowers=250,maxEnemies=256}={}){
-    this.scene=scene;this.position=position;this.baseHeight=baseHeight;this.pedestalHeight=pedestalHeight;this.reducedMotion=reducedMotion;this.isVisible=isVisible;this.maxTowers=maxTowers;this.maxEnemies=maxEnemies;this.disposed=false;
+  constructor(scene,{position=defaultPosition,baseHeight=.15,pedestalHeight=.74,elevation=()=>0,reducedMotion=()=>false,isVisible=enemy=>!enemy.cloaked,maxTowers=250,maxEnemies=256}={}){
+    this.scene=scene;this.position=position;this.baseHeight=baseHeight;this.pedestalHeight=pedestalHeight;this.elevation=elevation;this.reducedMotion=reducedMotion;this.isVisible=isVisible;this.maxTowers=maxTowers;this.maxEnemies=maxEnemies;this.disposed=false;
     this.group=new THREE.Group();this.group.name='Actual support and status overlays';scene.add(this.group);this.batches=new Map();this.symbolTextures=new Map();this.entries=new Map();this.states=new Map();this.enemyStates=new Map();this.time=0;this.matrix=new THREE.Matrix4();this.rotation=new THREE.Quaternion();this.scale=new THREE.Vector3(1,1,1);this.up=new THREE.Vector3(0,1,0);
-    for(const [key,style]of Object.entries(SUPPORT_EFFECT_STYLES))this.batch(key,style,maxTowers,negativeKeys.includes(key)?{inner:1.08,outer:1.14,glyphRadius:1.28}:{inner:.84,outer:.91,glyphRadius:1.05});
+    for(const [key,style]of Object.entries(SUPPORT_EFFECT_STYLES))
+      this.batch(key,style,maxTowers,positiveKeys.includes(key)?{inner:.195,outer:.22,glyphRadius:.40}:{inner:1.08,outer:1.14,glyphRadius:1.28});
     // Keep Slow data and inspected source reach, but allocate no automatic
     // enemy Slow clock/halo. Other support and condition glyphs are unchanged.
     for(const [key,style]of Object.entries(ENEMY_EFFECT_STYLES))if(key!=='slow')this.batch(`enemy:${key}`,style,maxEnemies,{inner:.34,outer:.39,glyphRadius:.54,angle:.57});
@@ -214,8 +216,6 @@ export class SupportEffects{
     this.batch('disarm:aura',SUPPORT_EFFECT_STYLES.disarm,maxTowers,null,halo);
     this.batches.get('disarm:orbit').name='Active disarm hovering broken swords';
     this.batches.get('disarm:aura').name='Active disarm bounded red aura';
-    const wallBand=new THREE.BoxGeometry(.97,.12,.97);
-    this.tint=new THREE.InstancedMesh(wallBand,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.14,depthWrite:false,toneMapped:false}),maxTowers);this.tint.name='Owned wall-cap edge color bands';this.tint.count=0;this.tint.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.tint.raycast=noPick;this.tint.frustumCulled=false;this.tint.renderOrder=4;this.group.add(this.tint);
     const unitRadius=dashedRadius();this.radiusBase=Array.from(unitRadius.attributes.position.array);unitRadius.dispose();
     const radiusGeometry=new THREE.BufferGeometry(),radiusCapacity=this.radiusBase.length*8;
     radiusGeometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(radiusCapacity),3).setUsage(THREE.DynamicDrawUsage));radiusGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(radiusCapacity),3).setUsage(THREE.DynamicDrawUsage));radiusGeometry.setDrawRange(0,0);
@@ -223,35 +223,34 @@ export class SupportEffects{
   }
   batch(key,style,capacity,shape,geometry){
     const options={transparent:true,opacity:.86,depthWrite:false,side:THREE.DoubleSide,toneMapped:false};
-    const isOrbit=key==='disarm:orbit',hasArt=!geometry||isOrbit;
+    const isOrbit=key==='disarm:orbit',mark=auraMarks[key],hasArt=!geometry||isOrbit;
     const halo=isOrbit?null:new THREE.MeshBasicMaterial({...options,color:style.color});
-    const art=hasArt?new THREE.MeshBasicMaterial({...options,alphaTest:.06}):null;
-    const object=new THREE.InstancedMesh(geometry||geometryFor(style.glyph,shape),halo&&art?[halo,art]:art||halo,capacity);
+    const art=hasArt?new THREE.MeshBasicMaterial(mark?{...options,color:style.color,opacity:1}:{...options,alphaTest:.06}):null;
+    const object=new THREE.InstancedMesh(geometry||geometryFor(style.glyph,shape,mark),halo&&art?[halo,art]:art||halo,capacity);
     if(art){
-      object.userData.art=art;
-      object.userData.artwork=supportArtwork(style.glyph,key.replace(/^enemy:/,''));
+      if(!mark){
+        object.userData.art=art;
+        object.userData.artwork=supportArtwork(style.glyph,key.replace(/^enemy:/,''));
+      }
       object.geometry.userData.glyph=style.glyph;
     }
     object.name=`${key} glyph and segmented halo`;object.count=0;object.instanceMatrix.setUsage(THREE.DynamicDrawUsage);object.raycast=noPick;object.frustumCulled=false;object.renderOrder=6;this.group.add(object);this.batches.set(key,object);this.entries.set(key,[]);
   }
-  sync(towers,data,{selected=null,combat=null,phase,time=this.time}={}){
+  sync(towers,data,{selected=null,combat=null,phase,time=this.time,orbitTime=time}={}){
     if(this.disposed)return;this.states.clear();this.enemyStates.clear();for(const values of this.entries.values())values.length=0;
-    const context=prepared(towers,data),options={context,combat,phase},tints=[];
+    const context=prepared(towers,data),options={context,combat,phase};
     for(const tower of towers){
-      if(tower.state!=='active')continue;const state=towerSupportState(tower,towers,data,options);this.states.set(tower.id,state);
-      for(const e of state.effects){const index=positiveKeys.includes(e.key)?positiveKeys.indexOf(e.key):negativeKeys.indexOf(e.key);this.entries.get(e.key).push({x:tower.x,z:tower.z,y:this.baseHeight+.015+(negativeKeys.includes(e.key)?.018:0),angle:index*Math.PI*2/(positiveKeys.includes(e.key)?positiveKeys.length:negativeKeys.length),id:tower.id});}
-      if(state.byKey.disarm){
-        this.entries.get('disarm:orbit').push({x:tower.x,z:tower.z,y:this.pedestalHeight+.92,id:tower.id});
-        this.entries.get('disarm:aura').push({x:tower.x,z:tower.z,y:this.pedestalHeight+.035,id:tower.id});
+      if(tower.state!=='active')continue;const elevation=this.elevation(tower),state=towerSupportState(tower,towers,data,options);this.states.set(tower.id,state);
+      for(const e of state.effects){
+        const friendly=positiveKeys.includes(e.key),keys=friendly?positiveKeys:negativeKeys;
+        const y=elevation+this.baseHeight+(friendly?.015:.033),angle=keys.indexOf(e.key)*Math.PI*2/keys.length;
+        this.entries.get(e.key).push({x:tower.x,z:tower.z,y,angle,id:tower.id});
       }
-      const tintKey=supportTintKey(state);
-      if(tintKey)tints.push({tower,color:new THREE.Color(SUPPORT_EFFECT_STYLES[tintKey].color)});
+      if(state.byKey.disarm){
+        this.entries.get('disarm:orbit').push({x:tower.x,z:tower.z,y:elevation+this.pedestalHeight+.92,id:tower.id});
+        this.entries.get('disarm:aura').push({x:tower.x,z:tower.z,y:elevation+this.pedestalHeight+.035,id:tower.id});
+      }
     }
-    this.tint.count=Math.min(tints.length,this.maxTowers);
-    // The band ends below the stone deck, leaving its paving and the defender's
-    // soles unobstructed. Its side tint complements the independent glyphs.
-    for(let i=0;i<this.tint.count;i++){const {tower,color}=tints[i];this.matrix.makeTranslation(...this.position(tower.x,this.pedestalHeight-.062,tower.z).toArray());this.tint.setMatrixAt(i,this.matrix);this.tint.setColorAt(i,color);}
-    this.tint.instanceMatrix.needsUpdate=true;if(this.tint.instanceColor)this.tint.instanceColor.needsUpdate=true;
     if(combatActive(options)){
       const statCache=new Map(),statsFor=tower=>{const key=`${tower.family}:${tower.tier}:${tower.upgrades||0}`;if(!statCache.has(key))statCache.set(key,towerStats(tower,data));return statCache.get(key);};
       const auraTowers=towers.filter(t=>{if(t.state!=='active')return false;const s=statsFor(t);return !!skyHuntAura(s)||!t.attackPaused&&(['slowAura','armorShredAura','burnAura'].some(k=>s[k])||(s.abilities||[]).some(a=>a.familyId==='fire-aura'))||data.fr003&&(s.abilities||[]).some(a=>['cancel-physical-immunity-aura','cancel-magic-immunity-aura'].includes(a.familyId));});
@@ -270,16 +269,18 @@ export class SupportEffects{
       for(let areaIndex=0;areaIndex<Math.min(8,areas.length);areaIndex++){const area=areas[areaIndex],color=new THREE.Color(area.color);for(let i=0;i<this.radiusBase.length;i+=3){positions.setXYZ(cursor,this.radiusBase[i]*area.radius,.025+areaIndex*.004,this.radiusBase[i+2]*area.radius);colors.setXYZ(cursor,color.r,color.g,color.b);cursor++;}}
       this.radius.geometry.setDrawRange(0,cursor);positions.needsUpdate=true;colors.needsUpdate=true;this.radius.position.copy(this.position(selected.x,.10,selected.z));
     }
-    this.update(time);
+    this.update(time,{orbitTime});
   }
-  update(time,{reducedMotion}={}){
+  update(time,{reducedMotion,orbitTime=time}={}){
     if(this.disposed)return;this.time=Number.isFinite(time)?time:0;const still=reducedMotion??(typeof this.reducedMotion==='function'?this.reducedMotion():this.reducedMotion),clock=still?0:this.time;
+    const friendlyClock=Number.isFinite(orbitTime)?orbitTime:this.time;
     for(const [key,object]of this.batches){const values=this.entries.get(key);object.count=Math.min(values.length,object.instanceMatrix.count);object.visible=object.count>0;
-      const background=Array.isArray(object.material)?object.material[0]:object.material;
-      background.opacity=still?.86:.79+.09*Math.sin(clock*2.3+(key.startsWith('enemy:')?1:0));
+      const background=Array.isArray(object.material)?object.material[0]:object.material,friendly=positiveKeys.includes(key);
+      background.opacity=friendly?.65:still?.86:.79+.09*Math.sin(clock*2.3+(key.startsWith('enemy:')?1:0));
       if(object.visible&&object.userData.art)applyStatusTexture(object.userData.art,object.userData.artwork,this.symbolTextures);
       for(let i=0;i<object.count;i++){
-        const e=values[i],pulse=still?1:1+.025*Math.sin(clock*3+e.id*.47),orbit=key==='disarm:orbit',aura=key==='disarm:aura',angle=orbit?clock*.9+e.id*.47:e.angle||0;
+        const e=values[i];
+        const pulse=still||friendly?1:1+.025*Math.sin(clock*3+e.id*.47),orbit=key==='disarm:orbit',aura=key==='disarm:aura',angle=orbit?clock*.9+e.id*.47:(e.angle||0)+(friendly&&!still?friendlyClock*.24:0);
         this.rotation.setFromAxisAngle(this.up,angle);this.scale.set(pulse,1,pulse);
         const x=e.x+(orbit?Math.sin(angle)*.65:0),z=e.z+(orbit?Math.cos(angle)*.65:0),y=e.y+(orbit&&!still?.055*Math.sin(clock*2+e.id):0);
         this.matrix.compose(this.position(x,y,z),this.rotation,this.scale);object.setMatrixAt(i,this.matrix);

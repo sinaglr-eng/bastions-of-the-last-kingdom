@@ -1,5 +1,13 @@
 # Current battlefield defender sizing
 
+## Release 0.9.6 · Antigravity basic defenders
+
+The production and staging battlefields use Antigravity v8 models for all 144 draft ranks. The importer calibrates one uniform scale per faction to the median reference in `data/defender-presentation-v3.json`, preserving the proportions across its eight families and six ranks. `data/antigravity-basic-models.json` records those scales and each model’s source hash, attached equipment and authored attack release phase. The renderer plays the embedded Idle and Attack clips and follows the animated equipment when placing attack effects.
+
+Production 0.9.6.5 also uses the 38 Human Champions v7 in `public/assets/factions/antigravity-human-champions-v7/crown/`. See `data/antigravity-human-champions.json` for hashes and model settings. The 76 Dwarven and Elven champions retain their previous profiles.
+
+## V3 battlefield sizing
+
 This sizing adjustment shipped in **0.6.11**, presentation revision **defender-size-feedback-20261106**, after the user's review on 6 November 2026. The sizing adjustment itself changed no combat rules. Release 0.6.11 also included FR-007 revision 3 and used its own score cohort. See [current state](CURRENT_STATE.md) for the active release.
 
 All **258 approved V3 defender profiles** use an additional uniform **0.8** battlefield multiplier, making them at least 20% smaller than the preceding local presentation. This includes draft ranks, champions, all three factions and shared Lady Claire. It does not affect enemies, walls, combat ranges, grid occupancy or UI portraits.

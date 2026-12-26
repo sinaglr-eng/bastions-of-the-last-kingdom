@@ -1,7 +1,7 @@
-import {GAME_VERSION} from '../release.js';
+import {GAME_VERSION,validGameVersion} from '../release.js';
 
 const KEY='bastions.profile.v1',SCORES_KEY='bastions.scores.v1';
-const versionOf=value=>typeof value==='string'&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(value)?value:null;
+const versionOf=value=>validGameVersion(value)?value:null;
 const scoreOf=value=>Number.isFinite(Number(value))?Math.max(0,Math.floor(Number(value))):0;
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
 const read=key=>{try{return object(JSON.parse(localStorage.getItem(key)||'{}'));}catch{return {};}};

@@ -2,12 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Game} from '../game/core/game.js';
 import {campaignTowers} from '../game/core/campaign-roster.js';
 import {supportBonuses,towerStats} from '../game/core/math.js';
-import {SupportEffects,SUPPORT_EFFECT_STYLES,ENEMY_EFFECT_STYLES,towerSupportState,supportLegend,supportSourceAreas,enemyStatusState,supportTintKey} from '../game/render/support-effects.js';
-import {castleWallModel,WALL_DECK_HEIGHT} from '../game/render/walls.js';
+import {SupportEffects,SUPPORT_EFFECT_STYLES,ENEMY_EFFECT_STYLES,towerSupportState,supportLegend,supportSourceAreas,enemyStatusState} from '../game/render/support-effects.js';
 import {ENEMY_RULES as R} from '../game/core/enemy-rules.js';
 
 const data=Object.fromEntries(['balance','towers','enemies','waves','recipes'].map(k=>[k,JSON.parse(readFileSync(new URL(`../data/${k}.json`,import.meta.url)))]));
@@ -129,13 +127,18 @@ test('persistent condition inspection data and effective auras retain immunity a
 test('owned instanced overlays have bounded counts, visible independent glyph geometry, no picking and no hidden-enemy leaks',()=>{
   const scene=new THREE.Scene(),fx=new SupportEffects(scene,{baseHeight:1,position:(x,y,z)=>new THREE.Vector3(x-18,y,z-18),isVisible:e=>!e.cloaked,maxTowers:4,maxEnemies:3}),target=unit('archer'),support=unit('monk',2),nature=unit('mothernature',3);
   const towers=[target,support,nature,...Array.from({length:10},(_,i)=>unit('archer',20+i))],enemies=Array.from({length:12},(_,i)=>({id:i,x:10,z:10,statuses:{poison:{time:2,dps:5}},dead:false,cloaked:i===0}));
-  fx.sync(towers,data,{selected:support,combat:{enemies,elapsed:0},phase:'combat'});assert.equal(fx.batches.size,24);assert.equal(fx.group.children.length,26);assert.equal(fx.batches.has('enemy:magic'),false);assert.equal(fx.batches.has('enemy:slow'),false,'Slow allocates no automatic clock or halo');
-  assert.equal(fx.batches.get('haste').count,4);assert.equal(fx.batches.get('enemy:poison').count,3);assert.equal(fx.enemyStates.has(0),false);assert.ok(fx.radius.visible);assert.equal(fx.tint.count,4);
-  const signatures=new Set();for(const key of styleKeys){const mesh=fx.batches.get(key);signatures.add(mesh.userData.artwork);assert.equal(mesh.geometry.userData.glyph,SUPPORT_EFFECT_STYLES[key].glyph);assert.ok(mesh.geometry.groups[0].count>0);assert.equal(mesh.geometry.groups[1].count,6);}
+  fx.sync(towers,data,{selected:support,combat:{enemies,elapsed:0},phase:'combat'});assert.equal(fx.batches.size,24);assert.equal(fx.group.children.length,25);assert.equal(fx.batches.has('enemy:magic'),false);assert.equal(fx.batches.has('enemy:slow'),false,'Slow allocates no automatic clock or halo');
+  assert.equal(fx.batches.get('haste').count,4);assert.equal(fx.batches.get('enemy:poison').count,3);assert.equal(fx.enemyStates.has(0),false);assert.ok(fx.radius.visible);
+  const signatures=new Set();for(const key of styleKeys){
+    const mesh=fx.batches.get(key),geometry=mesh.geometry,symbol=geometry.groups[1];
+    signatures.add(mesh.userData.artwork??geometry.attributes.position.array.slice(symbol.start*3,(symbol.start+symbol.count)*3).join(','));
+    assert.equal(geometry.userData.glyph,SUPPORT_EFFECT_STYLES[key].glyph);
+    assert.ok(geometry.groups[0].count>0&&symbol.count>=6);
+  }
   assert.equal(signatures.size,9,'Shapes differ as well as colors');
   fx.group.traverse(o=>{assert.equal(o.raycast(),undefined);assert.ok(!o.isLight);if(o.geometry)assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));for(const m of [].concat(o.material||[]))assert.equal(m.depthWrite,false);});
   const position=fx.radius.geometry.attributes.position;fx.sync(towers,data,{selected:nature});assert.equal(fx.radius.geometry.attributes.position,position,'Selected radius buffer is reused');
-  support.state='ruin';nature.state='draft';fx.sync(towers,data);assert.ok([...fx.batches.values()].every(m=>m.count===0));assert.equal(fx.radius.visible,false);assert.equal(fx.tint.count,0);fx.dispose();
+  support.state='ruin';nature.state='draft';fx.sync(towers,data);assert.ok([...fx.batches.values()].every(m=>m.count===0));assert.equal(fx.radius.visible,false);fx.dispose();
 });
 
 test('actual periodic disarm has one hovering broken sword and matching bounded red aura only while combat blocks attacks',()=>{
@@ -180,26 +183,55 @@ test('reduced motion freezes instance matrices/materials; cleanup is idempotent 
   assert.equal(scene.children.length,0);assert.ok([...counts.values()].every(n=>n===1));assert.equal(cachedMaterial.color.getHex(),before);cachedMaterial.dispose();
 });
 
-test('wall-cap edge tint leaves stone paving unobstructed, uses one stable hue, and covers negative-only defenders without mutating GLB materials',async()=>{
-  const bytes=readFileSync(new URL('../public/assets/models/human_cleric_t1.glb',import.meta.url)),template=(await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
-  const cached=new Set();template.traverse(o=>{if(o.material)cached.add(o.material);});
-  const before=[...cached].map(m=>[m.color?.getHex(),m.opacity,m.transparent]);
-  const scene=new THREE.Scene();scene.add(template.clone(true));
-  const fx=new SupportEffects(scene,{baseHeight:1.4,pedestalHeight:1.2}),target=unit('archer'),support=unit('monk',2),nature=unit('mothernature',3),towers=[target,support,nature];
-  const geometry=fx.tint.geometry,material=fx.tint.material;geometry.computeBoundingBox();
-  const size=geometry.boundingBox.getSize(new THREE.Vector3());assert.ok(Math.abs(size.x-.97)<1e-6&&Math.abs(size.z-.97)<1e-6&&Math.abs(size.y-.12)<1e-6);
-  assert.ok(material.opacity>0&&material.opacity<=.18,'The exposed edge tint remains subtle');assert.equal(material.depthWrite,false);assert.equal(material.side,THREE.FrontSide);
-  fx.sync(towers,data);assert.equal(fx.tint.count,3);const matrix=new THREE.Matrix4();fx.tint.getMatrixAt(0,matrix);assert.ok(geometry.boundingBox.clone().applyMatrix4(matrix).max.y<fx.pedestalHeight,'Tint cannot occupy the fighting deck or the defender soles');
-  const platform=castleWallModel(0,true);platform.position.set(target.x,fx.pedestalHeight-WALL_DECK_HEIGHT,target.z);platform.updateMatrixWorld(true);
-  const tintSurface=new THREE.Mesh(geometry,material);tintSurface.matrixAutoUpdate=false;tintSurface.matrix.copy(matrix);tintSurface.updateMatrixWorld(true);
-  for(const x of [-.3,0,.3])for(const z of [-.3,0,.3]){
-    const hit=new THREE.Raycaster(new THREE.Vector3(target.x+x,fx.pedestalHeight+.1,target.z+z),new THREE.Vector3(0,-1,0)).intersectObjects([platform,tintSurface],true)[0];
-    assert.ok(hit&&hit.object!==tintSurface&&Math.abs(hit.point.y-fx.pedestalHeight)<1e-6,'Actual level stone stays in front of the color band');
+test('support marks keep their clearance while orbiting during a combat pause and never tint the stone',()=>{
+  const fx=new SupportEffects(new THREE.Scene()),towers=[unit('archer'),unit('monk',2)];
+  const opts={phase:'combat',combat:{enemies:[],elapsed:2},time:2};
+  fx.sync(towers,data,{...opts,orbitTime:3});
+  const mesh=fx.batches.get('haste'),before=new THREE.Matrix4(),after=new THREE.Matrix4();
+  mesh.getMatrixAt(0,before);
+  fx.sync(towers,data,{...opts,orbitTime:4});
+  mesh.getMatrixAt(0,after);
+  assert.ok(!before.equals(after));
+  assert.equal(fx.group.getObjectByName('Owned wall-cap edge color bands'),undefined);
+  const coords=mesh.geometry.attributes.position;
+  const radii=mesh.geometry.groups.map(({start,count})=>Array.from({length:count},(_,i)=>Math.hypot(coords.getX(start+i),coords.getZ(start+i))));
+  assert.ok(Math.min(...radii[1])-Math.max(...radii[0])>.05);
+  fx.dispose();
+});
+
+test('each applicable aura has a slowly orbiting ground-level symbol drawn in its own color without textures',()=>{
+ const fx=new SupportEffects(new THREE.Scene()),target=unit('archer'),support=unit('monk',2),nature=unit('mothernature',3);
+ fx.sync([target,support,nature],data);
+ const placements=new Set(),matrix=new THREE.Matrix4(),quaternion=new THREE.Quaternion();
+ const effects=fx.states.get(target.id).effects;
+ assert.equal(effects.length,5);
+ for(const {key}of effects){
+  const mesh=fx.batches.get(key),index=fx.entries.get(key).findIndex(e=>e.id===target.id);
+  assert.ok(index>=0);mesh.getMatrixAt(index,matrix);
+  const position=new THREE.Vector3().setFromMatrixPosition(matrix);
+  assert.ok(position.y<fx.pedestalHeight);
+  const direction=new THREE.Vector3(0,0,-1).applyQuaternion(quaternion.setFromRotationMatrix(matrix));
+  assert.ok(Math.abs(direction.y)<.001);
+  placements.add(direction.toArray().join(','));
+  assert.ok(mesh.geometry.groups[1].count>6);
+  assert.equal(mesh.material[1].map,null);
+  assert.equal(mesh.material[1].color.getHexString(),SUPPORT_EFFECT_STYLES[key].color.slice(1));
+  const vertices=mesh.geometry.attributes.position,point=new THREE.Vector3();
+  for(let i=0;i<vertices.count;i++){
+   point.fromBufferAttribute(vertices,i).applyMatrix4(matrix);
+   assert.ok(Math.abs(point.x-target.x)<.5&&Math.abs(point.z-target.z)<.5);
   }
-  platform.traverse(node=>node.geometry?.dispose());
-  const color=new THREE.Color();fx.tint.getColorAt(0,color);
-  const expected=new THREE.Color(SUPPORT_EFFECT_STYLES.haste.color);assert.ok(Math.abs(color.r-expected.r)<1e-6&&Math.abs(color.g-expected.g)<1e-6&&Math.abs(color.b-expected.b)<1e-6);assert.equal(supportTintKey(fx.states.get(target.id)),'haste');assert.equal(fx.states.get(target.id).effects.length,5,'Other simultaneous glyphs stay present');
-  const invader={id:1,x:11,z:10,untouchable:.4,disarm:true};target.dread={amount:.4,until:3,source:invader,visible:true};fx.sync([target],data,{combat:{elapsed:0,enemies:[invader]},phase:'combat'});assert.equal(fx.tint.count,1);assert.equal(supportTintKey(fx.states.get(target.id)),'dread');fx.tint.getColorAt(0,color);const danger=new THREE.Color(SUPPORT_EFFECT_STYLES.dread.color);assert.ok(Math.abs(color.r-danger.r)<1e-6&&Math.abs(color.b-danger.b)<1e-6);
-  assert.equal(fx.tint.geometry,geometry);assert.equal(fx.tint.material,material);fx.dispose();assert.deepEqual([...cached].map(m=>[m.color?.getHex(),m.opacity,m.transparent]),before);
-  const resources=new Set();template.traverse(o=>{if(o.geometry)resources.add(o.geometry);for(const material of [].concat(o.material||[])){resources.add(material);if(material.map)resources.add(material.map);}});for(const resource of resources)resource.dispose();
+ }
+ assert.equal(placements.size,5);
+ const haste=fx.batches.get('haste');
+ const before=Array.from(haste.instanceMatrix.array),opacity=haste.material[0].opacity;
+ fx.update(1);
+ assert.notDeepEqual(Array.from(haste.instanceMatrix.array),before);
+ fx.update(1,{reducedMotion:true});
+ assert.deepEqual(Array.from(haste.instanceMatrix.array),before);
+ assert.equal(haste.material[0].opacity,opacity);
+ support.x=100;nature.x=100;fx.sync([target,support,nature],data);
+ assert.equal(fx.states.get(target.id).effects.length,0);
+ for(const {key}of effects)assert.ok(fx.entries.get(key).every(e=>e.id!==target.id));
+ fx.dispose();
 });

@@ -6,7 +6,9 @@ import {BATTLEFIELD_UNIT_SCALE} from './battlefield-scale.js';
 // and ears in the native host_02 GLB. The spear is taller than the creature.
 export const WALL_REFERENCE_ENEMY_NATIVE_HEIGHT=1.294288992881775;
 export const WALL_DECK_HEIGHT=WALL_REFERENCE_ENEMY_NATIVE_HEIGHT*BATTLEFIELD_UNIT_SCALE;
-export const hasWallFoundation=t=>t.state==='ruin'||t.state==='active'||t.state==='reserved';
+export const WALL_CREST_HEIGHT=WALL_DECK_HEIGHT+.07;
+const masonryStates=new Set(['ruin','active','reserved','draft']);
+export const hasWallFoundation=t=>masonryStates.has(t.state);
 // Cardinal and diagonal connections. Kept defenders occupy a masonry platform.
 export function wallConnections(t,towers){
   let mask=0;
@@ -15,6 +17,45 @@ export function wallConnections(t,towers){
 }
 const colors=['#58665e','#969e8b','#abb09b','#bac0a8','#657953'];
 const mats=colors.map(color=>new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true}));
+const capTop=WALL_DECK_HEIGHT-.095,coreTop=capTop-.045;
+const courseCount=Math.ceil((coreTop-.1)/.16),coursePitch=(coreTop-.1)/courseCount;
+const courseHeight=Math.min(.143,coursePitch-.014);
+const courses=Array.from({length:courseCount},(_,row)=>.1+(row+.5)*coursePitch);
+
+function wallBuilder(){
+  const batches=mats.map(()=>[]);
+  function block(x,y,z,w,h,d,m=1){const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);batches[m].push(g);}
+  return {batches,block};
+}
+
+// Both the curtain wall and the wider tower pier use the same dressed blocks,
+// mortar, stepped foot course, and course elevations at every connection.
+function wallPier(block,rows,columns){
+  const extra=(columns-2)*.22,lower=.43+extra,foot=Math.min(.96,.58+extra);
+  block(0,.05,0,foot,.1,foot,0);
+  block(0,.1+rows*coursePitch/2,0,lower*.8,rows*coursePitch,lower*.8,0);
+  block(0,.1+coursePitch/2,0,lower,coursePitch,lower,0);
+  for(let row=0;row<rows;row++){
+    const inset=row===0?1:.8,front=(.224+extra/2)*inset,y=.1+(row+.5)*coursePitch;
+    for(let side=0;side<4;side++)for(let j=0;j<columns;j++){
+      const offset=(j-(columns-1)/2)*.22*inset,shade=1+(row+j+side)%3;
+      if(side%2===0)block(offset,y,side===0?-front:front,.207*inset,courseHeight,.055*inset,shade);
+      else block(side===1?front:-front,y,offset,.055*inset,courseHeight,.207*inset,shade);
+    }
+  }
+}
+
+export function castleWallPlinth(extraCourses){
+  const {batches,block}=wallBuilder(),rows=courseCount+extraCourses;
+  wallPier(block,rows,4);
+  const shoulder=.1+rows*coursePitch;
+  block(0,shoulder+.019,0,.78,.038,.78,2);
+  block(0,shoulder+.056,0,.855,.036,.855,3);
+  block(0,shoulder+.087,0,.921,.026,.921,1);
+  const root=masonryModel(batches);
+  root.userData.top=shoulder+.10;
+  return root;
+}
 function clipStone(points,nx,nz,limit){
   const result=[];
   for(let i=0;i<points.length;i++){
@@ -43,24 +84,16 @@ function pavingStone(points){
   return geometry;
 }
 export function castleWallModel(mask=0,platform=false){
-  const batches=mats.map(()=>[]);
-  function block(x,y,z,w,h,d,m=1){const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);batches[m].push(g);}
-  // Keep the first course broad, then step back the upper masonry by 20%.
-  const capTop=WALL_DECK_HEIGHT-.095,coreTop=capTop-.045;
-  const courseCount=Math.ceil((coreTop-.1)/.16),coursePitch=(coreTop-.1)/courseCount;
-  const courseHeight=Math.min(.143,coursePitch-.014);
-  const courses=Array.from({length:courseCount},(_,row)=>.1+(row+.5)*coursePitch);
-  block(0,.05,0,.58,.1,.58,0);
-  block(0,(.1+coreTop)/2,0,.344,coreTop-.1,.344,0);
-  block(0,.1+coursePitch/2,0,.43,coursePitch,.43,0);
-  for(let row=0;row<courseCount;row++){
-    const y=courses[row];
-    for(let side=0;side<4;side++)for(let j=0;j<2;j++){
-      const inset=row===0?1:.8,offset=(j-.5)*.22*inset,front=.224*inset;
-      if(side%2===0)block(offset,y,side===0?-front:front,.207*inset,courseHeight,.055*inset,1+(row+j+side)%3);
-      else block(side===1?front:-front,y,offset,.055*inset,courseHeight,.207*inset,1+(row+j+side)%3);
-    }
-  }
+  return buildWall(mask,platform,false);
+}
+// Occupied tiles supply their own stone body. The links meet the neighboring
+// wall at the original wall height, whichever class stands above the joint.
+export function wallLinkModel(mask){
+  return buildWall(mask,true,true);
+}
+function buildWall(mask,platform,linksOnly){
+  const {batches,block}=wallBuilder();
+  if(!linksOnly)wallPier(block,courseCount,2);
   // Paired half-bridges meet at the shared tile corner, linking diagonal crenellations.
   for(const [dx,dz,bit,cardinals]of [[1,-1,16,3],[1,1,32,6],[-1,1,64,12],[-1,-1,128,9]])if((mask&bit)&&!(mask&cardinals)){
     const angled=(y,width,height,length,m)=>{const g=new THREE.BoxGeometry(width,height,length);g.rotateY(Math.atan2(dx,dz));g.translate(dx*.36,y,dz*.36);batches[m].push(g);};
@@ -68,9 +101,9 @@ export function castleWallModel(mask=0,platform=false){
     for(let row=0;row<courseCount;row++)angled(courses[row],row===0?.32:.256,courseHeight,.50,1+row%3);
     angled(capTop-.045,.32,.09,.55,3);angled(WALL_DECK_HEIGHT-(platform?.075:.02),.16,.15,.22,2);
   }
-  block(0,capTop-.045,0,.46,.09,.46,3);
+  if(!linksOnly)block(0,capTop-.045,0,.46,.09,.46,3);
   // Crenellated top reads as a castle wall, even when only one tile is built.
-  if(platform){
+  if(platform&&!linksOnly){
     // Corbelled fighting deck, dressed foot course and recessed upper stonework.
     block(0,.06,0,.91,.12,.91,0);
     const platformCoreTop=WALL_DECK_HEIGHT-.12;
@@ -108,7 +141,7 @@ export function castleWallModel(mask=0,platform=false){
       block(offset,WALL_DECK_HEIGHT-.056,side*.471,.009,.078,.004,0);
       block(side*.471,WALL_DECK_HEIGHT-.056,offset,.004,.078,.009,0);
     }
-  }else for(const x of [-.14,.14])for(const z of [-.14,.14])block(x,WALL_DECK_HEIGHT-.015,z,.148,.17,.148,2);
+  }else if(!linksOnly)for(const x of [-.14,.14])for(const z of [-.14,.14])block(x,WALL_CREST_HEIGHT-.085,z,.148,.17,.148,2);
   for(const [dx,dz,bit]of [[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]])if(mask&bit){
     const horizontal=dx!==0;
     block(dx*.365,.045,dz*.365,horizontal?.27:.46,.09,horizontal?.46:.27,0);
@@ -120,7 +153,10 @@ export function castleWallModel(mask=0,platform=false){
     block(dx*.375,capTop-.04,dz*.375,horizontal?.25:.352,.08,horizontal?.352:.25,3);
   }
   // A little lichen low on the stone, never tall scenery on the playable field.
-  block(-.10,.095,.257,.09,.031,.016,4);block(.14,.235,-.205,.07,.023,.016,4);
+  if(!linksOnly){block(-.10,.095,.257,.09,.031,.016,4);block(.14,.235,-.205,.07,.023,.016,4);}
+  return masonryModel(batches);
+}
+function masonryModel(batches){
   const root=new THREE.Group();root.name='Castle masonry';
   batches.forEach((parts,i)=>{if(!parts.length)return;const mesh=new THREE.Mesh(mergeGeometries(parts),mats[i]);mesh.userData.castleMasonry=true;mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);parts.forEach(g=>g.dispose());});
   return root;

@@ -7,7 +7,7 @@ import {GridManager} from '../game/core/grid.js';
 import {mergePartner} from '../game/core/recipes.js';
 import {COMMANDER_CORE,commanderWalls} from '../game/core/commander-maze.js';
 import {BLUEPRINT_KEY,BlueprintEditor,validateBlueprint,preparedBlueprints,blueprintProgress,loadBlueprintLibrary,saveBlueprintLibrary,measureCoreFire} from '../game/core/blueprints.js';
-import {edgePan,compassBearing} from '../game/render/navigation.js';
+import {edgePan,compassBearing,panCameraFromKeys} from '../game/render/navigation.js';
 import {wallConnections,castleWallModel} from '../game/render/walls.js';
 import {enemyModel} from '../game/render/models.js';
 const data=Object.fromEntries(['balance','towers','enemies','waves','recipes'].map(k=>[k,JSON.parse(readFileSync(new URL(`../data/${k}.json`,import.meta.url)))]));
@@ -148,6 +148,21 @@ test('edge panning respects field bounds and compass follows camera azimuth',()=
  assert.equal(edgePan({x:0,y:300},1000,600).x,-1);assert.equal(edgePan({x:999,y:300},1000,600).x>0,true);
  assert.equal(edgePan({x:500,y:0},1000,600).y,1);assert.deepEqual(edgePan({x:1001,y:300},1000,600),{x:0,y:0});
  assert.equal(compassBearing({x:0,z:10},{x:0,z:0}),0);assert.equal(compassBearing({x:10,z:0},{x:0,z:0}),Math.PI/2);assert.equal(compassBearing({x:-10,z:0},{x:0,z:0}),-Math.PI/2);
+});
+
+test('WASD and arrows pan in camera space at the same speed, including on diagonals',()=>{
+ const moved=(keys,eye=[0,24,30])=>{
+   const camera=new Vector3(...eye),target=new Vector3();
+   panCameraFromKeys(new Set(keys),camera,target,0.5);
+   assert.ok(camera.sub(target).distanceTo(new Vector3(...eye))<1e-10);
+   return target;
+ };
+ for(const [letter,arrow,x,z] of [['w','arrowup',0,-6],['a','arrowleft',-6,0],['s','arrowdown',0,6],['d','arrowright',6,0]]){
+   for(const keys of [[letter],[arrow],[letter,arrow]])assert.deepEqual(moved(keys).toArray(),[x,0,z]);
+ }
+ assert.deepEqual(moved(['w','arrowdown','a','arrowright']).toArray(),[0,0,0]);
+ assert.ok(Math.abs(moved(['w','arrowright']).length()-6)<1e-10);
+ assert.ok(moved(['w'],[30,24,0]).distanceTo(new Vector3(-6,0,0))<1e-10);
 });
 
 test('all normal warbands have readable scale and every boss is larger',()=>{

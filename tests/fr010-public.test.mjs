@@ -36,25 +36,63 @@ test('social login client only follows HTTPS redirects to the selected provider'
  const client=new PlayerClient({fetcher:async()=>Response.json({url:'https://accounts.google.com/o/oauth2/v2/auth?state=test'})});client.authOptions={providers:['google']};assert.match(await client.beginSocial('google','https://game.example/play/'),/^https:\/\/accounts.google.com\//);await assert.rejects(client.beginSocial('apple','https://game.example/play/'),/not available/);client.fetcher=async()=>Response.json({url:'https://evil.example'});await assert.rejects(client.beginSocial('google','https://game.example/play/'),/Invalid sign-in/);
 });
 test('public sign-in and registration expose the same existing-account flow without an email form',()=>{
- const menu=Object.create(MainMenu.prototype);menu.player={authOptions:{providers:['google'],emailPassword:false}};const html=menu.socialMarkup('register');assert.match(html,/Continue with Google/);assert.match(html,/profile automatically/);assert.doesNotMatch(html,/<input/);assert.match(html,/data-provider="apple" disabled/);assert.equal(menu.socialMarkup('reset-password'),'');
+ const menu=Object.create(MainMenu.prototype);menu.player={authOptions:{providers:['google'],emailPassword:false}};const html=menu.socialMarkup('register');assert.match(html,/Continue with Google/);assert.match(html,/profile automatically/);assert.doesNotMatch(html,/<input|data-provider="apple"/);assert.equal(menu.socialMarkup('reset-password'),'');
 });
 
-test('Facebook stays unavailable without email verification delivery; configured login uses its own HTTPS host',async()=>{
- const env={AUTH_BASE_URL:'https://game.example',FACEBOOK_CLIENT_ID:'test-facebook',FACEBOOK_CLIENT_SECRET:'test-secret'};
- assert.deepEqual(authCapabilities(env),{providers:[],emailPassword:false});
- const ready={...env,AUTH_ENABLE_EMAIL:'true',RESEND_API_KEY:'test-only',AUTH_EMAIL_FROM:'test@example.test'};
- assert.deepEqual(authCapabilities(ready),{providers:['facebook'],emailPassword:true});
- assert.equal(socialProviders(ready).facebook.clientId,'test-facebook');
- const client=new PlayerClient({fetcher:async()=>Response.json({url:'https://www.facebook.com/v24.0/dialog/oauth?state=test'})});client.authOptions={providers:['facebook']};
- assert.match(await client.beginSocial('facebook','https://game.example/play/'),/^https:\/\/www.facebook.com\//);
- for(const url of ['https://www.facebook.com.evil.example/','https://accounts.google.com/','http://www.facebook.com/','https://user:secret@www.facebook.com/']){client.fetcher=async()=>Response.json({url});await assert.rejects(client.beginSocial('facebook','https://game.example/play/'),/Invalid sign-in/);}
+test('retired Facebook credentials cannot advertise a provider or initiate client sign-in',async()=>{
+ const env={AUTH_BASE_URL:'https://game.example',AUTH_MAIL_MODE:'local',FACEBOOK_CLIENT_ID:'test-facebook',FACEBOOK_CLIENT_SECRET:'test-secret'};
+ assert.deepEqual(authCapabilities(env),{providers:[],emailPassword:true});
+ assert.deepEqual(socialProviders(env),{});
+ const client=new PlayerClient({fetcher:async()=>assert.fail('Retired providers must not make an API request')});
+ client.authOptions={providers:['facebook']};
+ await assert.rejects(client.beginSocial('facebook','https://game.example/play/'),/not available/);
 });
 
 test('auth dialog exposes registration and recovery while unavailable email fields cannot submit',()=>{
  const unavailable=authDialogMarkup('sign-in',{providers:[],emailPassword:false});
- assert.match(unavailable,/<fieldset disabled>/);assert.match(unavailable,/Email sign-in is coming soon/);assert.match(unavailable,/Continue as Guest/);assert.match(unavailable,/data-auth-close aria-label="Close sign-in"/);
- const register=authDialogMarkup('register',{providers:['google'],emailPassword:true});
- assert.match(register,/autocomplete="nickname"/);assert.match(register,/autocomplete="new-password"/);assert.doesNotMatch(register,/<fieldset disabled>/);
+ assert.match(unavailable,/<fieldset disabled>/);assert.match(unavailable,/Email sign-in is currently unavailable/);assert.doesNotMatch(unavailable,/Continue as Guest/);assert.match(unavailable,/data-auth-close aria-label="Close account dialog"/);
+ const options={providers:['google','apple','facebook'],emailPassword:true};
+ for(const page of ['sign-in','register']){
+  const html=authDialogMarkup(page,options);
+  assert.doesNotMatch(html,/data-provider="apple"|Continue with Apple/);
+  if(page==='sign-in')assert.match(html,/data-provider="google"/);else assert.doesNotMatch(html,/data-provider=/);
+  assert.doesNotMatch(html,/facebook/i);
+ }
+ const register=authDialogMarkup('register',options);
+ assert.match(register,/name="agreement" required/);assert.match(register,/terms\.html/);assert.match(register,/privacy\.html/);assert.match(register,/autocomplete="nickname"/);assert.match(register,/autocomplete="new-password"/);assert.doesNotMatch(register,/<fieldset disabled>/);
  const recovery=authDialogMarkup('reset-request',{emailPassword:true});assert.match(recovery,/type="email"/);assert.doesNotMatch(recovery,/name="password"|data-provider=/);
  const password=authDialogMarkup('reset-password',{emailPassword:false});assert.match(password,/name="password"/);assert.doesNotMatch(password,/name="email"|<fieldset disabled>/);
+});
+
+test('successful email registration replaces the form with verification instructions',async t=>{
+ const originalLocation=Object.getOwnPropertyDescriptor(globalThis,'location');
+ Object.defineProperty(globalThis,'location',{configurable:true,value:new URL('https://game.example/')});
+ t.after(()=>originalLocation?Object.defineProperty(globalThis,'location',originalLocation):delete globalThis.location);
+ t.mock.method(globalThis,'FormData',function(form){return new Map(Object.entries(form.values));});
+
+ const button={isConnected:true,disabled:false};
+ const form={dataset:{form:'register'},values:{name:'Test Player',email:'player@example.test',password:'fixture-password',confirmPassword:'fixture-password'},querySelector:()=>button,isConnected:true};
+ const event={target:form,preventDefault(){}};
+ const status=[];
+ const menu=Object.create(MainMenu.prototype);
+ Object.assign(menu,{
+  player:{mailMode:'email',authOptions:{emailPassword:true,providers:['google']},async auth(){throw Error('Registration unavailable');}},
+  page:'register',authReturnFocus:{},authDialog:{open:true,querySelector:()=>({focus(){}})},
+  status:(message,error)=>status.push([message,error]),
+ });
+
+ await menu.show('register');
+ await menu.submit(event);
+ assert.match(menu.authDialog.innerHTML,/<form/);
+ assert.deepEqual(status,[['Please review and accept the account terms.',true]]);
+ form.values.agreement='on';await menu.submit(event);assert.deepEqual(status.at(-1),['Registration unavailable',true]);
+ assert.equal(button.disabled,false);
+
+ menu.player.auth=async route=>assert.equal(route,'sign-up/email');
+ await menu.submit(event);
+ const confirmation=menu.authDialog.innerHTML;
+ assert.match(confirmation,/Check your email/);
+ assert.match(confirmation,/verification link in your inbox/);
+ assert.match(confirmation,/data-nav="sign-in">Back to sign in/);
+ assert.doesNotMatch(confirmation,/<form|<input|data-provider=/);
 });

@@ -18,7 +18,7 @@ export class DefenderModelLoader {
     this.load=load;this.install=install;this.onFailure=onFailure;this.isDisposed=isDisposed;
     this.onStateChange=onStateChange;this.now=now;this.isNeeded=isNeeded;
     this.release=release;this.protectedKeys=protectedKeys;this.maxCachedUnused=Math.max(0,Math.min(8,Math.floor(maxCachedUnused)||0));this.assets=new Map();this.suspended=false;
-    this.maxWarm=Math.max(0,Math.min(3,Math.floor(maxWarm)||0));this.warmKeys=new Set();
+    this.maxWarm=Math.max(0,Math.min(8,Math.floor(maxWarm)||0));this.warmKeys=new Set();
     this.retryDelayMs=Math.max(1000,Number(retryDelayMs)||10000);
     this.maxBatches=Math.min(3,Math.max(1,Math.floor(maxBatches)||1));
     this.concurrency=Math.min(3,Math.max(1,Math.floor(concurrency)||1));

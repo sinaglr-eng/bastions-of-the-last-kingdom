@@ -16,8 +16,8 @@ import {installJournal,recordAdvance,FIXED_STEP} from './run-journal.js';
 import {currentFactionData} from './current-data.js';
 
 export class Game {
-  constructor(data,{seed=Date.now(),waveLimit=data.waves.length,discoveries=[],mode=data.fr010?'endless':'campaign',loadout={},artifactEquipment={},artifactVersion,runId=null,accountId=null}={}) {
-    this.data=data;Object.defineProperty(this,'factionId',{value:data.factionId??null,enumerable:true});this.seed=seed;this.rng=seededRandom(seed);this.waveLimit=waveLimit;
+  constructor(data,{seed=Date.now(),waveLimit=data.waves.length,discoveries=[],mode=data.fr010?'endless':'campaign',loadout={},artifactEquipment={},artifactVersion,endlessRulesVersion=3,runId=null,accountId=null}={}) {
+    this.endlessRulesVersion=endlessRulesVersion;this.data=data;Object.defineProperty(this,'factionId',{value:data.factionId??null,enumerable:true});this.seed=seed;this.rng=seededRandom(seed);this.waveLimit=waveLimit;
     this.grid=new GridManager();this.economy=new EconomyManager(data.balance);this.commandPoints=new CommandPoints(data.balance);this.draft=new DraftManager(data,this.rng,this.commandPoints);this.combat=new CombatManager(this);this.commandMove=new CommandMove(this);
     this.towers=[];this.nextId=1;this.round=1;this.lives=data.balance.startingLives;this.kills=0;this.leaks=0;this.phase='build';this.selected=null;this.activeDraw=0;this.speed=1;this.paused=false;this.listeners=new Set();this.discoveries=new Set(discoveries);this.pinned=null;this.lastReward=0;
     this.earnedDiscoveries=new Set();
@@ -38,7 +38,15 @@ export class Game {
     const cleared=this.selectedEnemy!==null&&!this.enemySelection;
     if(cleared)this.selectedEnemy=null;
     for(const fn of this.listeners)fn(type,payload);
-    if(type==='death'&&this.accountId&&!this.developerMode&&payload.enemy?.boss&&payload.enemy.hp<=0){const e=payload.enemy;this.artifactState.loot??={};if(!this.artifactState.loot[e.id]){this.artifactState.loot[e.id]={spawnId:e.id,bossId:e.type,wave:this.round};this.emit('artifact-chest-earned',this.artifactState.loot[e.id]);}}
+    const enemy=payload.enemy;
+    if(enemy?.boss&&this.accountId&&!this.developerMode){
+      const record={spawnId:enemy.id,bossId:enemy.type,wave:this.round};
+      if(this.endlessWaveReward&&type==='spawn'&&this.pendingBossChest?.wave!==this.round)this.pendingBossChest=record;
+      if(type==='death'&&enemy.hp<=0){
+        if(this.endlessWaveReward){this.endlessBossDefeats??={};this.endlessBossDefeats[enemy.id]=record;}
+        else this.earnBossChest(record);
+      }
+    }
     if(cleared&&type!=='change')this.emit('change');
   }
   message(text){this.emit('message',{text});return false;}
@@ -82,7 +90,7 @@ export class Game {
   waveAt(number){
     if(number<=50)return this.data.waves[number-1];
     if(this.mode!=='endless')return undefined;
-    if(!this.waveCache.has(number)){if(this.waveCache.size>4)this.waveCache.clear();this.waveCache.set(number,endlessWave(this.data,this.seed,number));}return this.waveCache.get(number);
+    if(!this.waveCache.has(number)){if(this.waveCache.size>4)this.waveCache.clear();this.waveCache.set(number,endlessWave(this.data,this.seed,number,this.endlessRulesVersion));}return this.waveCache.get(number);
   }
   get wave(){return this.waveAt(this.round);}
   get recipes(){return allRecipes(this.data);}
@@ -95,10 +103,12 @@ export class Game {
     const moveReason=this.commandMove.active?'Move selection is already open.':!['build','select','ready','reward'].includes(this.phase)?'Move is available between waves.':!cp.canSpend('move')?'Not enough Command Points.':!this.commandMove.canBegin?'Keep a defender and a castle wall to move.':'';
     return {reroll:{cost:cp.cost('reroll'),available:selecting&&this.draft.canReroll(),reason:rerollReason},reserve:{cost:cp.cost('reserve'),available:selecting&&this.reserveIndex>=0&&this.draft.canReserve(this.reserveIndex),reason:reserveReason},move:{cost:cp.cost('move'),available:!moveReason,reason:moveReason},cancelMove:{available:this.commandMove.active,reason:''}};
   }
-  beginMove(){
+  beginMove(defenderId=null){
     if(!this.commandActions.move.available)return this.message(this.commandActions.move.reason);
-    if(!this.commandMove.begin())return false;
-    this.selected=null;this.selectedEnemy=null;this.previewRecipeId=null;this.selectionVoiceKey=null;this.emit('defender-select',{tower:null,round:this.round});this.emit('change');return true;
+    if(!this.commandMove.begin(defenderId))return false;
+    this.selected=defenderId;this.selectedEnemy=null;this.previewRecipeId=null;this.selectionVoiceKey=null;
+    if(defenderId===null)this.emit('defender-select',{tower:null,round:this.round});
+    this.emit('change');return true;
   }
   cancelMove(){if(!this.commandMove.cancel())return false;this.emit('change');return true;}
   selectMove(id){
@@ -111,8 +121,13 @@ export class Game {
     if(!this.commandMove.select(id))return false;
     this.selected=id;this.selectionVoiceKey=null;this.emit('change');return true;
   }
+  get endlessWaveReward(){return this.mode==='endless'&&this.round>50&&this.endlessRulesVersion>=3;}
+  earnBossChest(record){
+    const loot=this.artifactState.loot??={};
+    if(!loot[record.spawnId]){loot[record.spawnId]=record;this.emit('artifact-chest-earned',record);}
+  }
   rewardBossCommandPoints(enemy){
-    if(this.phase!=='combat')return 0;
+    if(this.phase!=='combat'||this.endlessWaveReward)return 0;
     const gained=this.commandPoints.rewardBoss(enemy);if(!gained)return 0;
     this.emit('command-points',{amount:gained,reason:'boss',enemyId:enemy.id});this.emit('change');this.message(`BOSS DEFEATED · +${gained} COMMAND POINTS`);return gained;
   }
@@ -151,16 +166,16 @@ export class Game {
     const spent=(this.round-1)*perRound+this.draft.draws.filter(d=>d.placed).length;
     return {limit,spent,remaining:Math.max(0,limit-spent),occupied:this.grid.occupied.size};
   }
-  place(x,z) {
+  place(x,z,drawIndex=this.activeDraw) {
     if(this.commandMove.active)return false;
     if(this.phase!=='build')return this.message('Construction is closed. Select a defense to inspect it.');
-    const draw=this.draft.draws[this.activeDraw];
+    const draw=Number.isInteger(drawIndex)?this.draft.draws[drawIndex]:null;
     if(!draw || draw.placed)return false;
     const identity=draw.identity||{},id=Number.isSafeInteger(identity.id)&&!this.towers.some(t=>t.id===identity.id)?identity.id:this.nextId;
     const result=this.grid.occupy(x,z,id);
     if(!result.ok)return this.message(result.reason);
     // The successful placement commits the location BEFORE consuming any random draw.
-    this.draft.reveal(this.activeDraw);
+    this.draft.reveal(drawIndex);
     const tower={...identity,id,family:draw.family,tier:draw.tier,x,z,state:'draft',round:this.round,kills:identity.kills||0,priority:identity.priority||'first',cooldown:0,mvpLevel:mvpLevel(identity),attackPaused:!!identity.attackPaused};this.nextId=Math.max(this.nextId,id+1);
     this.towers.push(tower);this.actualPlacements++;draw.placed=true;draw.towerId=tower.id;this.selected=tower.id;this.selectionVoiceKey=null;
     this.activeDraw=this.draft.draws.findIndex(d=>!d.placed);
@@ -221,7 +236,7 @@ export class Game {
     const draftIndex=this.draft.draws.findIndex(draw=>[t,partner].some(tower=>tower.state==='draft'&&tower.id===draw.towerId));
     t.mvpLevel=inheritedMvpLevel([t,partner]);if(t.fieldPromoted||partner.fieldPromoted)t.fieldPromoted=true;partner.state='ruin';t.tier++;t.kills=(t.kills||0)+(partner.kills||0);t.state='active';
     if(draftUsed)this.finishSelection(t,draftIndex);
-    this.emit('combine',{tower:t});this.emit('defender-committed',{tower:t,round:this.round,action:'merge'});this.emit('change');return true;
+    this.emit('combine',{tower:t,resolvedDraft:draftUsed});this.emit('defender-committed',{tower:t,round:this.round,action:'merge'});this.emit('change');return true;
   }
   availableRecipes(t=this.selection) {
     if(!this.canCombine(t))return [];
@@ -267,7 +282,7 @@ export class Game {
     if(this.data.towers[family]?.advanced===true)this.earnedDiscoveries.add(family);
     if(this.pinned===recipe.id)this.pinned=null;
     if(draftUsed)this.finishSelection(t,draftIndex);
-    this.emit('combine',{tower:t,previousFamily,crafted:this.data.towers[family]?.advanced===true&&family!==previousFamily});this.emit('defender-committed',{tower:t,round:this.round,action:'craft'});this.emit('discover',{id:family});this.emit('change');return true;
+    this.emit('combine',{tower:t,resolvedDraft:draftUsed,previousFamily,crafted:this.data.towers[family]?.advanced===true&&family!==previousFamily});this.emit('defender-committed',{tower:t,round:this.round,action:'craft'});this.emit('discover',{id:family});this.emit('change');return true;
   }
   remove() {
     if(this.commandMove.active)return this.message('Finish or cancel Move before demolishing a wall.');
@@ -311,6 +326,13 @@ export class Game {
   completeWave() {
     if(this.phase!=='combat')return;
     this.selectedEnemy=null;this.mvp.awardWave();this.emit('wave-complete',{round:this.round});
+    if(this.endlessWaveReward&&this.wave.boss){
+      const amount=this.commandPoints.config.bossReward;
+      this.commandPoints.value+=amount;
+      this.emit('command-points',{amount,reason:'boss-wave',wave:this.round});
+      if(this.pendingBossChest?.wave===this.round)this.earnBossChest(this.pendingBossChest);
+      this.pendingBossChest=null;
+    }
     this.completedWaves++;artifactWaveComplete(this);this.awardWaveScore(100+(this.wave.boss?200:0));this.general.active={};
     this.lastReward=this.wave.boss?200:50;this.economy.reward(this.lastReward,15);this.combat.projectiles=[];
     if(this.round===50&&this.mode==='endless')this.emit('campaign-cleared',{round:50});
@@ -337,5 +359,12 @@ export class Game {
     if(!['won','lost'].includes(this.phase)&&Number.isFinite(elapsedDt)&&elapsedDt>0)this.elapsedSeconds+=elapsedDt;
     if(this.phase==='combat'&&!this.paused){if(this.data.fr010){this.tickRemainder+=dt*this.speed;let ticks=0;while(this.tickRemainder+1e-12>=FIXED_STEP&&this.phase==='combat'){this.tickRemainder-=FIXED_STEP;this.advanceTicks(1,{record:false});ticks++;}if(this.phase!=='combat')this.tickRemainder=0;recordAdvance(this,ticks);}else withTowerStatSnapshot(this.data,()=>this.combat.update(dt*this.speed));}this.pruneEnemySelection();
   }
-  advanceTicks(count,{record=false}={}){let completed=0;for(;completed<count&&this.phase==='combat';completed++)withTowerStatSnapshot(this.data,()=>this.combat.update(FIXED_STEP));if(record)recordAdvance(this,completed);return completed;}
+  advanceTicks(count,{record=false}={}){
+    let completed=0;
+    withTowerStatSnapshot(this.data,()=>{
+      for(;completed<count&&this.phase==='combat';completed++)this.combat.update(FIXED_STEP);
+    });
+    if(record)recordAdvance(this,completed);
+    return completed;
+  }
 }

@@ -64,6 +64,20 @@
       "when": 1795679163907,
       "tag": "0008_season_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795969375528,
+      "tag": "0009_replay_checkpoints",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796256000000,
+      "tag": "0010_bug_reports",
+      "breakpoints": true
     }
   ]
 }

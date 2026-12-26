@@ -55,12 +55,21 @@ export function towerStats(tower, data) {
 const statPasses=new WeakMap();
 export function withTowerStatSnapshot(data,read){
   if(statPasses.has(data))return read();
-  statPasses.set(data,new Map());try{return read();}finally{statPasses.delete(data);}
+  statPasses.set(data,{byTower:new WeakMap(),byRank:new Map()});try{return read();}finally{statPasses.delete(data);}
 }
 export function readTowerStats(tower,data){
   const pass=statPasses.get(data);if(!pass)return towerStats(tower,data);
-  const definition=data.towers[tower.family],profile=definition?.levels?.[tower.tier-1],key=tower.family+':'+tower.tier;
-  let row=pass.get(key);if(!row||row.definition!==definition||row.profile!==profile){row={definition,profile,value:towerStats(tower,data)};pass.set(key,row);}
+  const definition=data.towers[tower.family],profile=definition?.levels?.[tower.tier-1];
+  let row=pass.byTower.get(tower);
+  if(!row||row.family!==tower.family||row.tier!==tower.tier||row.definition!==definition||row.profile!==profile){
+    const key=`${tower.family}:${tower.tier}`;
+    row=pass.byRank.get(key);
+    if(!row||row.definition!==definition||row.profile!==profile){
+      row={family:tower.family,tier:tower.tier,definition,profile,value:towerStats(tower,data)};
+      pass.byRank.set(key,row);
+    }
+    pass.byTower.set(tower,row);
+  }
   return row.value;
 }
 export function supportBonuses(tower,towers,data) {

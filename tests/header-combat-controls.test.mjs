@@ -36,10 +36,11 @@ function actionBoundary(game,header){
 test('production battlefield dock owns the single combat-control host beside Ready actions while TIME remains in the resource register',()=>{
  const start=source.indexOf('app.innerHTML=`'),end=source.indexOf('\nconst $=',start);assert.ok(start>=0&&end>start);
  const app={innerHTML:''},audio=new AudioManager(false);
- try{new Function('app','icon','profile','balance','audioControlsMarkup','audio','siteUrl','allianceLogoArtwork',source.slice(start,end))(app,icon,{muted:false},data.balance,audioControlsMarkup,audio,siteUrl,allianceLogoArtwork);}finally{audio.dispose();}
+ try{new Function('app','icon','fieldGlyph','draftSeal','profile','balance','audioControlsMarkup','audio','siteUrl','allianceLogoArtwork',source.slice(start,end))(app,icon,icon,icon,{muted:false},data.balance,audioControlsMarkup,audio,siteUrl,allianceLogoArtwork);}finally{audio.dispose();}
  const header=app.innerHTML.slice(0,app.innerHTML.indexOf('</header>')),actions=header.slice(header.indexOf('class="header-actions"'));
- const dock=app.innerHTML.slice(app.innerHTML.indexOf('class="command-dock"'),app.innerHTML.indexOf('class="battlefield-overlays"'));
- assert.doesNotMatch(header,/id="header-combat-controls"/);assert.equal((app.innerHTML.match(/id="header-combat-controls"/g)||[]).length,1);assert.match(dock,/id="header-combat-controls" role="group" aria-label="Combat controls" hidden/);assert.doesNotMatch(dock,/data-action="maze"/,'Maze plans no longer occupy the combat-control dock');assert.match(app.innerHTML,/<details class="map-tools">[\s\S]*data-action="maze"/,'The existing maze action remains accessible within Map tools');assert.match(dock,/data-action="start" id="start-wave"/);
+ const dock=app.innerHTML.slice(app.innerHTML.indexOf('class="command-dock"'),app.innerHTML.indexOf('class="field-quick-commander"'));
+ assert.doesNotMatch(header,/id="header-combat-controls"/);assert.equal((app.innerHTML.match(/id="header-combat-controls"/g)||[]).length,1);assert.match(dock,/id="header-combat-controls" role="group" aria-label="Combat controls" hidden/);assert.doesNotMatch(dock,/data-action="maze"/);assert.match(actions,/<details class="player-menu"><summary aria-label="Settings"[^>]*>.*?<div class="map-settings"[^>]*><button[^>]*data-action="maze"/);assert.match(dock,/data-action="start" id="start-wave"/);
+ assert.doesNotMatch(header,/id="quick-commander"/);assert.match(app.innerHTML,/<\/header>[\s\S]*?<div[^>]+id="quick-commander" role="group" aria-label="Combat abilities" hidden><\/div>/);
  assert.match(actions,/data-action="warbands"/);assert.match(actions,/data-action="codex"/);assert.doesNotMatch(dock,/data-action="(?:pause|speed)"/,'The stable controls are mounted lazily once by their real updater');
  assert.match(header.slice(0,header.indexOf('class="header-actions"')),/hud-stat run-time[\s\S]*<small>TIME<\/small>/);
 });

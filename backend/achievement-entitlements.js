@@ -1,5 +1,6 @@
 import {canonicalAchievementId,eligibleChampion,isSharedAchievement} from '../game/core/account-progression.js';
 import {achievementCatalog,streakAchievement,BOSS_TYPES,commanderMasteryAchievements} from '../game/core/achievements.js';
+import {SET_ACHIEVEMENTS,ownedSetPieces} from '../game/core/set-achievements.js';
 import {currentFactionData} from '../game/core/current-data.js';
 import {verifiedRunProgress} from './verified-run-progress.js';
 import {factionCollectionAchievements} from '../game/core/faction-achievements.js';
@@ -40,6 +41,16 @@ export async function reconcileAchievementEntitlements(db,user,reset){
   for(const row of grants)if(shared(row.id)&&!knownGrants.has(row.id))pendingGrants.push(row);
   const remember=(id,{runId=null,at=now}={})=>{id=canonicalAchievementId(id);const d=definition(id);if(!d||owned.has(id)||knownEligible.has(id)||pendingEligible.has(id))return;pendingEligible.set(id,{id,factionId:d.factionId??null,reward:d.reward,runId,at});};
   for(const row of eligible)remember(row.id,{runId:row.runId,at:row.verifiedAt});
+  const missingSets=SET_ACHIEVEMENTS.filter(row=>!owned.has(row.id)&&!knownEligible.has(row.id));
+  if(missingSets.length){
+   const vault=await db.prepare('SELECT owned_json FROM artifact_accounts WHERE user_id=?').bind(user).first();
+   if(vault){
+    const pieces=new Set(JSON.parse(vault.owned_json));
+    const receipts=await db.prepare("SELECT DISTINCT piece.value AS setId FROM artifact_receipts r, json_each(r.receipt_json,'$.newSets') piece WHERE r.user_id=?").bind(user).all();
+    const completed=new Set(receipts.results.map(row=>row.setId));
+    for(const row of missingSets)if(completed.has(row.setId)||ownedSetPieces(row,pieces)===row.target)remember(row.id);
+   }
+  }
   // Later seasons record mastery when the third rank is actually purchased.
   if(!reset.achievementSeason||reset.achievementSeason===FIRST_SEASON)
    for(const row of commanderMasteryAchievements(JSON.parse(profile.skills_json||'{}')))remember(row.id);
@@ -56,7 +67,9 @@ export async function reconcileAchievementEntitlements(db,user,reset){
   // at a time and retain only its small verified achievement evidence.
   const runs=(await db.prepare("SELECT id,faction_id,ruleset,outcome,started_at,highest_wave,progress_json FROM fr010_runs WHERE user_id=? AND outcome NOT IN ('developer','reset') AND started_at>=? ORDER BY started_at,id").bind(user,reset.resetAt).all()).results;
   for(const run of runs){const f=run.faction_id;if(!factions.includes(f)||run.ruleset!==currentFactionData(f).rulesetRevision)continue;
-   const saved=await db.prepare('SELECT snapshot_json FROM fr010_runs WHERE user_id=? AND id=?').bind(user,run.id).first();
+   let summary;try{summary=JSON.parse(run.progress_json||'{}');}catch{}
+   const hasVerifiedSummary=typeof summary?.progressionEpoch==='string'&&Array.isArray(summary.champions)&&Array.isArray(summary.bosses);
+   const saved=hasVerifiedSummary?null:await db.prepare('SELECT snapshot_json FROM fr010_runs WHERE user_id=? AND id=?').bind(user,run.id).first();
    const progress=verifiedRunProgress({...run,snapshot_json:saved?.snapshot_json});if(progress.excluded||progress.epoch!==reset.epoch)continue;
    if(progress.waves>=50||progress.campaign)remember(`campaign:${f}`,{runId:run.id});
    for(const id of progress.champions){if(!eligibleChampion(currentFactionData(f).towers[id]))continue;champions[f].add(id);remember(`champion:${f}:${id}`,{runId:run.id});}

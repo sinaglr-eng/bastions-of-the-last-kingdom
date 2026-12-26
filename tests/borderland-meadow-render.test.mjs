@@ -7,6 +7,17 @@ import {BorderlandMeadow} from '../game/render/borderland-meadow.js';
 import {meadowMarket} from '../game/render/meadow-market.js';
 import {BATTLEFIELD_ASSET,STRONGHOLD_ASSETS,releaseAsset} from '../game/release.js';
 
+test('the exported lookout guards face inward toward the battlefield',()=>{
+  const bytes=readFileSync(new URL(`../public/${BATTLEFIELD_ASSET}`,import.meta.url));
+  const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)));
+  const guards=gltf.nodes.filter(node=>node.name.startsWith('Orc cave sentry')&&node.translation?.[1]>2);
+  assert.equal(guards.length,2);
+  for(const {translation:[x,,z],rotation}of guards){
+    const front=new THREE.Vector3(0,0,1).applyQuaternion(new THREE.Quaternion(...rotation));
+    assert.ok(front.dot(new THREE.Vector3(-x,0,-z).normalize())>.75);
+  }
+});
+
 test('an inhabitant turns, walks with alternating poses, then stands with feet together',()=>{
   const resident=new THREE.Group(),limbs=new THREE.Mesh();
   resident.userData={marketStart:0,marketAisles:JSON.stringify([[[0,0],[2,0]],[[1],[0]]])};
@@ -54,10 +65,11 @@ test('shipped settlements carry their resident walks independently of the five c
   const map=documentFor(BATTLEFIELD_ASSET);
   assert.deepEqual(map.nodes.map(n=>n.extras?.checkpointIndex).filter(Number.isInteger).sort(),[1,2,3,4,5]);
   assert.ok(!map.nodes.some(n=>Number.isInteger(n.extras?.marketStart)));
+  assert.ok(map.nodes.some(node=>node.name==='Waterfall'),'The live cascade name must be recognized by the spray effect');
   const animated=map.animations.flatMap(clip=>clip.channels
     .filter(channel=>channel.target.path==='weights')
     .map(channel=>map.nodes[channel.target.node].name));
-  for(const name of ['Ogre Glutton cook','Ogre Glutton / seasoning cook','Field kitchen','Campfire']){
+  for(const name of ['Ogre Glutton cook','Ogre Glutton / seasoning cook','Field kitchen','Campfire','Scrap smith']){
     assert.ok(animated.some(node=>node.startsWith(name)),name);
   }
   for(const asset of Object.values(STRONGHOLD_ASSETS)){
@@ -96,7 +108,11 @@ test('moving a wall and rerouting update the instanced dressing without changing
   assert.equal(batch.count,1);
   assert.deepEqual(meadow.dressing.map(p=>p.node.visible),[false,false,true]);
   grid.occupied.delete('11,12');
+  const painted = [];
+  meadow.landscape = {paintRoute(points){painted.push(points);}};
   meadow.sync(grid,[{x:15,z:14},{x:15,z:18}]);
+  assert.deepEqual(painted,[grid.route]);
+  meadow.landscape = undefined;
   assert.equal(batch.count,2);
   meadow.sync(grid);assert.equal(batch.count,3);
   assert.equal(grid.route,route);assert.equal(grid.type(15,16),'buildable');

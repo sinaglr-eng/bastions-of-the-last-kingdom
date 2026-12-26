@@ -1,8 +1,8 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.6.5",
   "name": "Forged Alliances TD",
   "edition": "Forged Alliances",
-  "date": "2026-11-26",
+  "date": "2026-12-26",
   "basicClasses": 8,
   "champions": 38,
   "secretChampions": 1,
@@ -21,7 +21,7 @@
   "authoring": "Blender 5.2",
   "enemyVariants": 54,
   "enemyLanguage": "en",
-  "sceneryRevision": 17,
+  "sceneryRevision": 20,
   "battlefield": "Borderland Meadow",
   "championArtRevision": "champions-v8",
   "alliedAudioRevision": "allied-20261011-4a6051e0ce4a",
@@ -37,7 +37,7 @@
   "mvpMaximumLevel": 10,
   "developerConsole": true,
   "classificationScaleStep": 1.1,
-  "uiRevision": "commander-geometric-v080",
+  "uiRevision": "battle-field-guide-v096",
   "performanceRevision": "wave24-dynamic-surfaces-and-warm-crafting-20261102",
   "brandRevision": "three-bastions-20261114",
   "uiPortraitRevision": "gallery-reference-portraits-v24-ai-20261030-v1",
@@ -62,6 +62,8 @@
   ],
   "totalDefenderVariants": 258,
   "factionArtRevision": "approved-faction-models-v3-20261030",
+  "basicDefenderModelRevision": "antigravity-basics-v8",
+  "basicDefenderModelCount": 144,
   "humanChampionModelRevision": "antigravity-human-champions-v7",
   "humanChampionModelCount": 38,
   "dwarfPresentationScale": 1.75,
@@ -255,7 +257,13 @@
     },
     "rangeUnit": "tiles",
     "rangeCap": 3,
-    "setSizes": {"common":2,"uncommon":4,"rare":6,"epic":8,"legendary":10},
+    "setSizes": {
+      "common": 2,
+      "uncommon": 4,
+      "rare": 6,
+      "epic": 8,
+      "legendary": 10
+    },
     "equippedPortraits": 0,
     "standaloneTradeoffs": 6,
     "tier2Guarantee": {
@@ -269,5 +277,6 @@
   },
   "commanderUIRevision": "fr012-v080",
   "commanderSilhouette": true,
-  "artifactIllustrationRevision": "geometric-v080"
+  "artifactIllustrationRevision": "geometric-v080",
+  "sourceFingerprint": "d8c711cbea02aa3009f061d4fa5d4f2d5a6877a9f624358e58f6697ac2301c59"
 }

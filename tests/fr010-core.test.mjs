@@ -1,3 +1,5 @@
+import {resultProjection} from '../game/run-checkpoint.js';
+import {readRunCheckpoint} from '../backend/run-checkpoint.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../game/core/game.js';
@@ -54,10 +56,14 @@ test('FR010 flawless series resets on real loss, ignores later healing and does 
  const g=new Game(data);for(let i=1;i<=20;i++){g.emit('wave',{});g.emit('wave-complete',{round:i});}assert.equal(g.progress.streak,20);assert.deepEqual(g.progress.grants().filter(x=>x.id.startsWith('streak:')).map(x=>x.reward),[1,2]);g.emit('wave',{});g.emit('leak',{healthLost:1});g.emit('recover',{amount:1});g.emit('wave-complete',{round:21});assert.equal(g.progress.streak,0);g.emit('wave',{});g.emit('wave-complete',{round:22});assert.equal(g.progress.streak,1);assert.equal(g.progress.streakBest,20);
 });
 test('FR010 wave 50 gives one milestone and advances to 51 without resetting the army',()=>{
- const g=new Game(data);g.round=50;g.phase='combat';let milestones=0;g.on(t=>{if(t==='campaign-cleared')milestones++;});g.completeWave();assert.equal(g.round,51);assert.equal(g.phase,'build');assert.equal(milestones,1);assert.equal(g.progress.campaign,true);assert.equal(g.wave.groups.reduce((s,x)=>s+x.count,0),28);
+ const g=new Game(data);g.round=50;g.phase='combat';let milestones=0;g.on(t=>{if(t==='campaign-cleared')milestones++;});g.completeWave();assert.equal(g.round,51);assert.equal(g.phase,'build');assert.equal(milestones,1);assert.equal(g.progress.campaign,true);assert.equal(g.wave.groups.reduce((s,x)=>s+x.count,0),50);
 });
 test('FR010 Endless generator is seeded, finite at extreme waves and preserves source abilities',()=>{
- for(const f of ['crown','forge','grove'])for(const n of [51,60,75,100,1000,10000]){const d=currentFactionData(f),a=endlessWave(d,42,n);same(a,endlessWave(d,42,n));assert.equal(a.groups.reduce((s,g)=>s+g.count,0),28);assert.equal(a.boss,n%10===0);assert.equal(a.groups.filter(g=>d.enemies[g.type].boss).length,n%10===0?1:0);for(const group of a.groups){assert.ok(Number.isFinite(group.hp)&&group.hp>0);assert.ok(Number.isFinite(group.armor));}assert.equal(a.scaling.armor,.5*(n-50));}
+ for(const f of ['crown','forge','grove'])for(const n of [51,60,75,100,1000,10000]){const d=currentFactionData(f),a=endlessWave(d,42,n);same(a,endlessWave(d,42,n));assert.equal(a.groups.reduce((s,g)=>s+g.count,0),50+10*Math.floor((n-50)/10));
+ assert.equal(endlessWave(d,42,n,2).groups.reduce((sum,g)=>sum+g.count,0),50);
+ assert.equal(endlessWave(d,42,n,1).groups.reduce((sum,g)=>sum+g.count,0),28);
+ if(n%10===5)for(const g of a.groups){const enemy=d.enemies[g.type];assert.ok((enemy.variants||[enemy]).every(v=>v.flying??enemy.flying));}
+ assert.equal(a.groups.filter(g=>d.enemies[g.type].boss).reduce((sum,g)=>sum+g.count,0),n%10===0?2:0);assert.equal(a.boss,n%10===0);assert.equal(a.groups.filter(g=>d.enemies[g.type].boss).length,n%10===0?2:0);for(const group of a.groups){assert.ok(Number.isFinite(group.hp)&&group.hp>0);assert.ok(Number.isFinite(group.armor));}assert.equal(a.scaling.armor,.5*(n-50));}
 });
 test('FR010 no-space draft closes with 0–4 candidates without consuming skipped RNG',()=>{
  for(let count=0;count<5;count++){const g=new Game(data);for(let i=0;i<count;i++)g.place(10+i,10);Object.defineProperty(g,'hasLegalRecruitSpace',{value:false});const state=g.rng.getState();assert.equal(g.finishRecruitment(),true);assert.equal(g.rng.getState(),state);if(count){assert.equal(g.phase,'select');assert.equal(g.keep(),true);}assert.equal(g.phase,'ready');assert.equal(g.startCombat(),true);}
@@ -88,4 +94,38 @@ test('FR010 a partial draft cannot reserve its only keeper or consume CP for it'
 
 test('FR010 extreme Endless actual combat, status regeneration and restored state remain finite',()=>{
  const g=new Game(data);g.round=10000;g.phase='ready';g.startCombat();g.advanceTicks(600);const saved=serializeRun(g),h=restoreRun(data,JSON.parse(JSON.stringify(saved)));g.advanceTicks(120);h.advanceTicks(120);same(serializeRun(g),serializeRun(h));for(const e of h.combat.enemies){assert.ok(Number.isFinite(e.hp));assert.ok(Number.isFinite(e.maxHp));assert.ok(e.healthScaleLog>0);}assert.ok(h.combat.enemies.length>0);
+});
+
+test('Endless boss waves award once on completion and replay from the same pre-clear state',()=>{
+ for(const seed of [1,2,3,4,5,6]){
+  const game=new Game(data,{seed,runId:'endless-report',accountId:'test'});
+  game.round=60;game.phase='ready';game.completedWaves=59;game.progress.highestWave=59;game.progress.campaign=true;
+  const before=game.commandPoints.value;
+  game.startCombat();
+  assert.equal(game.combat.spawnQueue.length,60);
+  const bosses=game.combat.spawnQueue.filter(item=>data.enemies[item.type].boss);
+  assert.equal(bosses.length,2);
+  for(const item of bosses){
+   const enemy=game.combat.spawn(item.type,item.modifiers);
+   game.combat.damage(enemy,enemy.maxHp*100+100,'holy',{});
+  }
+  assert.equal(game.progress.bossKills,2);
+  assert.equal(game.commandPoints.value,before);
+  assert.deepEqual(Object.values(game.artifactState.loot||{}),[]);
+  game.combat.spawnQueue=[];game.combat.enemies=[];
+  const snap=serializeRun(game),replay=restoreRun(data,snap),failed=restoreRun(data,snap);
+  failed.end(false);
+  assert.equal(failed.commandPoints.value,before);
+  assert.equal(Object.keys(failed.artifactState.loot||{}).length,0);
+  replayCommands(replay,[{action:'advance',ticks:1}]);game.advanceTicks(1);
+  for(const g of [game,replay]){
+   assert.equal(g.round,61);assert.equal(g.commandPoints.value,before+5);
+   const awards=Object.values(g.artifactState.loot);assert.equal(awards.length,1);assert.equal(awards[0].bossId,bosses[0].type);
+   const row={id:g.runId,user_id:g.accountId,faction_id:g.factionId,ruleset:data.rulesetRevision,seed,highest_wave:59,snapshot_json:JSON.stringify(snap)};
+   const checkpoint=readRunCheckpoint(row,resultProjection(serializeRun(g)));assert.equal(checkpoint.kills.length,1);assert.equal(checkpoint.summary.bossKills,2);
+  }
+ }
+ const types=new Set(Array.from({length:24},(_,seed)=>endlessWave(data,seed,60).groups.filter(g=>data.enemies[g.type].boss).map(g=>g.type).join(',')));
+ assert.ok([...types].some(pair=>new Set(pair.split(',')).size===1));
+ assert.ok([...types].some(pair=>new Set(pair.split(',')).size===2));
 });

@@ -39,6 +39,7 @@ export function attackVisualKind(family,stats={}){
   if(SIEGE.has(family)||stats.unitKind==='siege')return 'siege';
   if(presentation==='holy')return 'holy';
   if(presentation==='frost')return 'frost';
+  if(presentation==='lightning')return 'lightning';
   if(['arcane','poison','magical'].includes(presentation))return 'arcane';
   return 'arrow';
 }
@@ -87,7 +88,7 @@ const electricPose=new THREE.Object3D(),electricUp=new THREE.Vector3(0,1,0);
 function animateElectricity(object,start,end,{clock=0,seed=0,motion=true,progress=0,radius=.03}={}){
   const {points,segments}=electricPathSegments(start,end,{clock,seed,motion}),positions=object.geometry.attributes.position,pulse=electricPulse(progress,motion);
   points.forEach((point,index)=>positions.setXYZ(index,point.x,point.y,point.z));positions.needsUpdate=true;
-  object.children.forEach((layer,lane)=>{const width=radius*(lane?.68:3);layer.count=segments.length;layer.material.opacity=(lane?.98:.34)*pulse;
+  object.children.forEach((layer,lane)=>{const width=radius*(lane?.84:2.8);layer.count=segments.length;layer.material.opacity=(lane?.99:.42)*pulse;
     segments.forEach(([a,b],index)=>{const delta=b.clone().sub(a),length=delta.length();electricPose.position.copy(a).add(b).multiplyScalar(.5);electricPose.quaternion.setFromUnitVectors(electricUp,length>1e-8?delta.multiplyScalar(1/length):electricUp);electricPose.scale.set(width,Math.max(.001,length),width);electricPose.updateMatrix();layer.setMatrixAt(index,electricPose.matrix);});layer.instanceMatrix.needsUpdate=true;
   });
 }
@@ -108,7 +109,7 @@ export class CombatEffects{
     const authored=factionWeaponVisual(source?.family),native=authored&&(authored.factionId!=='crown'||this.getStats(source)?.factionId==='crown');
     const kind=native?authored.motion==='bow-shot'?'nock':authored.motion==='staff-cast'?'staff':authored.motion==='hand-cast'?'hand':['dragon-breath','beak-strike'].includes(authored.motion)?'mouth':'weapon':['stormcaller','tempest','stormcitadel'].includes(source?.family)?'hand':['embercrown','worldfire','thunderheart','phoenix','starfall'].includes(source?.family)?'mouth':['archer','thornwarden','verdantguard','royalranger','wyvernhunter','kingsrangerguard','elvenking'].includes(source?.family)?'nock':['mage','cleric','druid','frostwarden','royalarsenal','greenheart','eldergrove','mothernature','rangermentor','sunward','monk','archbishop','archangel','ladyclaire'].includes(source?.family)?'staff':'weapon';
     const out=new THREE.Vector3(),point=this.getMuzzle?.(source,out,{kind,...options});
-    return point&&[point.x,point.y,point.z].every(Number.isFinite)?out.copy(point):this.point(fallback,this.sourceHeight);
+    return point&&[point.x,point.y,point.z].every(Number.isFinite)?out.copy(point):this.point(fallback,typeof this.sourceHeight==='function'?this.sourceHeight(source):this.sourceHeight);
   }
   addEffect(object,duration,animate,target=null){
     if(this.disposed||!this.visible(target)){disposeObject(object);return null;}
@@ -138,7 +139,7 @@ export class CombatEffects{
     if(kind==='claw')object.name='Claw contact streaks';
     if(shot.source.family==='stonewarden')object.name='Sling-released catapult stone';
     if(secretFamily(shot.source.family))object.name=shot.source.family==='lordbernhard'?'Sword-released golden magical bolt':'Staff-released golden spell';
-    if(['arrow','venomArrow','siege'].includes(kind)&&style.element==='lightning')object.add(electricity(color,'Weapon-bound electric arrowhead'));
+    if(!['lightning','stormSpear'].includes(kind)&&style.element==='lightning')object.add(electricity(color,'Weapon-bound electric arrowhead'));
     object.userData.attackVisualStyle=style;sealMaterials(object);this.scene.add(object);const record={object,kind,shot,stats,color,style,lobbed,physicalBolt,electricArrow:object.getObjectByName('Weapon-bound electric arrowhead'),origin:this.muzzle(shot.source,shot.start||shot.source)};this.projectiles.set(shot.id,record);this.poseProjectile(record,this.time);
     if(['bullet','bulletRapid','cannon','shell'].includes(kind)){
       const flash=new THREE.Group();flash.name='Actual muzzle flash';
@@ -200,7 +201,7 @@ export class CombatEffects{
       object.scale.set(transverse,transverse,1);
     }
     const electricArrow=record.electricArrow;
-    if(electricArrow){electricArrow.scale.set(1/transverse,1/transverse,1);animateElectricity(electricArrow,new THREE.Vector3(0,0,-.42),new THREE.Vector3(0,0,.30),{clock:time,seed:shot.id||0,motion,progress:p,radius:.023});}
+    if(electricArrow){electricArrow.scale.set(1/transverse,1/transverse,1);animateElectricity(electricArrow,new THREE.Vector3(0,0,-.42),new THREE.Vector3(0,0,.30),{clock:time,seed:shot.id||0,motion,progress:p,radius:Math.min(.11,this.electricOptions(start,end).radius)});}
   }
   syncProjectiles(shots,time=this.time){
     if(this.disposed)return;this.time=Number.isFinite(time)?time%1e6:0;

@@ -16,7 +16,7 @@ test('All factions exposes nine faction feats and deduplicates shared milestones
  assert.equal(a.catalog.filter(row=>row.id.startsWith('boss:global:')).length,5);assert.equal(a.catalog.filter(row=>row.id==='boss-collection:global').length,1);assert.equal(a.catalog.filter(row=>row.id==='streak:global:10').length,1);
  for(const faction of factions){assert.equal(a.catalog.filter(row=>row.kind==='champion'&&row.factionId===faction).length,38);const campaign=a.catalog.find(row=>row.id===`campaign:${faction}`);assert.equal(campaign.name,FACTION_ACHIEVEMENT_DEFINITIONS[faction].campaignName);assert.equal(campaign.reward,5);assert.equal(campaign.xp,8);assert.equal(a.dataFor(campaign).factionId,faction);}
  const html=achievementsView(p,{faction:'all',kind:'faction'});for(const name of ['Human','Dwarf','Elf'])assert.match(html,new RegExp(name+' Wave 50 Victory'));
- for(const faction of factions)assert.match(html,new RegExp(`data-achievement="campaign:${faction}" data-achievement-faction="${faction}"`));assert.match(html,/Faction achievement/);assert.match(html,/data-category="faction" aria-pressed="true"/);assert.match(html,/data-filter-faction="all" aria-pressed="true"/);
+ for(const faction of factions)assert.match(html,new RegExp(`data-achievement="campaign:${faction}" data-achievement-faction="${faction}"`));assert.match(html,/Faction achievement/);assert.doesNotMatch(html,/data-category=/);assert.match(html,/data-filter-faction="all" aria-pressed="true"/);
  assert.equal((achievementsView(p,{faction:'all',kind:'boss'}).match(/data-achievement="boss:global:/g)||[]).length,5);
 });
 
@@ -45,17 +45,16 @@ test('signature champion sets count only their exact faction members and display
  }
 });
 
-test('mounted MainMenu handlers retain category/faction/status filters and Claim is the only action that pays a reward',async()=>{
+test('mounted MainMenu handlers retain faction and status filters and Claim is the only action that pays a reward',async()=>{
  const previousDocument=globalThis.document,callbacks=new Map(),p=player(),definition=FACTION_ACHIEVEMENT_DEFINITIONS.crown.thematic,row=achievementCatalog(currentFactionData('crown')).find(row=>row.id===definition.id);p.profile.eligible=[row];let claims=0;
  p.claimAchievement=async id=>{assert.equal(id,row.id);claims++;p.profile.grants.push({...row,createdAt:1});p.profile.balance+=row.reward;};
  const root={hidden:false,innerHTML:'',scrollTop:0,setAttribute(){},addEventListener:(type,fn)=>callbacks.set(type,fn),querySelector:selector=>selector==='h1'?{focus(){}}:null};
  globalThis.document={createElement:()=>root,body:{append(){}}};
  try{
-  const menu=new MainMenu({player:p,app:{inert:false}});await menu.show('achievements');assert.match(root.innerHTML,/data-category="faction"/);assert.equal(p.profile.balance,10);
+  const menu=new MainMenu({player:p,app:{inert:false}});await menu.show('achievements');assert.doesNotMatch(root.innerHTML,/data-category=/);assert.equal(p.profile.balance,10);
   const click=async dataset=>{callbacks.get('click')({target:{closest:()=>({dataset,disabled:false,isConnected:false,setAttribute(){},removeAttribute(){},hasAttribute:()=>false})}});await new Promise(resolve=>setImmediate(resolve));};
   await click({filterFaction:'all'});assert.equal(menu.faction,'all');for(const name of ['Human','Dwarf','Elf'])assert.match(root.innerHTML,new RegExp(name+' Wave 50 Victory'));
-  await click({category:'faction'});assert.equal(menu.achievementKind,'faction');assert.equal(menu.offset,0);assert.match(root.innerHTML,/1–8 \/ 9/);
-  await click({page:'8'});assert.match(root.innerHTML,/Elf Grove Guardians/);await click({filterFaction:'crown'});assert.equal(menu.offset,0);assert.doesNotMatch(root.innerHTML,/Dwarf Wave 50 Victory|Elf Wave 50 Victory/);
+  await click({page:'8'});assert.equal(menu.offset,8);await click({filterFaction:'crown'});assert.equal(menu.offset,0);assert.doesNotMatch(root.innerHTML,/Dwarf Wave 50 Victory|Elf Wave 50 Victory/);
   callbacks.get('change')({target:{name:'achievement-state',value:'ready'}});await new Promise(resolve=>setImmediate(resolve));assert.equal(menu.achievementState,'ready');assert.match(root.innerHTML,new RegExp(`data-claim="${row.id}"`));assert.equal(claims,0);assert.equal(p.profile.balance,10);
   await click({claim:row.id});assert.equal(claims,1);assert.equal(p.profile.balance,14);assert.equal(menu.achievementState,'ready');assert.match(root.innerHTML,/No achievements match these filters/);
   callbacks.get('change')({target:{name:'achievement-state',value:'claimed'}});await new Promise(resolve=>setImmediate(resolve));assert.match(root.innerHTML,new RegExp(`data-achievement="${row.id}"`));assert.match(root.innerHTML,/✓ Claimed/);assert.equal(claims,1);menu.faction='all';menu.loadHall=async()=>{};await menu.show('legacy');assert.equal(menu.faction,'crown','Legacy receives a supported faction after leaving All factions');

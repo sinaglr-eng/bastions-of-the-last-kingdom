@@ -9,6 +9,18 @@ import {currentFactionData} from '../game/core/current-data.js';
 import {achievementData,achievementsView} from '../ui/war-table-view.js';
 import {rankSkillUnlocks,rankOverviewMarkup} from '../ui/account-progression.js';
 import {bootToMenu} from '../ui/game-boot.js';
+import {equipmentLayout,setsLayout} from '../ui/commander-vault-layout.js';
+
+test('army stats precede conditional effects and set collection counts distinct owned pieces',()=>{
+ const artifacts={owned:['LG-01','LG-02','LG-02','AD-02'],equipment:{head:'LG-01',neck:'AD-02'},counts:[],pity:{}};
+ const vault=new CommanderVault({player:{online:true,profile:{artifacts}},render(){},status(){}});
+ const army=equipmentLayout(vault).split('class="vault-army-totals">')[1].split('<details')[0];
+ assert.match(army,/army-stat-row[\s\S]*\+3%[\s\S]*Attack damage[\s\S]*army-effect-list[\s\S]*4% of the HP removed as burn damage over 2s/);
+ vault.selectedSet='iron-legion';
+ const sets=setsLayout(vault);
+ assert.match(sets,/data-vault-inspect-set="iron-legion"[^>]*>[\s\S]*?title="Pieces owned">2\/8</);
+ assert.match(sets,/class="rc-equipped-count">1 \/ 8 equipped</);
+});
 
 test('compact chest receipts retain Dust, equip and inspect actions, with bounded scrolling only for batch rewards',()=>{
  const v=new CommanderVault({player:{online:true,profile:{artifacts:{owned:C.artifacts.map(a=>a.id),equipment:{},counts:[],pity:{},dust:500,highestTier:5}}},render(){},status(){}});
@@ -16,7 +28,7 @@ test('compact chest receipts retain Dust, equip and inspect actions, with bounde
   const html=v.rewards({tier:4,dustGained:20,items:C.artifacts.slice(0,count).map(a=>({id:a.id}))});
   assert.match(html,/vault-reveal-compact/);assert.match(html,/\+20 Relic Dust/);assert.equal((html.match(/data-vault-action="equip"/g)||[]).length,count);assert.equal((html.match(/Inspect in inventory/g)||[]).length,count);assert.equal(html.includes('has-many-rewards'),count>2);assert.doesNotMatch(html,/reveal-dust/);
  }
- v.skip=true;assert.doesNotMatch(v.rewards({tier:4,dustGained:20,items:[{id:'LG-01'}]}),/Skip animation/);
+ assert.doesNotMatch(v.rewards({tier:4,dustGained:20,items:[{id:'LG-01'}]}),/Skip animation/);
 });
 
 test('set artifact inspection and close preserve the same Sets page and selected set',async()=>{
@@ -56,7 +68,7 @@ test('skill mastery achievements are account-wide, manual, and use the generated
  const player={online:true,profile:{skills:{'deep-refit':2},grants:[],eligible:[]}};
  let view=achievementData(player,'all');assert.equal(view.catalog.filter(a=>a.kind==='skill-mastery').length,11);assert.equal(view.progress(mastery[0]),2);assert.equal(view.state(mastery[0]),'progress');
  player.profile.eligible=[{...mastery[0],verifiedAt:1}];view=achievementData(player,'all');assert.equal(view.state(mastery[0]),'ready');
- const html=achievementsView(player,{faction:'all',kind:'skill-mastery'});assert.match(html,/skill-deep-refit.webp/);assert.match(html,/data-claim/);
+ const html=achievementsView(player,{faction:'all',kind:'skill-mastery'});assert.match(html,/skill-mastery-global-deep-refit-thumb\.webp/);assert.match(html,/data-claim/);
  assert.equal(achievementCatalog(currentFactionData('forge')).find(a=>a.id===mastery[0].id).xp,5);
 });
 

@@ -1,4 +1,5 @@
 import {ARTIFACTS,ARTIFACT_SETS,ARTIFACT_GEMS,CHESTS,RARITIES,validateArtifactEquipment,rollArtifactChest,chestTier,craftUnlockTier,equipArtifactSet,normalizeArtifactPity,artifactCraftGem,bossChestHasGem} from '../game/core/artifacts.js';
+import {setAchievementById} from '../game/core/set-achievements.js';
 import {accountRank,promotionChestTier} from '../game/core/account-progression.js';
 import {settleCompletedSeasons} from './season-rewards.js';
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
@@ -21,7 +22,8 @@ async function ensureRankChests(db,user){
  if(grants.length)await db.batch(grants);
 }
 const unopenedChests=`SELECT id,run_id AS runId,boss_spawn_id AS bossSpawnId,boss_id AS bossId,wave,
- tier,seed,status,earned_at AS earnedAt,NULL AS rankLevel,NULL AS season FROM artifact_chests WHERE user_id=? AND status!='opened'
+ tier,seed,status,earned_at AS earnedAt,NULL AS rankLevel,NULL AS season FROM artifact_chests
+ WHERE user_id=? AND (status='ready' OR (status='locked' AND NOT EXISTS(SELECT 1 FROM fr010_runs WHERE id=artifact_chests.run_id AND outcome='closed')))
  UNION ALL SELECT id,NULL,NULL,NULL,NULL,tier,seed,'ready',earned_at,rank_level,NULL
  FROM rank_chests WHERE user_id=? AND opened_at IS NULL
  UNION ALL SELECT id,NULL,NULL,NULL,NULL,tier,seed,'ready',earned_at,NULL,season
@@ -116,6 +118,18 @@ export async function artifactMutation(db,user,action,body){
  // Receipt insertion is the transaction guard. Competing devices cannot consume
  // the same chest, Dust or vault revision; retries return the durable receipt.
  const statements=[db.prepare(`INSERT OR IGNORE INTO artifact_receipts(user_id,request_id,signature,receipt_json,created_at) SELECT ?,?,?,?,? WHERE ${guard}`).bind(user,body.requestId,signature,JSON.stringify(receipt),now,user,a.revision)];
+ const earnedSets=new Set(receipt.newSets);
+ if(action==='salvage'){
+  const previous=setAchievementById.get('set:global:'+ARTIFACTS[body.artifactId].setId);
+  if(previous?.requiredPieces.every(id=>a.owned.includes(id)))earnedSets.add(previous.setId);
+ }
+ const achievements=[...earnedSets].map(id=>setAchievementById.get('set:global:'+id)).filter(Boolean);
+ for(const achievement of achievements){
+  statements.push(db.prepare(`INSERT OR IGNORE INTO fr010_eligible(user_id,achievement_id,reward,verified_at)
+   SELECT ?,?,?,? WHERE ${guard} AND ${request} AND NOT EXISTS(SELECT 1 FROM fr010_grants WHERE user_id=? AND achievement_id=?)`)
+   .bind(user,achievement.id,achievement.reward,now,user,a.revision,user,body.requestId,user,achievement.id));
+ }
+ if(achievements.length)statements.push(db.prepare(`UPDATE fr010_profiles SET revision=revision+1 WHERE user_id=? AND ${guard} AND ${request}`).bind(user,user,a.revision,user,body.requestId));
  for(const chest of opened){
   let update="UPDATE artifact_chests SET status='opened',opened_at=? WHERE id=? AND user_id=? AND status='ready'";
   if(chest.season)update='UPDATE season_chests SET opened_at=? WHERE id=? AND user_id=? AND opened_at IS NULL';

@@ -4,6 +4,7 @@ import {BATTLEFIELD_ASSET,STRONGHOLD_ASSETS,releaseAsset} from '../release.js';
 import {cellKey} from '../core/grid.js';
 import {disposeGeometricResources} from './geometric-resources.js';
 import {meadowMarket} from './meadow-market.js';
+import {pastureSheep} from './pasture-sheep.js';
 import {finishMeadowTerrain} from './meadow-terrain.js';
 
 // Keep the board usable during first download and on an interrupted connection.
@@ -113,7 +114,7 @@ export class BorderlandMeadow{
     return this.pending;
   }
   async install(loadAsync){
-    const parts=await Promise.allSettled([BATTLEFIELD_ASSET,this.strongholdAsset].map(path=>loadAsync(releaseAsset(path))));
+    const parts=await Promise.allSettled([BATTLEFIELD_ASSET,this.strongholdAsset].map(path=>loadAsync(releaseAsset(path),path)));
     const failed=parts.find(part=>part.status==='rejected');
     if(failed||this.closed){
       for(const part of parts)if(part.status==='fulfilled')disposeMap(part.value.scene);
@@ -121,13 +122,15 @@ export class BorderlandMeadow{
       return;
     }
     const [terrain,stronghold]=parts.map(part=>part.value);
-    const people=[];let horizon;
+    const people=[],sheep=[];let horizon,pen;
     try{
       for(const gltf of [terrain,stronghold]){
         this.root.add(gltf.scene);
         gltf.scene.updateMatrixWorld(true);
         gltf.scene.traverse(node=>{
           if(Number.isInteger(node.userData.marketStart))people.push(node);
+          if(node.userData.pastureSheep)sheep.push(node);
+          if(node.userData.pastureLimits)pen=node;
           if(Array.isArray(node.userData.meadowCell))this.dressing.push({node,cells:dressingCells(node,this.grid)});
           if(!node.isMesh)return;
           const mat=node.material;
@@ -147,19 +150,21 @@ export class BorderlandMeadow{
       this.landscape=finishMeadowTerrain(terrain.scene,this.grid);
       this.batches=batchDressing(terrain.scene,this.dressing);
       this.market=meadowMarket(people);
+      this.pasture=pastureSheep(sheep,pen);
       if(horizon){this.sky=paintedSky(horizon);this.root.add(this.sky);}
       this.sync(this.grid);
       this.ready=true;this.root.visible=true;
       disposeMap(this.placeholder);this.placeholder=null;
     }catch(error){
-      this.dressing.length=0;this.batches=[];this.market=null;this.landscape=null;this.releaseMixers();
+      this.dressing.length=0;this.batches=[];this.market=null;this.pasture=null;this.landscape=null;this.releaseMixers();
       if(this.sky){disposeMap(this.sky);this.sky=null;}
       disposeMap(terrain.scene);disposeMap(stronghold.scene);throw error;
     }
   }
   sync(grid,route=grid.route){
     this.grid=grid;
-    this.landscape?.paintRoute?.(route);
+    // The forecast may switch to a flight path. Only ground traffic wears the meadow.
+    this.landscape?.paintRoute?.(grid.route);
     const blocked=new Set(grid.occupied.keys());
     for(const p of grid.route||[])blocked.add(cellKey(p.x,p.z));
     if(route!==grid.route&&route?.length){
@@ -186,6 +191,7 @@ export class BorderlandMeadow{
       for(const mixer of this.mixers)mixer.update(dt);
       this.landscape?.animateSpray?.(dt);
       this.market(dt);
+      this.pasture(dt);
     }
     if(this.sky){
       const u=this.sky.material.uniforms;
@@ -199,7 +205,7 @@ export class BorderlandMeadow{
   }
   dispose(){
     this.closed=true;this.releaseMixers();
-    this.dressing.length=0;this.market=null;this.landscape=null;
+    this.dressing.length=0;this.market=null;this.pasture=null;this.landscape=null;
     disposeMap(this.root);if(this.placeholder)disposeMap(this.placeholder);
     this.previewAnchor.removeFromParent();
   }

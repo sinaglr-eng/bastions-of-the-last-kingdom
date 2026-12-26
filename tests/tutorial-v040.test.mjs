@@ -23,7 +23,7 @@ function fixture({width=1024,height=768,cardHeight=250}={}){
   target('#map-start',rect(width/2-90,80,180,48));target('#command-dock',rect(width/2-100,80,200,48));
   target('#header-combat-controls',rect(width/2-100,80,200,48));target('#header-combat-controls [data-action="pause"]',rect(width/2-100,80,95,48));target('#header-combat-controls [data-action="speed"]',rect(width/2,80,95,48));
   target('.header-actions [data-action="codex"]',rect(width-300,10,110,44));target('.header-actions [data-action="warbands"]',rect(width-180,10,140,44));
-  target('.map-tools > summary',rect(width-52,78,44,44));
+  target('.player-menu > summary',rect(width-52,78,44,44));
   const panelHeight=Math.min(height*.46,350),maze={plan:null,panelOpen:false,editing:false,panel:target('.maze-guide',width<=620?rect(8,height-148-panelHeight,width-16,panelHeight):rect(width-280,70,280,height-70))};
   const document={activeElement:null,body:{append(value){assert.equal(value,layer);}},createElement:()=>layer,querySelector:selector=>selector==='dialog[open]'?(document.dialogOpen?{}:null):targets.get(selector)||null,dialogOpen:false};
   document.activeElement=target('return',rect(10,10,44,44));const focusReturn=node();

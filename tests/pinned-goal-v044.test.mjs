@@ -36,7 +36,7 @@ function fixture(){
   document.createElement=tag=>tag==='img'?new Image():new Element(tag);
   const root=new Element('main'),host=new Element('aside');root.append(host);const connection=connectApprovedPortraitVisibility(root);return {root,host,connection};
 }
-const plan=()=>({family:'kingsrangerguard',tier:1,name:"King's Ranger Guard",recipe:{id:'kingsrangerguard'},counts:{built:0,draft:1,missing:2},missingBasics:{summary:'Archer I · Soldier III'}});
+const plan=()=>({family:'kingsrangerguard',tier:1,name:"King's Ranger Guard",recipe:{id:'kingsrangerguard'},counts:{built:0,draft:1,missing:2},missingBasics:{total:5,summary:'3x Archer I · 2x Soldier III'}});
 
 test('native decode attributes and HUD count updates never replace or redecode a pinned approved portrait',async()=>{
   const {host,connection}=fixture(),current=plan(),images={kingsrangerguard:portrait('kingsrangerguard')};
@@ -44,9 +44,9 @@ test('native decode attributes and HUD count updates never replace or redecode a
     assert.equal(updatePinnedGoal(host,current,images),true);await flush();const image=host.querySelectorAll('img')[0],open=host.children[0],unpin=host.children[1];
     assert.equal(image.requests.length,1);assert.equal(image.getAttribute('data-approved-portrait-state'),'loading');image.requests[0].resolve();await flush();assert.equal(image.getAttribute('data-approved-portrait-state'),'ready');
     for(let tick=0;tick<100;tick++)assert.equal(updatePinnedGoal(host,current,images),false);
-    current.counts={built:1,draft:0,missing:2};current.missingBasics.summary='Archer I & Soldier III';assert.equal(updatePinnedGoal(host,current,images),true);await flush();
+    current.counts={built:1,draft:0,missing:2};current.missingBasics.total=3;current.missingBasics.summary='2x Archer I & Soldier III';assert.equal(updatePinnedGoal(host,current,images),true);await flush();
     assert.equal(host.querySelectorAll('img')[0],image);assert.equal(host.children[0],open);assert.equal(host.children[1],unpin);assert.equal(host.replacements,1);assert.equal(image.requests.length,1);assert.equal(image.getAttribute('data-approved-portrait-state'),'ready');
-    assert.equal(open.children[1].children[0].textContent,"King's Ranger Guard");assert.equal(open.children[1].children[1].textContent,'1 built · 0 this round · 2 missing');assert.equal(open.children[1].children[2].textContent,'Missing basics: Archer I & Soldier III');
+    assert.equal(open.children[1].children[0].textContent,"King's Ranger Guard");assert.equal(open.children[1].children[1].textContent,'3 basic defenders missing');assert.equal(open.children[1].children[2].textContent,'Missing basics: 2x Archer I & Soldier III');
     updatePinnedGoal(host,current,images,{visible:false});assert.equal(host.hidden,true);updatePinnedGoal(host,null,images);updatePinnedGoal(host,current,images);await flush();assert.equal(host.hidden,false);assert.equal(host.querySelectorAll('img')[0],image);assert.equal(image.requests.length,1);
   }finally{connection.dispose();}
 });

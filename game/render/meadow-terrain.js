@@ -277,10 +277,10 @@ function waterfallSpray(cascade){
   const rand=seedRandom(1463),lobes=[],particle=new THREE.Object3D();
   for(let i=0;i<26;i++){
     const x=(i+rand())/26*1.91-.955,start=.70+.15*rand();
-    lobes.push({x,start,phase:rand(),speed:.53+rand()*.42,size:.067+rand()*.083,high:.12+rand()*.19});
+    lobes.push({x,start,phase:rand(),speed:.53+rand()*.42,size:.082+rand()*.088,high:.14+rand()*.21});
   }
   const foam=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
-    new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),lobes.length*2);
+    new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xa8c8c5,emissiveIntensity:.20,roughness:1,flatShading:true}),lobes.length*2);
   foam.name='Whitewater / impact plumes';foam.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   foam.boundingSphere=new THREE.Sphere(new V(0,.22,1),1.38);
   const light=new THREE.Color();
@@ -310,7 +310,8 @@ export function finishMeadowTerrain(model,grid){
   const surfaces=[];let turf,woodland,cascade;
   model.updateMatrixWorld(true);
   model.traverse(mesh=>{
-    if(/^Waterfall[._]/.test(mesh.userData.name||mesh.name))cascade??=mesh;
+    const nodeName=mesh.userData.name||mesh.name;
+    if(nodeName==='Waterfall'||!cascade&&/^Waterfall[._]/.test(nodeName))cascade=mesh;
     if(!mesh.isMesh||mesh.isInstancedMesh)return;
     const label=mesh.parent?.userData.name||mesh.userData.name||'';
     const water=label.startsWith('River current and wakes');

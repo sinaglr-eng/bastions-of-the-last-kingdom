@@ -7,7 +7,7 @@ import {CombatManager} from '../game/core/combat.js';
 import {DraftManager} from '../game/core/draft.js';
 import {CommandPoints} from '../game/core/command-points.js';
 import {seededRandom} from '../game/core/math.js';
-import {campaignEnemies,campaignWaves} from '../game/core/campaign-roster.js';
+import {currentFactionData} from '../game/core/current-data.js';
 
 const data=Object.fromEntries(['balance','enemies','waves','towers'].map(key=>[key,JSON.parse(readFileSync(new URL(`../data/${key}.json`,import.meta.url)))]));
 if(data.towers)data.towers=currentTowers(data.towers);if(data.enemies)data.enemies=currentEnemies(data.enemies);if(data.waves)data.waves=currentWaves(data.waves);if(data.recipes)data.recipes=currentRecipes(data.recipes);
@@ -16,6 +16,19 @@ const enemy=(name,extra={})=>({name,hp:100,armor:0,speed:1,...extra});
 const wave=(type,count=10,extra={})=>({name:`${type} wave`,groups:[{type,count,interval:.6}],...extra});
 const scenario=(enemies,waves,settings={})=>({enemies,waves,towers:data.towers,balance:{...data.balance,wavePreview:{...data.balance.wavePreview,...settings}}});
 const combat=(source,rng=seededRandom(18))=>new CombatManager({data:source,rng,towers:[],grid:{route:[{x:0,z:0},{x:1,z:0}],checkpoints:[{x:0,z:0},{x:1,z:0}]},emit(){}});
+
+test('wave 43 spawns identical Ogres across factions and seeded defenses',()=>{
+  const expected={hp:57641,armor:28,speed:2.05,evasion:.25,untouchable:.75,recharge:.5,rechargeClock:4};
+  for(const faction of ['crown','forge','grove'])for(const seed of [3,18,40,243]){
+    const rules=currentFactionData(faction),battle=combat(rules,seededRandom(seed));
+    battle.start(rules.waves[42]);assert.equal(battle.spawnQueue.length,28);
+    for(const {type,modifiers} of battle.spawnQueue){
+      assert.equal(type,'host_43');assert.equal(modifiers.variant,undefined);
+      const enemy=battle.spawn(type,modifiers);
+      assert.deepEqual(Object.fromEntries(Object.keys(expected).map(key=>[key,enemy[key]])),expected);
+    }
+  }
+});
 
 test('Immediate full preview contains the authored count, enemy types and real numerical detail',()=>{
   const result=new WaveThreatAnalyzer(data).outlook(14).next;
@@ -226,7 +239,7 @@ test('The analyzer consumes no global or game RNG even while examining every var
 });
 
 test('Every possible campaign variant preview agrees with the actual CombatManager spawn fields',()=>{
-  const source={...data,enemies:campaignEnemies(data.enemies),waves:campaignWaves(data.waves)},analyzer=new WaveThreatAnalyzer(source),engine=combat(source);
+  const source={...data,enemies:currentEnemies(data.enemies),waves:currentWaves(data.waves)},analyzer=new WaveThreatAnalyzer(source),engine=combat(source);
   const fields=['name','type','maxHp','armor','speed','flying','boss','resists','regen','recharge','refraction','reactiveArmor','krakenShell','evasion','stealth','cloakDaggers','disarm','blink','rush','hasteAura','untouchable','thief','magicImmune','physicalImmune'];
   for(let index=0;index<source.waves.length;index++){
     const analysis=analyzer.analyze(index),configured=source.waves[index];

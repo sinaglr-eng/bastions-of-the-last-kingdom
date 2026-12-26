@@ -77,22 +77,22 @@ function disposeAward(group){
 // The real mvp-awarded event is the only entry point. This cosmetic clock is
 // independent of game speed and keeps the reward readable after a wave ends.
 export class MvpAwardEffects{
-  constructor(scene,{position=(x,y,z)=>new THREE.Vector3(x,y,z),duration=2.8,reducedMotion=()=>false,createLabel=awardLabel}={}){
-    this.scene=scene;this.position=position;this.duration=duration;this.reducedMotion=reducedMotion;this.createLabel=createLabel;this.awards=new Map();this.seen=new Set();
+  constructor(scene,{position=(x,y,z)=>new THREE.Vector3(x,y,z),duration=2.8,elevation=()=>0,reducedMotion=()=>false,createLabel=awardLabel}={}){
+    this.scene=scene;this.position=position;this.elevation=elevation;this.duration=duration;this.reducedMotion=reducedMotion;this.createLabel=createLabel;this.awards=new Map();this.seen=new Set();
   }
   award(payload,time=0){
     const tower=payload?.tower;
     if(!tower||tower.state!=='active'||!Number.isFinite(tower.id)||!Number.isFinite(payload.level)||payload.level<1)return false;
     const key=`${payload.round}:${tower.id}:${payload.level}`;if(this.seen.has(key))return false;this.seen.add(key);
     const previous=this.awards.get(tower.id);if(previous)disposeAward(previous.group);
-    const group=createMvpAward({createLabel:this.createLabel});group.position.copy(this.position(tower.x,.12,tower.z));this.scene.add(group);
+    const group=createMvpAward({createLabel:this.createLabel});group.position.copy(this.position(tower.x,.12+this.elevation(tower),tower.z));this.scene.add(group);
     this.awards.set(tower.id,{group,tower,start:time,key});return true;
   }
   update(time){
     for(const [id,row]of this.awards){
       const elapsed=Math.max(0,time-row.start),progress=elapsed/this.duration;
       if(progress>=1||row.tower.state!=='active'){disposeAward(row.group);this.awards.delete(id);continue;}
-      row.group.position.copy(this.position(row.tower.x,.12,row.tower.z));
+      row.group.position.copy(this.position(row.tower.x,.12+this.elevation(row.tower),row.tower.z));
       const still=this.reducedMotion(),fade=Math.min(1,elapsed/.15,(this.duration-elapsed)/.8);
       for(const object of row.group.children){
         if(object.material)object.material.opacity=object.userData.awardOpacity*fade;

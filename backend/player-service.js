@@ -1,4 +1,6 @@
+import {CHECKPOINT_PROTOCOL,readRunCheckpoint} from './run-checkpoint.js';
 import {ARTIFACT_CATALOG,ARTIFACT_VERSION} from '../game/core/artifacts.js';
+import {setAchievementById} from '../game/core/set-achievements.js';
 import {artifactProfile,artifactMutation,artifactRewardStatements,unlockArtifactChests} from './artifact-store.js';
 import {hallRecords,seasonalHall} from './hall.js';
 import {authenticatedPlayer,playerAuth} from './auth.js';
@@ -20,6 +22,7 @@ import {factionCollectionAchievements} from '../game/core/faction-achievements.j
 import {currentSeason,FIRST_SEASON,seasonWindow} from '../game/core/seasons.js';
 import {killMilestone} from '../game/core/kill-milestones.js';
 import {advanceAchievementSeason,seasonAlbumProgress,seasonalRunTracker,seasonalRunSummary} from './achievement-seasons.js';
+import {replaySlice} from './replay-work.js';
 
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -38,7 +41,9 @@ async function profile(db,id,attempt=0,{reconcile=false}={}){
  // Historical reconciliation belongs to explicit account refreshes, never the
  // hot command/claim path, where authoritative replay already records grants.
  if(reconcile&&await reconcileAchievementEntitlements(db,id,{...reset,resetAt:start,achievementSeason:season}))progression=await accountProgression(db,id);
- const row=await db.prepare('SELECT * FROM fr010_profiles WHERE user_id = ?').bind(id).first();
+ const row=await db.prepare(`SELECT p.*, l.detail AS season_reset FROM fr010_profiles p
+  LEFT JOIN fr010_ledger l ON l.user_id=p.user_id AND l.entry_id=? AND l.kind='season'
+  WHERE p.user_id=?`).bind('achievement-season:'+season,id).first();
  const grants=mergeAchievementRows((await db.prepare('SELECT achievement_id AS id, faction_id AS factionId, reward, created_at AS createdAt FROM fr010_grants WHERE user_id = ? ORDER BY created_at, achievement_id').bind(id).all()).results);
  const rawEligible=(await db.prepare('SELECT achievement_id AS id, faction_id AS factionId, reward, verified_at AS verifiedAt, run_id AS runId FROM fr010_eligible WHERE user_id = ? ORDER BY verified_at, achievement_id').bind(id).all()).results;
  const album=await seasonAlbumProgress(db,id,season,start,grants);
@@ -55,7 +60,7 @@ async function profile(db,id,attempt=0,{reconcile=false}={}){
   seasonalSkillRanks=Object.fromEntries(purchases.map(({skill})=>[skill,skills[skill]||0]));
  }
  const current=await db.prepare('SELECT revision FROM fr010_profiles WHERE user_id=?').bind(id).first();if(current.revision!==progression.revision||row.revision!==progression.revision){if(attempt>=7)fail('Profile is busy. Please retry.',409);return profile(db,id,attempt+1,{reconcile});}
- return {artifacts:await artifactProfile(db,id),...progression,...album,achievementSeason:season,seasonalSkillRanks,progressionEpoch:reset.epoch,progressionResetAt:reset.resetAt,revision:row.revision,balance:row.balance,skills,equipped:JSON.parse(row.equipped_json),grants,eligible};
+ return {artifacts:await artifactProfile(db,id),...progression,...album,achievementSeason:season,seasonReset:row.season_reset?JSON.parse(row.season_reset):null,seasonalSkillRanks,progressionEpoch:reset.epoch,progressionResetAt:reset.resetAt,revision:row.revision,balance:row.balance,skills,equipped:JSON.parse(row.equipped_json),grants,eligible};
 }
 async function ownRun(db,id,user){if(!validId(id))fail('Invalid run.');const run=await db.prepare('SELECT * FROM fr010_runs WHERE id = ? AND user_id = ?').bind(id,user).first();if(!run)fail('Run not found.',404);return run;}
 const publicRun=row=>({id:row.id,sequence:row.sequence,lastBatch:row.last_batch,factionId:row.faction_id,ruleset:row.ruleset,outcome:row.outcome,snapshot:JSON.parse(row.snapshot_json),updatedAt:row.updated_at,round:row.highest_wave+1});
@@ -121,7 +126,9 @@ async function tryClaimAchievement(db,user,b){
 }
 const progressSummary=g=>({kills:g.progress.kills,bossKills:g.progress.bossKills,bosses:[...g.progress.bosses],bossWaves:g.progress.bossWaves||{},campaignBossKills:g.progress.campaignBossKills,startedRound:g.round,progressionEpoch:g.progressionEpoch,highestWave:g.progress.highestWave,streak:g.progress.streak,streakBest:g.progress.streakBest,campaign:g.progress.campaign,champions:[...g.progress.champions]});
 
-async function verifyBatch(db,user,id,b){
+const acceptsCommands=outcome=>outcome==='playing'||outcome==='verifying';
+const checkClosedRun=run=>{if(run.outcome==='closed')fail('This defense was closed without additional rewards.',410);};
+async function verifyBatch(db,user,id,b,{checkpoint=false,offer=false}={}){
  const settleVerified=async row=>{
   const receipts=[];
   if(row.highest_wave>=50)receipts.push(await settleRunExperience(db,user,id,'campaign',row));
@@ -129,20 +136,95 @@ async function verifyBatch(db,user,id,b){
   return receipts;
  };
  if(!validId(b.batchId)||!Number.isSafeInteger(b.sequence)||b.sequence<0)fail('Invalid batch identity.');
- const hash=await digest(JSON.stringify(b.commands));
- const seen=await db.prepare('SELECT sequence,digest FROM fr010_batches WHERE run_id = ? AND batch_id = ?').bind(id,b.batchId).first();
+ const hash=await digest(JSON.stringify(checkpoint?{snapshot:b.snapshot,recover:b.recover===true}:b.commands));
+ const getBatch=()=>db.prepare('SELECT sequence,digest FROM fr010_batches WHERE run_id = ? AND batch_id = ?').bind(id,b.batchId).first();
+ let seen=await getBatch();
  const run=await ownRun(db,id,user);
+ checkClosedRun(run);
+ if(!seen&&run.last_batch===b.batchId)seen=await getBatch();
  if(!await currentRunEpoch(db,run))fail('Account progress reset. Start a new defense.',409);
- if(seen){if(seen.digest!==hash)fail('Batch identity cannot change.',409);if(run.sequence!==seen.sequence)fail('Run advanced on another device. Reload the cloud save.',409);const receipts=await settleVerified(run);return {sequence:seen.sequence,batchId:b.batchId,profile:await profile(db,user),outcome:run.outcome,receipts};}
- if(run.outcome!=='playing')fail('This run no longer accepts commands.',409);
+ if(seen){if(seen.digest!==hash)fail('Batch identity cannot change.',409);if(run.sequence!==seen.sequence)fail('Run advanced on another device. Reload the cloud save.',409);const receipts=await settleVerified(run);return {sequence:seen.sequence,batchId:b.batchId,...(b.deferProfile===true&&acceptsCommands(run.outcome)&&!receipts.length?{}:{profile:await profile(db,user)}),outcome:run.outcome,receipts};}
+ const prior=JSON.parse(run.progress_json||'{}');
+ if(checkpoint&&prior.confirmationProtocol!==CHECKPOINT_PROTOCOL&&!(offer&&b.recover===true))fail('Checkpoint confirmation is unavailable for this run.',409);
+ if(!checkpoint&&prior.confirmationProtocol===CHECKPOINT_PROTOCOL)fail('Reload to use the current game client.',409);
+ if(!acceptsCommands(run.outcome)){
+  if(checkpoint&&b.recover===true&&['lost','won'].includes(run.outcome)){
+   const saved=readRunCheckpoint(run,b.snapshot,{recover:true});
+   if(saved.outcome!==run.outcome||saved.waves!==run.highest_wave||saved.score!==run.score_text)
+    fail('The finished local result differs from the cloud result.',409);
+   const receipts=await settleVerified(run);
+   return {sequence:run.sequence,batchId:b.batchId,profile:await profile(db,user),outcome:run.outcome,receipts};
+  }
+  fail('This run no longer accepts commands.',409);
+ }
  if(run.sequence!==b.sequence)fail('Run changed on another device. Reload the cloud save.',409);
  if(run.ruleset!==FR010_RULESET)fail('Unsupported saved rules.');
- const game=restoreVerifiedRun(currentFactionData(run.faction_id),run);
- const verifiedSeason=currentSeason(),seasonProgress=seasonalRunTracker(game,run,verifiedSeason);
- const artifactKills=[];game.on((type,p)=>{if(type==='death'&&p.enemy?.boss&&p.enemy.hp<=0)artifactKills.push({spawnId:p.enemy.id,bossId:p.enemy.type,wave:game.round});});
- try{replayCommands(game,b.commands);}catch{fail('Invalid player command stream.');}game.journal=[];
+ const verifiedSeason=currentSeason(),incremental=!checkpoint&&Number.isInteger(b.replayLimit)&&b.replayLimit>=1&&b.replayLimit<=72;
+ let game,seasonProgress,artifactKills,snapshot,score,terminal,summary;
+ if(checkpoint){
+  const result=readRunCheckpoint(run,b.snapshot,{recover:b.recover===true});
+  ({game,score}=result);terminal=result.terminal?result.outcome:null;
+  const highestWave=result.waves;
+  if(!await currentRunEpoch(db,run,result.summary.progressionEpoch))fail('Account progress reset. Start a new defense.',409);
+  snapshot=JSON.stringify(result.snapshot);
+  game.progress=result.progress;
+  seasonProgress=seasonalRunTracker(game,run,verifiedSeason);
+  if(seasonProgress!==game.progress){
+   // A previous month's checkpoint cannot retroactively award old achievements
+   // in the new season. Attribute only progress since the last accepted report.
+   const priorChampions=new Set(prior.champions||[]),priorBosses=new Set(prior.bosses||[]);
+   for(const id of game.progress.champions)if(!priorChampions.has(id))seasonProgress.champions.add(id);
+   for(const id of game.progress.bosses)if(!priorBosses.has(id))seasonProgress.bosses.add(id);
+   seasonProgress.kills+=(result.summary.kills-(prior.kills||0));
+   if(highestWave>run.highest_wave){
+    seasonProgress.highestWave=highestWave;seasonProgress.streakBest=Math.max(seasonProgress.streakBest,Math.min(game.progress.streak,highestWave-run.highest_wave));
+    seasonProgress.campaign||=run.highest_wave<50&&highestWave>=50;
+   }
+  }
+  const old=(await db.prepare('SELECT boss_spawn_id AS spawnId,boss_id AS bossId,wave FROM artifact_chests WHERE user_id=? AND run_id=?').bind(user,id).all()).results;
+  const newSpawns=new Map(result.kills.map(k=>[k.spawnId,k]));
+  for(const k of old){
+   const next=newSpawns.get(k.spawnId);
+   if(!next||next.wave!==k.wave||next.bossId!==k.bossId)fail('Checkpoint changes an already recorded boss.',409);
+   newSpawns.delete(k.spawnId);
+  }
+  artifactKills=[...newSpawns.values()];
+  summary=JSON.stringify({...result.summary,...(seasonProgress!==game.progress?{seasonActivity:seasonalRunSummary(seasonProgress,verifiedSeason)}:{})});
+ }else{
+ const work=incremental?await db.prepare('SELECT batch_id,digest,cursor,state_json FROM fr010_replay_work WHERE run_id=? AND sequence=?').bind(id,run.sequence).first():null;
+ if(work&&(work.batch_id!==b.batchId||work.digest!==hash))fail('A different command batch is already being verified on this run.',409);
+ const savedWork=work?JSON.parse(work.state_json):null;
+ let cursor=work?.cursor??0,state=savedWork;
+ if(state&&state.season!==verifiedSeason){
+  // At rollover a replay starts again from the last committed checkpoint so
+  // seasonal achievement accounting uses one season for the complete batch.
+  cursor=0;state=null;
+ }
+ let slice;
+ try{slice=incremental?replaySlice(b.commands,cursor,b.replayLimit):{slice:b.commands,done:true};}catch{fail('Invalid player command stream.');}
+ game=restoreVerifiedRun(currentFactionData(run.faction_id),state?{...run,snapshot_json:state.snapshot}:run);
+ seasonProgress=seasonalRunTracker(game,state?{...run,progress_json:JSON.stringify({seasonActivity:state.activity})}:run,verifiedSeason);
+ artifactKills=state?.bossKills||[];
+ game.on((type,p)=>{if(type==='artifact-chest-earned')artifactKills.push({...p});});
+ try{replayCommands(game,slice.slice);}catch{
+  if(work)await db.prepare('DELETE FROM fr010_replay_work WHERE run_id=? AND sequence=? AND batch_id=? AND digest=? AND cursor=?').bind(id,run.sequence,b.batchId,hash,work.cursor).run();
+  fail('Invalid player command stream.');
+ }
+ game.journal=[];
+ if(!slice.done){
+  const checkpoint=JSON.stringify({snapshot:serializeRun(game),bossKills:artifactKills,season:verifiedSeason,...(seasonProgress!==game.progress?{activity:seasonalRunSummary(seasonProgress,verifiedSeason)}:{})});
+  await db.prepare(`INSERT INTO fr010_replay_work(run_id,sequence,batch_id,digest,cursor,state_json)
+   SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM fr010_runs WHERE id=? AND user_id=? AND sequence=? AND outcome IN ('playing','verifying'))
+   ON CONFLICT(run_id) DO UPDATE SET sequence=excluded.sequence,batch_id=excluded.batch_id,digest=excluded.digest,cursor=excluded.cursor,state_json=excluded.state_json
+   WHERE fr010_replay_work.sequence<excluded.sequence OR (fr010_replay_work.sequence=excluded.sequence AND fr010_replay_work.batch_id=excluded.batch_id AND fr010_replay_work.digest=excluded.digest AND fr010_replay_work.cursor=?)`).bind(id,run.sequence,b.batchId,hash,slice.cursor,checkpoint,id,user,run.sequence,work?.cursor??-1).run();
+  return {batchId:b.batchId,pending:true};
+ }
  if(Number.isFinite(b.elapsedSeconds)&&b.elapsedSeconds>=0)game.elapsedSeconds=Math.max(game.elapsedSeconds,Math.min(b.elapsedSeconds,(Date.now()-run.started_at)/1000+60));
- const next=run.sequence+1,snapshot=JSON.stringify(serializeRun(game)),score=game.scoreExact,outcome=['lost','won'].includes(game.phase)?game.phase:'playing',summary=JSON.stringify({...progressSummary(game),...(seasonProgress!==game.progress?{seasonActivity:seasonalRunSummary(seasonProgress,verifiedSeason)}:{})}),now=Date.now();
+ snapshot=JSON.stringify(serializeRun(game));score=game.scoreExact;
+  terminal=['lost','won'].includes(game.phase)?game.phase:null;
+  summary=JSON.stringify({...progressSummary(game),...(seasonProgress!==game.progress?{seasonActivity:seasonalRunSummary(seasonProgress,verifiedSeason)}:{})});
+ }
+ const next=run.sequence+1,now=Date.now();
  for(let attempt=0;attempt<5;attempt++){
   if(currentSeason()!==verifiedSeason)fail('Season changed. Retry the command batch.',409);
   await advanceAchievementSeason(db,user);
@@ -151,18 +233,22 @@ async function verifyBatch(db,user,id,b){
    UNION SELECT achievement_id FROM fr010_eligible WHERE user_id=?
   )) AS achievement_ids FROM fr010_profiles WHERE user_id=?`).bind(user,user,user).first();
   const grants=earnedGrants(game,JSON.parse(p.achievement_ids).map(id=>({id})),seasonProgress),guard='EXISTS (SELECT 1 FROM fr010_runs WHERE id = ? AND sequence = ? AND last_batch = ?)';
-  const statements=[db.prepare('UPDATE fr010_runs SET sequence = ?, last_batch = ?, snapshot_json = ?, score_text = ?, score_digits = ?, highest_wave = ?, progress_json = ?, outcome = ?, updated_at = ?, finished_at = CASE WHEN ? IN (\'lost\',\'won\') THEN CAST(strftime(\'%s\',\'now\') AS INTEGER)*1000+CAST(substr(strftime(\'%f\',\'now\'),4) AS INTEGER) END WHERE id = ? AND user_id = ? AND sequence = ? AND outcome = ? AND strftime(\'%Y-%m\',\'now\')=? AND EXISTS (SELECT 1 FROM fr010_profiles WHERE user_id = ? AND revision = ?)').bind(next,b.batchId,snapshot,score,score.length,game.progress.highestWave,summary,outcome,now,outcome,id,user,b.sequence,'playing',verifiedSeason,user,p.revision)];
-  statements.push(db.prepare(`INSERT OR IGNORE INTO fr010_batches (run_id,sequence,batch_id,digest,commands_json,created_at) SELECT ?,?,?,?,?,? WHERE ${guard}`).bind(id,next,b.batchId,hash,JSON.stringify(b.commands),now,id,next,b.batchId));
+  const statements=[db.prepare(`UPDATE fr010_runs SET sequence = ?, last_batch = ?, snapshot_json = ?, score_text = ?, score_digits = ?, highest_wave = ?, progress_json = ?, outcome = COALESCE(?, outcome), updated_at = ?, finished_at = CASE WHEN ? IS NOT NULL THEN CAST(strftime('%s','now') AS INTEGER)*1000+CAST(substr(strftime('%f','now'),4) AS INTEGER) END WHERE id = ? AND user_id = ? AND sequence = ? AND outcome IN ('playing','verifying') AND strftime('%Y-%m','now')=? AND EXISTS (SELECT 1 FROM fr010_profiles WHERE user_id = ? AND revision = ?)`).bind(next,b.batchId,snapshot,score,score.length,game.progress.highestWave,summary,terminal,now,terminal,id,user,b.sequence,verifiedSeason,user,p.revision)];
+  statements.push(db.prepare(`INSERT OR IGNORE INTO fr010_batches (run_id,sequence,batch_id,digest,commands_json,created_at) SELECT ?,?,?,?,?,? WHERE ${guard}`).bind(id,next,b.batchId,hash,checkpoint?'[]':JSON.stringify(b.commands),now,id,next,b.batchId));
+  if(incremental||checkpoint)statements.push(db.prepare(`DELETE FROM fr010_replay_work WHERE run_id=? AND sequence<=? AND ${guard}`).bind(id,b.sequence,id,next,b.batchId));
   for(const grant of grants)statements.push(db.prepare(`INSERT OR IGNORE INTO fr010_eligible (user_id,achievement_id,faction_id,reward,verified_at,run_id) SELECT ?,?,?,?,?,? WHERE ${guard}`).bind(user,grant.id,grant.factionId,grant.reward,now,id,id,next,b.batchId));
   statements.push(...artifactRewardStatements(db,user,id,game,artifactKills,guard,[id,next,b.batchId]));
   statements.push(db.prepare(`UPDATE fr010_profiles SET revision = revision + 1 WHERE user_id = ? AND revision = ? AND ${guard}`).bind(user,p.revision,id,next,b.batchId));
-  await db.batch(statements);
-  const saved=await db.prepare('SELECT sequence,last_batch,outcome FROM fr010_runs WHERE id=? AND user_id=?').bind(id,user).first();
-  if(saved.sequence===next&&saved.last_batch===b.batchId){
+  const [updatedRun]=await db.batch(statements);
+  const committed=(updatedRun.meta?.changes??updatedRun.changes)>0;
+  const saved=committed?null:await db.prepare('SELECT sequence,last_batch,outcome FROM fr010_runs WHERE id=? AND user_id=?').bind(id,user).first();
+  if(committed||saved.sequence===next&&saved.last_batch===b.batchId){
+   const outcome=terminal??saved?.outcome??run.outcome;
    const receipts=await settleVerified({...run,outcome,highest_wave:game.progress.highestWave,progress_json:summary,snapshot_json:snapshot});
-   return {sequence:next,batchId:b.batchId,profile:await profile(db,user),outcome,score,highestWave:game.progress.highestWave,receipts};
+   const includeProfile=b.deferProfile!==true||!acceptsCommands(outcome)||receipts.length||grants.length||artifactKills.length;
+   return {sequence:next,batchId:b.batchId,...(includeProfile?{profile:await profile(db,user)}:{}),outcome,score,highestWave:game.progress.highestWave,receipts};
   }
-  if(saved.outcome==='reset')fail('Account progress reset. Start a new defense.',409);if(saved.sequence!==b.sequence)fail('Run changed on another device. Reload the cloud save.',409);
+  checkClosedRun(saved);if(saved.outcome==='reset')fail('Account progress reset. Start a new defense.',409);if(saved.sequence!==b.sequence)fail('Run changed on another device. Reload the cloud save.',409);
  }
  fail('Profile is busy. Please retry.',409);
 }
@@ -174,7 +260,9 @@ export async function handlePlayer(request,env){
  const reset=await ensureProgressionReset(db);
  if(path==='/api/player/session'&&request.method==='GET'){
   const achievementSeason=currentSeason();
-  if(!env.AUTH_SECRET)return json({achievementSeason,progressionEpoch:reset.epoch,user:null,configured:false,auth:{providers:[],emailPassword:false}});const user=await authenticatedPlayer(request,env);return json({achievementSeason,progressionEpoch:reset.epoch,user:user?{id:user.id,name:user.name,email:user.email}:null,configured:true,auth:authCapabilities(env),mailMode:env.AUTH_MAIL_MODE==='local'?'local':'email',profile:user?await profile(db,user.id,0,{reconcile:true}):null});
+  if(!env.AUTH_SECRET)return json({achievementSeason,progressionEpoch:reset.epoch,user:null,configured:false,auth:{providers:[],emailPassword:false}});
+  const user=await authenticatedPlayer(request,env),auth=authCapabilities(env);
+  return json({achievementSeason,checkpointProtocol:env.PLAYER_CHECKPOINTS==='true'?CHECKPOINT_PROTOCOL:null,progressionEpoch:reset.epoch,user:user?{id:user.id,name:user.name,email:user.email}:null,configured:true,auth,mailMode:env.AUTH_MAIL_MODE==='local'?'local':'email',profile:user?await profile(db,user.id,0,{reconcile:true}):null});
  }
  if(path==='/api/player/hall'&&request.method==='GET'){
   const faction=url.searchParams.get('faction')||'all',offset=Number(url.searchParams.get('offset')||0),view=url.searchParams.get('view')||'top';
@@ -197,11 +285,15 @@ export async function handlePlayer(request,env){
  }
  if(path==='/api/player/active'&&request.method==='GET'){const row=await db.prepare('SELECT r.* FROM fr010_active a JOIN fr010_runs r ON r.id=a.run_id WHERE a.user_id=? AND r.outcome=?').bind(user.id,'playing').first();return json({run:row&&await currentRunEpoch(db,row)?publicRun(row):null});}
  const resultMatch=path.match(/^\/api\/player\/runs\/([a-f\d-]{36})\/results$/i);
- if(resultMatch&&request.method==='GET'){await ownRun(db,resultMatch[1],user.id);const rows=(await db.prepare('SELECT receipt_json,acknowledged FROM account_xp_receipts WHERE user_id=? AND run_id=?').bind(user.id,resultMatch[1]).all()).results;return json({receipts:rows.map(r=>({...JSON.parse(r.receipt_json),acknowledged:!!r.acknowledged}))});}
+ if(resultMatch&&request.method==='GET'){checkClosedRun(await ownRun(db,resultMatch[1],user.id));const rows=(await db.prepare('SELECT receipt_json,acknowledged FROM account_xp_receipts WHERE user_id=? AND run_id=?').bind(user.id,resultMatch[1]).all()).results;return json({receipts:rows.map(r=>({...JSON.parse(r.receipt_json),acknowledged:!!r.acknowledged}))});}
  if(request.method!=='POST')return json({error:'Not found.'},404);
  const b=await readBody(request);
- if(path.startsWith('/api/player/artifacts/'))return json(await artifactMutation(db,user.id,path.split('/').at(-1),b));
- if(resultMatch){await ownRun(db,resultMatch[1],user.id);const kind=b.kind==='campaign'?'campaign':'end',receipt=await settleRunExperience(db,user.id,resultMatch[1],kind);if(b.acknowledge)await db.prepare('UPDATE account_xp_receipts SET acknowledged=1 WHERE user_id=? AND receipt_id=?').bind(user.id,receipt.receiptId).run();return json({receipt:{...receipt,acknowledged:!!b.acknowledge||receipt.acknowledged},profile:await profile(db,user.id)});}
+ if(path.startsWith('/api/player/artifacts/')){
+  const result=await artifactMutation(db,user.id,path.split('/').at(-1),b);
+  if(result.receipt.newSets?.some(id=>setAchievementById.has('set:global:'+id)))result.profile=await profile(db,user.id);
+  return json(result);
+ }
+ if(resultMatch){const run=await ownRun(db,resultMatch[1],user.id);checkClosedRun(run);const kind=b.kind==='campaign'?'campaign':'end',receipt=await settleRunExperience(db,user.id,run.id,kind,run);if(b.acknowledge)await db.prepare('UPDATE account_xp_receipts SET acknowledged=1 WHERE user_id=? AND receipt_id=?').bind(user.id,receipt.receiptId).run();return json({receipt:{...receipt,acknowledged:!!b.acknowledge||receipt.acknowledged},profile:await profile(db,user.id)});}
  if(path==='/api/player/nickname'){
   let name;try{name=playerName(b.name);}catch(error){fail(error.message);}await db.prepare('UPDATE user SET name=?,updatedAt=? WHERE id=?').bind(name,new Date().toISOString(),user.id).run();return json({name});
  }
@@ -218,22 +310,39 @@ export async function handlePlayer(request,env){
  if(['/api/player/purchase','/api/player/reset','/api/player/equip'].includes(path))return json(await walletMutation(db,user.id,b,path.split('/').at(-1)));
  if(path==='/api/player/achievements/claim')return json(await claimAchievement(db,user.id,b));
  if(path==='/api/player/runs'){
+  if(b.endlessRulesVersion!==undefined&&![2,3].includes(b.endlessRulesVersion))fail('Unsupported Endless rules.');
   if(Object.hasOwn(b,'elfAirTargeting')&&b.elfAirTargeting!==true)fail('Unsupported Elf targeting capability.');
   if(Object.hasOwn(b,'artifactVersion')&&![1,2,3,4].includes(b.artifactVersion))fail('Unsupported artifact capability.');
   if(Object.hasOwn(b,'commanderRulesVersion')&&![2,COMMANDER_RULES_VERSION].includes(b.commanderRulesVersion))fail('Invalid Commander rules version.');
-  if(!['crown','forge','grove'].includes(b.factionId))fail('Choose a faction.');const p=await profile(db,user.id),prior=await db.prepare('SELECT r.* FROM fr010_active a JOIN fr010_runs r ON r.id=a.run_id WHERE a.user_id=?').bind(user.id).first();const priorCurrent=prior?await currentRunEpoch(db,prior):false;if(prior?.outcome==='playing'&&priorCurrent&&!b.replace)fail('Confirm replacing your active run.',409);
+  if(!['crown','forge','grove'].includes(b.factionId))fail('Choose a faction.');
+  if(b.pendingResults!==undefined&&(!Array.isArray(b.pendingResults)||!b.pendingResults.every(validId)))fail('Invalid pending results.');
+  const p=await profile(db,user.id),prior=await db.prepare('SELECT r.* FROM fr010_active a JOIN fr010_runs r ON r.id=a.run_id WHERE a.user_id=?').bind(user.id).first();
+  const priorCurrent=prior?await currentRunEpoch(db,prior):false;
+  // Only the current user's active run may be detached. The commands endpoint
+  // continues to verify its complete journal before any end rewards are paid.
+  const preservePrior=prior?.outcome==='playing'&&priorCurrent&&b.pendingResults?.includes(prior.id),closePrior=prior?.outcome==='playing'&&!preservePrior;
+  if(closePrior&&priorCurrent&&!b.replace)fail('Confirm replacing your active run.',409);
   if(b.artifactVersion===1&&Object.values(p.artifacts.equipment).some(id=>!Object.hasOwn(ARTIFACT_CATALOG.legacyEffects.itemModifiers,id)))fail('Reload the game to use your new Commander equipment.');
   if(b.artifactVersion===2&&Object.values(p.artifacts.equipment).some(id=>!Object.hasOwn(ARTIFACT_CATALOG.compatibilityEffects['fr011-v2'].itemModifiers,id)))fail('Reload the game to use your new Commander equipment.');
   if(b.artifactVersion===3&&Object.values(p.artifacts.equipment).some(id=>!Object.hasOwn(ARTIFACT_CATALOG.compatibilityEffects['fr011-v3'].itemModifiers,id)))fail('Reload the game to use your new Commander equipment.');
-  const id=crypto.randomUUID(),seed=crypto.getRandomValues(new Uint32Array(1))[0],loadout=generalLoadout(p.skills,p.equipped),discoveries=[...p.grants,...p.eligible].filter(g=>g.id.startsWith(`champion:${b.factionId}:`)).map(g=>g.id.split(':').at(-1)),game=new Game(currentFactionData(b.factionId,{elfAirTargeting:b.elfAirTargeting===true}),{seed,mode:'endless',loadout,artifactEquipment:b.artifactVersion?p.artifacts.equipment:{},artifactVersion:b.artifactVersion===4?ARTIFACT_VERSION:b.artifactVersion===3?'fr011-v3':b.artifactVersion===2?'fr011-v2':'fr011-v1',discoveries:[...new Set([...discoveries,...(p.discoveries?.[b.factionId]||[])])],runId:id,accountId:user.id}),now=Date.now();
+  const id=crypto.randomUUID(),seed=crypto.getRandomValues(new Uint32Array(1))[0],loadout=generalLoadout(p.skills,p.equipped),discoveries=[...p.grants,...p.eligible].filter(g=>g.id.startsWith(`champion:${b.factionId}:`)).map(g=>g.id.split(':').at(-1)),game=new Game(currentFactionData(b.factionId,{elfAirTargeting:b.elfAirTargeting===true}),{seed,mode:'endless',endlessRulesVersion:b.endlessRulesVersion??1,loadout,artifactEquipment:b.artifactVersion?p.artifacts.equipment:{},artifactVersion:b.artifactVersion===4?ARTIFACT_VERSION:b.artifactVersion===3?'fr011-v3':b.artifactVersion===2?'fr011-v2':'fr011-v1',discoveries:[...new Set([...discoveries,...(p.discoveries?.[b.factionId]||[])])],runId:id,accountId:user.id}),now=Date.now();
   for(const skill of p.equipped)if(!skillGate(skill,p.skills[skill],p).allowed)fail('Your selected loadout requires a higher account level.');
   // A cached pre-cutover client does not send this capability. Freeze its
   // newly created run to legacy replay until the recorded adoption boundary.
+  const useCheckpoint=env.PLAYER_CHECKPOINTS==='true'&&b.checkpointProtocol===CHECKPOINT_PROTOCOL;
+  if(useCheckpoint)game.confirmationProtocol=CHECKPOINT_PROTOCOL;
   game.general.commanderRulesVersion=b.commanderRulesVersion??1;game.progressionEpoch=reset.epoch;
-  const statements=[];if(prior?.outcome==='playing')statements.push(db.prepare("UPDATE fr010_runs SET outcome=?,finished_at=?,updated_at=? WHERE id=? AND user_id=? AND outcome='playing'").bind(priorCurrent?'abandoned':'reset',now,now,prior.id,user.id));statements.push(db.prepare('INSERT INTO fr010_runs (id,user_id,faction_id,ruleset,seed,snapshot_json,loadout_json,artifact_loadout_json,started_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(id,user.id,b.factionId,FR010_RULESET,seed,JSON.stringify(serializeRun(game)),JSON.stringify(loadout),JSON.stringify(game.artifactEquipment),now,now));statements.push(db.prepare('INSERT INTO fr010_active (user_id,run_id) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET run_id=excluded.run_id').bind(user.id,id));await db.batch(statements);if(prior?.outcome==='playing'&&priorCurrent){await settleRunExperience(db,user.id,prior.id,'end');await unlockArtifactChests(db,user.id,prior.id);}return json({run:publicRun(await ownRun(db,id,user.id)),profile:await profile(db,user.id)},201);
+  const statements=[];
+  if(preservePrior)statements.push(db.prepare("UPDATE fr010_runs SET outcome='verifying' WHERE id=? AND user_id=? AND outcome='playing'").bind(prior.id,user.id));
+  if(closePrior)statements.push(db.prepare("UPDATE fr010_runs SET outcome=?,finished_at=?,updated_at=? WHERE id=? AND user_id=? AND outcome='playing'").bind(priorCurrent?'abandoned':'reset',now,now,prior.id,user.id));
+  statements.push(db.prepare('INSERT INTO fr010_runs (id,user_id,faction_id,ruleset,seed,snapshot_json,loadout_json,artifact_loadout_json,started_at,updated_at,progress_json) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(id,user.id,b.factionId,FR010_RULESET,seed,JSON.stringify(serializeRun(game)),JSON.stringify(loadout),JSON.stringify(game.artifactEquipment),now,now,useCheckpoint?JSON.stringify({confirmationProtocol:CHECKPOINT_PROTOCOL,progressionEpoch:reset.epoch,startedRound:1}):'{}'));
+  statements.push(db.prepare('INSERT INTO fr010_active (user_id,run_id) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET run_id=excluded.run_id').bind(user.id,id));
+  await db.batch(statements);
+  if(closePrior&&priorCurrent){await settleRunExperience(db,user.id,prior.id,'end');await unlockArtifactChests(db,user.id,prior.id);}
+  return json({run:publicRun(await ownRun(db,id,user.id)),profile:closePrior&&priorCurrent?await profile(db,user.id):p},201);
  }
- const match=path.match(/^\/api\/player\/runs\/([a-f\d-]{36})\/(commands|developer)$/i);
- if(match){const run=await ownRun(db,match[1],user.id);if(match[2]==='developer')fail('Developer tools require a separate Guest test run.',409);return json(await verifyBatch(db,user.id,run.id,b));}
+ const match=path.match(/^\/api\/player\/runs\/([a-f\d-]{36})\/(commands|checkpoint|developer)$/i);
+ if(match){if(match[2]==='developer'){await ownRun(db,match[1],user.id);fail('Developer tools require a separate Guest test run.',409);}return json(await verifyBatch(db,user.id,match[1],b,{checkpoint:match[2]==='checkpoint',offer:env.PLAYER_CHECKPOINTS==='true'}));}
  return json({error:'Not found.'},404);
 }
 export async function playerResponse(request,env){try{return await handlePlayer(request,env);}catch(error){return json({error:error.status?error.message:'Account service unavailable. Please try again.'},error.status||503);}}

@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS bug_reports (
+  id TEXT PRIMARY KEY NOT NULL,
+  version TEXT NOT NULL,
+  message TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);

@@ -3,6 +3,7 @@
 Run with Python 3, NumPy and Pillow. Only a game-ready mesh stream is emitted.
 The review scene and individual authoring assets remain in the local gallery.
 """
+import argparse
 import copy
 import io
 import json
@@ -449,8 +450,8 @@ def animations(source,stream,remap,shifts):
         stream.doc["animations"].append({"name":"Meadow ambient loop","samplers":samplers,"channels":channels})
 
 
-def main():
-    source=Source(SOURCE)
+def main(source_path=SOURCE, battlefield_only=False, keep_only=False):
+    source=Source(source_path)
     keep_source=Source(SOURCE.with_name("royal-keep.glb"))
     keep_meshes={mesh["name"] for mesh in keep_source.doc["meshes"]}
     groups={True:[], False:[]}
@@ -458,9 +459,11 @@ def main():
         name=source.doc["meshes"][node["mesh"]]["name"]
         # Only the eastern braziers belong to the castle. Other fires are shared
         # by the orc camp and the fourth checkpoint.
-        in_keep=name in keep_meshes and node.get("translation",[0,0,0])[0]>EDGE
+        in_keep=(name in keep_meshes or node.get("extras",{}).get("pastureSheep",False)) and node.get("translation",[0,0,0])[0]>EDGE
         groups[in_keep].append(index)
     for keep,indices in groups.items():
+        if (keep and battlefield_only) or (not keep and keep_only):
+            continue
         stream=Stream(source)
         used=sorted({source.doc["nodes"][i]["mesh"] for i in indices})
         mesh_ids={old:new for new,old in enumerate(used)}
@@ -475,4 +478,10 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source',type=Path,default=SOURCE)
+    scope=parser.add_mutually_exclusive_group()
+    scope.add_argument('--battlefield-only',action='store_true')
+    scope.add_argument('--keep-only',action='store_true')
+    args=parser.parse_args()
+    main(args.source,args.battlefield_only,args.keep_only)

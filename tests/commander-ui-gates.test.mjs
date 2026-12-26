@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyPreparedDraftSkill,draftSkillActionsMarkup,preparedDraftSkill,toggleDraftSkill} from '../ui/draft-skill-targeting.js';
+import {cancelDraftSkill,draftSkillActionsMarkup,preparedDraftSkill,toggleDraftSkill} from '../ui/draft-skill-targeting.js';
 import fs from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {Game} from '../game/core/game.js';
@@ -10,7 +10,7 @@ import {GENERAL_SKILLS} from '../game/core/general.js';
 import {MILITARY_RANKS,SKILL_LEVEL_GATES,skillGate} from '../game/core/account-progression.js';
 import {generalPageMarkup,skillPurchaseState,skillRankMarkup,skillEffect} from '../ui/general-page.js';
 import {generalView,warArt} from '../ui/war-table-view.js';
-import {generalCommandState,generalControlsMarkup,promotionPreviewMarkup,updateGeneralControls} from '../ui/general-controls.js';
+import {generalCommandState,generalControlsMarkup,promotionPreviewMarkup,quickCombatCommands,updateGeneralControls} from '../ui/general-controls.js';
 import {progressionArtwork} from '../ui/progression-art.js';
 import {defenderEffectiveStats,defenderEffectiveStatsMarkup} from '../ui/defender-effective-stats.js';
 
@@ -54,16 +54,16 @@ test('all four expanded skills use distinct shared generated raster artwork',()=
  assert.match(progressionArtwork('war-horn'),/skill-war-horn\.webp$/);
 });
 
-test('Field Promotion lets the player pick a different recruit from the one currently inspected',()=>{
+test('Field Promotion is disabled for a capped recruit or insufficient CP',()=>{
  const g=new Game(data,{loadout:{'field-promotion':2}});g.draft.forced={family:'archer',tier:5};g.draft.roll(0);
  for(const [x,z]of [[18,18],[17,18],[19,18],[18,17],[18,19]])assert.ok(g.place(x,z));
- const first=g.towers[0],second=g.towers[1];first.tier=4;g.draft.draws[0].tier=4;g.commandPoints.value=6;g.select(second.id);
- assert.equal(generalCommandState(g)[0].disabled,false);assert.match(generalControlsMarkup(g),/Rank V is the limit/);
- assert.match(draftSkillActionsMarkup(g),/Field Promotion · 3 CP/);
- const before=JSON.stringify(serializeRun(g));assert.ok(toggleDraftSkill(g,'field-promotion'));assert.equal(JSON.stringify(serializeRun(g)),before);
- assert.match(generalControlsMarkup(g),/Cancel target selection/);
- assert.ok(applyPreparedDraftSkill(g,second.id));assert.equal(g.commandPoints.value,6);assert.equal(preparedDraftSkill(g),'field-promotion');
- assert.ok(applyPreparedDraftSkill(g,first.id));assert.equal(g.selection,first);assert.equal(first.tier,5);assert.equal(g.commandPoints.value,3);
+ const [first,second]=g.towers;first.tier=g.draft.draws[0].tier=4;second.tier=g.draft.draws[1].tier=5;g.commandPoints.value=6;g.select(second.id);
+ assert.equal(generalCommandState(g)[0].disabled,true);assert.match(generalControlsMarkup(g),/Rank V is the limit/);
+ assert.match(draftSkillActionsMarkup(g),/data-skill="field-promotion"[^>]*disabled/);
+ g.select(first.id);g.commandPoints.value=2;assert.equal(generalCommandState(g)[0].disabled,true);assert.match(draftSkillActionsMarkup(g),/Need 3 CP/);
+ g.commandPoints.value=6;assert.equal(generalCommandState(g)[0].disabled,false);assert.match(draftSkillActionsMarkup(g),/Field Promotion · 3 CP/);
+ assert.equal(toggleDraftSkill(g,'field-promotion'),false);
+ assert.ok(g.activateGeneral('field-promotion',first.id));assert.equal(g.selection,first);assert.equal(first.tier,5);assert.equal(g.commandPoints.value,3);
  assert.equal(preparedDraftSkill(g),null);assert.equal(generalCommandState(g)[0].disabled,true);assert.match(generalCommandState(g)[0].detail,/Used this round/);
  assert.match(promotionPreviewMarkup([]),/Select a current recruit/);
 });
@@ -80,17 +80,25 @@ test('Extended Range commands show gold and wave scope, stay active through paus
  const main=fs.readFileSync(new URL('../game/main.js',import.meta.url),'utf8');assert.match(main,/action==='general-range'\)\{game.activateGeneral\('extended-range'\)/);
 });
 
-test('Main command handler arms Field Promotion from its icon and dispatches Extended Range',()=>{
+test('Main command handler immediately promotes the selected recruit and rejects a stale button',()=>{
  const source=fs.readFileSync(new URL('../game/main.js',import.meta.url),'utf8'),prefix=source.slice(source.indexOf('function handleCommand(e){'),source.indexOf("  if(action==='general-strike-prepare')"));
  const g=new Game(data,{loadout:{'field-promotion':2,'extended-range':2}});g.draft.forced={family:'archer',tier:2};g.draft.roll(0);for(const [x,z]of [[18,18],[17,18],[19,18],[18,17],[18,19]])assert.ok(g.place(x,z));
  const [first,second]=g.towers;g.commandPoints.value=6;
  const noop=()=>{};
- const handle=runInNewContext(prefix+'\n}\nhandleCommand',{game:g,audio:{unlock:noop},mainMenu:{visible:false},toggleDraftSkill,preparedDraftSkill,app:{dataset:{}},syncFolio:noop,
+ const handle=runInNewContext(prefix+'\n}\nhandleCommand',{game:g,audio:{unlock:noop},mainMenu:{visible:false},toggleDraftSkill,preparedDraftSkill,cancelDraftSkill,app:{dataset:{}},syncFolio:noop,
   draftCardActivation:{clear:noop},world:{doubleTap:{clear:noop},sync:noop},closeGeneralCommand:noop,renderDraft:noop,renderGeneralControls:noop});
- const click=(action,skill)=>handle({target:{closest:()=>({disabled:false,dataset:{action,skill}})}});
- g.select(second.id);click('prepare-draft-skill','field-promotion');assert.equal(first.tier,2);assert.equal(second.tier,2);assert.equal(g.commandPoints.value,6);
- assert.ok(applyPreparedDraftSkill(g,first.id));assert.equal(first.tier,3);assert.equal(second.tier,2);assert.equal(g.commandPoints.value,3);
+ const click=(action,towerId)=>handle({target:{closest:()=>({disabled:false,dataset:{action,towerId}})}});
+ g.select(second.id);click('general-promotion',first.id);assert.equal(first.tier,2);assert.equal(second.tier,2);assert.equal(g.commandPoints.value,6);
+ click('general-promotion',second.id);assert.equal(first.tier,2);assert.equal(second.tier,3);assert.equal(g.commandPoints.value,3);
  assert.ok(g.keep());assert.ok(g.startCombat());g.economy.gold=200;click('general-range');assert.equal(g.economy.gold,0);assert.equal(g.commandPoints.value,3);assert.equal(g.general.rangeBonus,1.5);
+});
+
+test('only equipped combat abilities get quick battlefield commands, with inactive shortcuts during preparation',()=>{
+ const game=new Game(data,{loadout:{'field-promotion':2,'war-horn':1,'extended-range':2}});
+ assert.deepEqual(quickCombatCommands(game).map(row=>[row.id,row.disabled]),[['war-horn',true],['extended-range',true]]);
+ game.phase='combat';
+ assert.deepEqual(quickCombatCommands(game).map(row=>row.id),['war-horn','extended-range']);
+ game.phase='lost';assert.deepEqual(quickCombatCommands(game),[]);
 });
 
 test('inspected attack range separates the wave commander bonus from the unchanged support aura',()=>{

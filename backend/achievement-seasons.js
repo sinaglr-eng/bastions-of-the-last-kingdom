@@ -24,8 +24,8 @@ export async function advanceAchievementSeason(db,user,now=Date.now()){
     const bind=[user,state.revision],entry=marker+season;
     const results=await db.batch([
       db.prepare(`INSERT INTO fr010_ledger(user_id,entry_id,amount,kind,detail,created_at) SELECT ?,?,0,'season',?,? WHERE ${guard}`).bind(user,entry,JSON.stringify({previous,xpBefore:state.xp_total,xpAfter:retained}),now,...bind),
-      db.prepare(`DELETE FROM fr010_eligible WHERE user_id=? AND ${guard}`).bind(user,...bind),
-      db.prepare(`DELETE FROM fr010_grants WHERE user_id=? AND ${guard}`).bind(user,...bind),
+      db.prepare(`DELETE FROM fr010_eligible WHERE user_id=? AND achievement_id NOT GLOB 'set:global:*' AND ${guard}`).bind(user,...bind),
+      db.prepare(`DELETE FROM fr010_grants WHERE user_id=? AND achievement_id NOT GLOB 'set:global:*' AND ${guard}`).bind(user,...bind),
       db.prepare(`UPDATE account_progression SET xp_total=?,permanent_json=? WHERE user_id=? AND ${guard}`).bind(retained,JSON.stringify(permanent),user,...bind),
       db.prepare('UPDATE fr010_profiles SET revision=revision+1 WHERE user_id=? AND revision=?').bind(...bind)
     ]);

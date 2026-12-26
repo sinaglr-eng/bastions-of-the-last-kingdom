@@ -1,0 +1,17 @@
+# Lightweight run confirmation
+
+Preview/rollout flag: `PLAYER_CHECKPOINTS=true` on the account Worker. Do not enable on production until a gameplay smoke test and owner approval.
+
+Enabled clients keep exact local continuation in IndexedDB and queue immutable account checkpoints after boss kills, at completed ten-wave milestones, and at the final result. Campaign victory and Endless use the same run and the existing separate campaign/end receipts. An explicit replacement first attempts to save the outgoing state. Cloud continuation on another device is as recent as its last accepted checkpoint; local continuation is still exact. Older open clients and existing in-progress legacy saves retain their old mode. A finished legacy IndexedDB save with unacknowledged commands may send its final checkpoint; its outbox is deleted only after a same-account response acknowledges the durable recovery id. An account or version conflict is not silently overridden.
+
+The server checks ownership, immutable run identity, sequence, terminal state, known boss and champion identifiers, monotonic totals and score bounds. It uses existing transactions and reward ledgers, does not replay battles, and keeps one existing Hall of Fame. This is a lower-trust leaderboard, not proof of honest gameplay; the server does not attest to the game events a modified client reports. Existing history is not migrated or rewritten. Existing unique XP receipts and artifact rows prevent duplicate payouts. Achievement claim behavior is unchanged.
+
+Disabling the flag stops offering the protocol to new runs and stops new legacy recoveries. A run that already negotiated checkpoints can still finish using that protocol.
+
+## Staging operation
+
+The staging Worker is `forged-alliances-staging`. On 2026-12-02 its live `DB` binding was `52ceb6b7-267d-4d9d-b7e5-e9437048ed13`. The production Worker's live binding was `91510ebc-2217-4d67-8a6a-99b9c8d8893a`. Check the active deployment's version metadata before changing staging. This repair uses existing tables and requires no schema migration.
+
+Each checkpoint includes a short projection of the account run and the actual boss loot. For a playable milestone the browser also attaches a gzip-compressed continuation. A terminal result contains only the projection. If the continuation exceeds the request budget, the reward report still goes through and exact continuation is available on the original device. Acknowledgement of legacy recovery must identify the request, terminal receipt and account revision before releasing its IndexedDB command queue. Pending results archived by starting another run retain their original owner and run identity.
+
+To disable new negotiations, change `vars.PLAYER_CHECKPOINTS` to `"false"` in `wrangler.staging.json` and deploy **the same checkpoint-capable code** with `pnpm dlx wrangler@4.168.0 deploy --config wrangler.staging.json --name forged-alliances-staging --keep-vars`. Check that the staging session response now advertises `checkpointProtocol: null`. A previously negotiated run can drain normally. An already committed legacy recovery can retrieve its acknowledgement using its durable request ID. A legacy recovery started locally but never received by the Worker remains in IndexedDB and can retry when the flag is re-enabled. Keep the saved game, outbox, account and D1 rows. Rolling back the entire Worker to a revision without the endpoint would strand pending clients.
