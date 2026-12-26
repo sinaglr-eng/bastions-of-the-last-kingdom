@@ -4,7 +4,7 @@ See [current state](CURRENT_STATE.md) for the active Worker revision, verified r
 
 ## Production 0.9.6.5 · Human Champions v7
 
-Commit `aae90d1e` isolates the 38 Human Champions. Its successor on local `main`, `Synchronize remaining production sources for Forged Alliances 0.9.6.5`, completes the production sources, including all 144 basic defenders and four-part release numbering. Use that successor as the baseline for 0.9.6.5. Run `pnpm release:check` before building. Recording the sources in Git did not redeploy the Worker.
+Commit `aae90d1e` isolates the 38 Human Champions. Its successor `b77cdf35` on `main`, completes the production sources, including all 144 basic defenders and four-part release numbering. Use that successor as the baseline for 0.9.6.5. Run `pnpm release:check` before building. Recording the sources in Git did not redeploy the Worker.
 
 Cloudflare routed 100% of `forgedalliances.com` traffic to `forged-alliances-production` revision `24d457d2-3884-4064-aad8-5994f2cb5f2a` on December 26, 2026 at 07:08 UTC. Codex deployed the working tree above `0fc49c28` with Wrangler 4.168.0, `wrangler.production.json` and `--keep-vars`. Staging and D1 were unchanged.
 
