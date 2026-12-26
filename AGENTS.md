@@ -24,3 +24,11 @@ The user requires one maintained gallery with tabs, rather than separate galleri
 # Game release retention
 
 Maintain only the current approved game release (currently 0.9 locally and publicly). Do not retain previous game releases, source/production backup packages, release tags or backup branches unless the user explicitly requests one. Replace the current release when a new version is authorized. Preserve current runtime dependencies, approved original artwork and models, exact recorded prompts/reviews, required regression fixtures and player score records. Ordinary Git change history is not a maintained release or backup; do not rewrite it without an explicit request.
+
+# Working on changes
+
+- Check disputed assumptions against the current design, combat data and reproducible game behavior. Correct mistakes and explain the evidence when a recommendation still stands.
+- For longer tasks, outline the plan and share material findings or changes of direction roughly once a minute when progress is visible to the user. Skip uneventful waits.
+- Run the relevant tests and reproduce the affected interaction. If one approach fails, try another within scope and complete independent work. Report what remains unverified and why. Ask before changing the requested outcome or delivery channel.
+- Write player-facing descriptions around what the player can observe and do. Keep implementation notes and review history out of player copy.
+- For animation changes, check the rendered sequence through wind-up, contact and recovery when possible. Look for sliding feet, broken weapon grips and hits that land out of sync with combat events. Disclose when only static frames or automated checks were available.
