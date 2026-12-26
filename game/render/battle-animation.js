@@ -454,7 +454,7 @@ export function animateAttack(rig,dt,time=0,{reducedMotion=false,...context}={})
   applyBreath(rig,reducedMotion);
 }
 export function resetAttack(rig,{preserveBreath=false}={}){
-  if(rig?.faction){rig.faction.reset();rig.stage='idle';rig.active=false;rig.lastMotionRelease=null;rig.lastChannelStep=null;rig.releaseTime=null;rig.channelTarget=null;return;}
+  if(rig?.faction){rig.faction.reset();rig.materialClock=0;rig.materials?.sample(0,0);rig.stage='idle';rig.active=false;rig.lastMotionRelease=null;rig.lastChannelStep=null;rig.releaseTime=null;rig.channelTarget=null;return;}
   if(rig?.approved){resetApprovedAttack(rig.approved);rig.active=false;rig.stage='idle';return;}
   if(!rig)return;rig.elapsed=rig.duration;rig.active=false;rig.stage='idle';
   if(!preserveBreath&&rig.breathTrack){rig.breathTrack.active=false;rig.breathTrack.elapsed=rig.breathTrack.duration;}
@@ -483,7 +483,7 @@ export function updateGeometricPreview(rig,dt,{reducedMotion=false,onRelease=()=
 }
 export function disposeAttack(rig){
   if(!rig||rig.disposed)return;resetAttack(rig);
-  if(rig.faction){rig.faction.dispose();rig.disposed=true;return;}
+  if(rig.faction){rig.materials?.dispose();rig.faction.dispose();rig.disposed=true;return;}
   if(rig.approved){disposeApprovedMotion(rig.actor);rig.disposed=true;return;}
   disposeSecretAnimation(rig.native);
   for(const object of rig.owned){object.traverse(node=>{node.geometry?.dispose();node.material?.dispose();});object.removeFromParent();}

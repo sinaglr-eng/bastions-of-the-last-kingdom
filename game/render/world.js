@@ -35,6 +35,7 @@ import {observeWebGLContext} from './webgl-diagnostics.js';
 import {SupportEffects} from './support-effects.js';
 import {installDefenderTemplate,cloneDefenderTemplate,disposeDefenderInstance,pointedTower,defenderLoadingTemplate} from './defender-assets.js';
 import {applyDefenderClassificationScale} from './defender-classification-scale.js';
+import {currentDefenderModel} from './antigravity-basics.js';
 import {DefenderModelLoader,defenderTemplateKey} from './defender-model-loader.js';
 import {defenderWarmPlan} from './defender-warm-plan.js';
 import {secretAttackContext} from './secret-animation.js';
@@ -225,7 +226,7 @@ export class Battlefield {
       if(this.disposed)return;
       const entries=rosters.flatMap(result=>result.status==='fulfilled'?result.value:[]);
       for(const result of rosters)if(result.status==='rejected')console.warn('Geometric roster unavailable.',result.reason);
-      this.defenderLoader.index(entries.filter(entry=>entry.kind==='tower'&&this.game.data.towers[entry.family]));
+      this.defenderLoader.index(entries.filter(entry=>entry.kind==='tower'&&this.game.data.towers[entry.family]).map(currentDefenderModel));
       for(const tower of this.game.towers)this.defenderLoader.requestTower(tower,this.game.data.towers);
       this.warmDefenders?.();
       this.defenderManifestRetryAt=rosters.some(result=>result.status==='rejected')&&this.defenderManifestAttempts<3?Date.now()+15000*this.defenderManifestAttempts:Infinity;
@@ -331,7 +332,7 @@ export class Battlefield {
           object.add(this.templates.get(key).clone(true));actor.position.y=WALL_DECK_HEIGHT;
         }
         object.add(actor);object.position.copy(v3(t.x,0,t.z));this.scene.add(object);
-        actor.rotation.y=t.state==='ruin'?0:Math.PI;
+        actor.rotation.y=t.state==='ruin'||actor.userData.factionAttackEntry?.modelFacing==='-Z'?0:Math.PI;
         if(ready&&t.tier===6)actor.add(rankAdornment(6));
         const aura=ready&&t.state==='active'?attachChampionAura(actor,t.family,{phase:t.id*1.7}):null;
         value={object,actor,aura,signature,tower:t,modelKey,modelStatus:t.state==='ruin'?'wall':ready?'ready':actor.userData.defenderModelStatus,siege:!ready||t.state==='reserved'?null:siegeRig(actor),attack:!ready||['ruin','reserved'].includes(t.state)?null:attackRig(actor,t.family,towerStats(t,this.game.data)),hero:ready&&this.game.data.towers[t.family]?.unitKind!=='siege'&&!['ruin','reserved'].includes(t.state),phase:t.id*1.7};this.models.set(t.id,value);

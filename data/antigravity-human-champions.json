@@ -1,0 +1,611 @@
+{
+  "revision": "antigravity-human-champions-v7",
+  "handoffId": "antigravity-human-champions-v7-20261226",
+  "manifestSha256": "188c31f69360753983372c6e8e1d98d58ceda3a068d28f458cfb7e4841d76d57",
+  "models": {
+    "crown__rimewatch": {
+      "socket": "Frostsword_Blade",
+      "release": 0.42,
+      "facing": "+Z",
+      "magicGlowMaterials": [
+        "Ice_Bright",
+        "Ice_Mid"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "7e61d30c29231fed9bcebca2d2a3ad1f1facf82887450c619a8c10cd9dceab68",
+      "bytes": 418496,
+      "packedSha256": "8574074d1c73517294675c415c6da6281cb1543c371a47b3e63a65c59759fcaa",
+      "packedBytes": 80725,
+      "source": "models/Humans/crown__rimewatch.glb"
+    },
+    "crown__frostblade": {
+      "socket": "IceLance_Head",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ice_Core",
+        "Ice_Light",
+        "Ice_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "96b610dbdd9794cde688e15b79b8f9bcd1588758bd2b2587c06e3d40c544740b",
+      "bytes": 2584068,
+      "packedSha256": "dcc03445b693ca66a07acb43d6a96f80bbd67ff0a2bc538ebc38063e6b6792a0",
+      "packedBytes": 1535036,
+      "source": "models/Humans/crown__frostblade.glb"
+    },
+    "crown__roseguard": {
+      "socket": "Lance_Head",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [],
+      "sha256": "9b841ccf7b470625bdd220309aeb8a0b58a107f58831fdfd0e581186e804ce36",
+      "bytes": 2517456,
+      "packedSha256": "15d23d38ba94ce9571c92875295d2ab8e6af45f060d9523cbf62942d63a44ac6",
+      "packedBytes": 1440920,
+      "source": "models/Humans/crown__roseguard.glb"
+    },
+    "crown__highking": {
+      "socket": "IceGreatsword_Blade",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ice_Core",
+        "Ice_Light",
+        "Ice_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "492a4cf90ef474ce094337ab7116b0c41b5f9ac189182720ea316db3590ebc0a",
+      "bytes": 2068796,
+      "packedSha256": "464bbb00375354c0b1b9fceac5c33f5d782c0b53bdd5ff98af5a7fee6cea9c31",
+      "packedBytes": 1218602,
+      "source": "models/Humans/crown__highking.glb"
+    },
+    "crown__crownofages": {
+      "socket": "RoyalBlade_IceBlade",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ice_Core",
+        "Ice_Light"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "4adf3a6957d24cc7f7b47b84bc68e5dbbc93614a6461b9b7411c0f8ad2f7081d",
+      "bytes": 3314364,
+      "packedSha256": "5f0a0aea13e0ff093b947ba3ef6c95c662ce7b592210fe9f8ac7697e3f02f653",
+      "packedBytes": 2014763,
+      "source": "models/Humans/crown__crownofages.glb"
+    },
+    "crown__thornwarden": {
+      "socket": "RecurveBow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [],
+      "sha256": "beb386dba69bb0d9fc7ce199688c4f00dbd0e05cb882e130f0d86f44a06f1185",
+      "bytes": 1854776,
+      "packedSha256": "4de7bc2c6f8e5f1d49399fce69e1f4fa35cefcb234405d0317e1e1efbe4d5beb",
+      "packedBytes": 1330134,
+      "source": "models/Humans/crown__thornwarden.glb"
+    },
+    "crown__verdantguard": {
+      "socket": "Bow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [],
+      "sha256": "bfa8bdfc85def4947fed508d6b676bc09ddcdde6ab816e9b1890b3ec289decfe",
+      "bytes": 1846168,
+      "packedSha256": "bcfac978716fc1918f0e5832ebda8c8a12a70505cdddd603e1f1f053ef59c7c5",
+      "packedBytes": 1429027,
+      "source": "models/Humans/crown__verdantguard.glb"
+    },
+    "crown__tempest": {
+      "socket": "Staff_MainCrystal",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Bolt_Core",
+        "Bolt_Light",
+        "Bolt_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "5f414e6b35304810845b31068573bd10572fa7d6d396f801e66a3a36fd5ff773",
+      "bytes": 1800572,
+      "packedSha256": "7ae03183692bd57d7dcac741a9b202c7fa5a5cf33e5b35d9578aaca6a06d2f78",
+      "packedBytes": 1354288,
+      "source": "models/Humans/crown__tempest.glb"
+    },
+    "crown__stormcitadel": {
+      "socket": "StormBow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Bolt_Core",
+        "Bolt_Light",
+        "Bolt_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "a749b8a7ab38e1b80f0bdb756e7d825d5dbcbe767670f985cc2e6bc4d098779e",
+      "bytes": 1857484,
+      "packedSha256": "6637da8a65c230753470e65f3d5618b34a8da328ef9d6e038477c8388c357f8f",
+      "packedBytes": 1359261,
+      "source": "models/Humans/crown__stormcitadel.glb"
+    },
+    "crown__embercrown": {
+      "socket": "HeldBrazier_FlameMain",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ruby_Glow_FireCore",
+        "Ruby_Glow_FireLight",
+        "Ruby_Glow_FireMain",
+        "Ruby_Glow_FireDeep"
+      ],
+      "fireFlickerMaterials": [
+        "Fire_Glow_Core",
+        "Fire_Glow_Light",
+        "Fire_Glow_Deep",
+        "Fire_Glow_Main"
+      ],
+      "sha256": "b8d6c02a74f0579a302b148b648de38815f77d3629854d260cb6ffe61cb16604",
+      "bytes": 1489424,
+      "packedSha256": "884e0ef9dd97daebe48e30770f5176d982933dfacbce2b9f9b75de0071d8b3e5",
+      "packedBytes": 1195570,
+      "source": "models/Humans/crown__embercrown.glb"
+    },
+    "crown__worldfire": {
+      "socket": "FireStaff_Crystal",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ruby_Glow_FireCore",
+        "Ruby_Glow_FireLight",
+        "Ruby_Glow_FireMain",
+        "Ruby_Glow_FireDeep"
+      ],
+      "fireFlickerMaterials": [
+        "Fire_Glow_Core",
+        "Fire_Glow_Light",
+        "Fire_Glow_Deep",
+        "Fire_Glow_Main"
+      ],
+      "sha256": "c0640680fff44885b699e9b732e6b387ed2ec4fd0038c517d3b73e25d605fa29",
+      "bytes": 1822176,
+      "packedSha256": "f1eab5f3dac1392657be6ccc94fb88e47538ed5bd7f00eda6bccf9edfe3075d7",
+      "packedBytes": 1345126,
+      "source": "models/Humans/crown__worldfire.glb"
+    },
+    "crown__starfall": {
+      "socket": "Beak_Hook_Tip",
+      "release": 0.43,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Frost_Glow_6",
+        "Lightning_Glow_Bright",
+        "Lightning_Glow_Deep"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "e00ad6d411e6b94e6b30f9334473e74cc603048535f672d91043ff38ec83df3a",
+      "bytes": 1704952,
+      "packedSha256": "6a7870c2e2e438ec991c44cdaa9c369b6c4150f7b766befb0995672ff9cdcc36",
+      "packedBytes": 913454,
+      "source": "models/Humans/crown__starfall.glb"
+    },
+    "crown__thunderheart": {
+      "socket": "Staff_MainCrystal",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Bolt_Core",
+        "Bolt_Light",
+        "Bolt_Main",
+        "Ruby_Glow_FireCore",
+        "Ruby_Glow_FireLight",
+        "Ruby_Glow_FireMain",
+        "Ruby_Glow_FireDeep"
+      ],
+      "fireFlickerMaterials": [
+        "Fire_Glow_Core",
+        "Fire_Glow_Light",
+        "Fire_Glow_Deep",
+        "Fire_Glow_Main"
+      ],
+      "sha256": "bb73b5ebf9c756c44f1490a0247e84e5bb2c31abf0ea6718cd4fff423da11f58",
+      "bytes": 2537740,
+      "packedSha256": "6fed62baf8241ab7ec247b657ff1dc7e67fc632817454c451025af691978dea1",
+      "packedBytes": 2035301,
+      "source": "models/Humans/crown__thunderheart.glb"
+    },
+    "crown__phoenix": {
+      "socket": "Staff_MainCrystal",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Bolt_Core",
+        "Bolt_Light",
+        "Bolt_Main",
+        "Alch_Glow_Green",
+        "Alch_Glow_Light",
+        "Ruby_Glow_FireCore",
+        "Ruby_Glow_FireLight",
+        "Ruby_Glow_FireMain",
+        "Ruby_Glow_FireDeep"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "207c1f8efc244dbebaf26978b1f453ffd370a855c275bde2578905865b36ed05",
+      "bytes": 2183824,
+      "packedSha256": "2af3fa207113ec400eaaea217b45eabebe10c9953051ac75f0c66c089750b95d",
+      "packedBytes": 1699995,
+      "source": "models/Humans/crown__phoenix.glb"
+    },
+    "crown__greenheart": {
+      "socket": "Codex_076_Staff source primary large faceted focus",
+      "release": 0.46,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Nature_Glow_42"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "beba9ffce998149de921d96f51103b81686eec242ce576f38d8ef115bd2987c8",
+      "bytes": 2691596,
+      "packedSha256": "eb8b31fe1deb8c2ba2b11c659821e7a7b40fd3bd0ea940b67c912dec27f13bd4",
+      "packedBytes": 1659446,
+      "source": "models/Humans/crown__greenheart.glb"
+    },
+    "crown__eldergrove": {
+      "socket": "Codex_107_Staff source primary large faceted focus",
+      "release": 0.46,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Nature_Glow_63"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "2dcc62d3363513ec931a2291644739dec87d1aa7e67c2812f22266cbdab39d7c",
+      "bytes": 2673192,
+      "packedSha256": "764f57b1f8dd82ce36ed1a6ba637855d618c8ee4d1c2d4b867681258a9250a3e",
+      "packedBytes": 1499454,
+      "source": "models/Humans/crown__eldergrove.glb"
+    },
+    "crown__kingsreach": {
+      "socket": "Codex_020_Ballista — large physical steel bolt head",
+      "release": 0.39,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Bolt_Glow_Steel"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "a18a9224f49a594bc4e6c71cc8ff4016e1d96998c680f3fcb90b81d3251d4acf",
+      "bytes": 1900016,
+      "packedSha256": "f3a5eaacee2c90c2670e901021ab3767a1a541452efbe74b2e21b0dfdf31c3c0",
+      "packedBytes": 840943,
+      "source": "models/Humans/crown__kingsreach.glb"
+    },
+    "crown__sunward": {
+      "socket": "Codex_053_Weapon — major solid sun staff focus subst",
+      "release": 0.43,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Holy_Glow_45",
+        "Holy_Glow_Aura",
+        "Halo_Gold"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "1bbd8c3e082d964fa430def5e4af755c4d3d528608c4191f1c9b8572f54cb02c",
+      "bytes": 2519356,
+      "packedSha256": "fcdb987f7983d1845cdd3a493c0fc6d8bf70e219174d2633609b12eacc66859b",
+      "packedBytes": 1533353,
+      "source": "models/Humans/crown__sunward.glb"
+    },
+    "crown__winterhold": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ice_Core",
+        "Ice_Light",
+        "Ice_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "9e23039beae6c8277fc4248712bc59658b37ddccd645f66bf01b547007019094",
+      "bytes": 1780884,
+      "packedSha256": "a2b5169bbf32d31c4534013890daaf2d9743f3b3357a52b1e29db0191e75b0bf",
+      "packedBytes": 1192688,
+      "source": "models/Humans/crown__winterhold.glb"
+    },
+    "crown__dawnspire": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ice_Core",
+        "Ice_Light",
+        "Ice_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "fe873000f550f560d4a2646e6d2749bb1983a8ebabb0a18fbc35fee92c65f554",
+      "bytes": 1924236,
+      "packedSha256": "e7d79fc495736c13ab0184f327945f5efc3e2748b5ab25a601751e63096b822b",
+      "packedBytes": 1292407,
+      "source": "models/Humans/crown__dawnspire.glb"
+    },
+    "crown__royalmarshal": {
+      "socket": "Codex_002_Bomb — one round faceted held iron sphere",
+      "release": 0.4,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [
+        "Fire_Glow_7",
+        "Fire_Glow_Core",
+        "Fire_Glow_Mid"
+      ],
+      "sha256": "c3a7f1639fedf2019ab24efaaecfa7db8ba8b9def5b393ba964429b3b6661735",
+      "bytes": 1698260,
+      "packedSha256": "b2e256a594aacf20144fa6f1c9af045dea3e1d8aaf45febdfa71a7378550bb44",
+      "packedBytes": 1208325,
+      "source": "models/Humans/crown__royalmarshal.glb"
+    },
+    "crown__stonewarden": {
+      "socket": "Cat_WoodenBowl",
+      "release": 0.37,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [],
+      "sha256": "9489881916c8fb1de345b10926dd0f592e614c7a20fe49d34d17d85f6ab869c8",
+      "bytes": 997044,
+      "packedSha256": "806920b0c54044364aae5b683ecc294eec05d98cdc89fc0da42d526241d755f2",
+      "packedBytes": 665775,
+      "source": "models/Humans/crown__stonewarden.glb"
+    },
+    "crown__wyvernhunter": {
+      "socket": "RecurveBow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [],
+      "sha256": "3b19b303c0aac02ecc696b723db864dac1b925d7016233e766ef014d9e877d5c",
+      "bytes": 2067096,
+      "packedSha256": "d02a838b56c4665f875beacf84127ac17f87981a190747c488d5817f81d36d57",
+      "packedBytes": 1515527,
+      "source": "models/Humans/crown__wyvernhunter.glb"
+    },
+    "crown__royalarsenal": {
+      "socket": "StormBow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Bolt_Core",
+        "Bolt_Light",
+        "Bolt_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "151a7c8e96dce1da8b206cb3e28f84cfada347f0f711b5ec01c090c3e8a394b9",
+      "bytes": 1783128,
+      "packedSha256": "06a495c8754a5657b64dd41d50eaaf571f823545be2b21160c0d66016c50868a",
+      "packedBytes": 1267722,
+      "source": "models/Humans/crown__royalarsenal.glb"
+    },
+    "crown__rangermentor": {
+      "socket": "Codex_050_Nature Spirit — floating faceted leaf head",
+      "release": 0.46,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Nature_Spirit_Glow_3_0",
+        "Nature_Spirit_Glow_8_0",
+        "Nature_Spirit_Glow_9_0",
+        "Nature_Spirit_Glow_28_0",
+        "Nature_Spirit_Glow_8_1",
+        "Nature_Glow_26",
+        "Nature_Spirit_Glow_49_0",
+        "Nature_Spirit_Glow_50_0",
+        "Nature_Spirit_Glow_3_1",
+        "Nature_Glow_Ring"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "f832d9ce95f05016f88127be546d5ba1d50df559ab97e9adf498b855d0f286aa",
+      "bytes": 2291572,
+      "packedSha256": "c863ed4ad1961ea8fef407053f8d48631bf39c52fe5d323709118366f6da5983",
+      "packedBytes": 1168145,
+      "source": "models/Humans/crown__rangermentor.glb"
+    },
+    "crown__kingdomprotector": {
+      "socket": "Hammer_Head",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Holy_Glow_Sun"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "2db553bfe937dd8e70e7ec2422a6e8d84574a3a97cc070fc6634eda1d290ca93",
+      "bytes": 1407760,
+      "packedSha256": "ac49d6fa1a3a6f510e8e674bc70389273a86c30e7bd4ed11c9f30a7d750a2790",
+      "packedBytes": 862326,
+      "source": "models/Humans/crown__kingdomprotector.glb"
+    },
+    "crown__mothernature": {
+      "socket": "DruidStaff_Emerald",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Nature_Glow_Core",
+        "Nature_Glow_Light",
+        "Nature_Glow_Deep",
+        "Nature_Glow_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "2f0cf74494d95ef4da984252759fe9088b5eea5ba849744bed40743bf30feb11",
+      "bytes": 1957824,
+      "packedSha256": "981481a197fab873f45d1f4ee4f0fd73c6c469633632bf6b50d103ad099115e7",
+      "packedBytes": 1294791,
+      "source": "models/Humans/crown__mothernature.glb"
+    },
+    "crown__royalranger": {
+      "socket": "RecurveBow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Nature_Glow_Light"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "5141d3dd1e381047d70f9d8255370f8847dabef0c47a495a384b98d59b3feff3",
+      "bytes": 2204012,
+      "packedSha256": "b2336b1a5163a6f8331216bb7787748cda8bcf35eaadaed64177610c72234f00",
+      "packedBytes": 1594966,
+      "source": "models/Humans/crown__royalranger.glb"
+    },
+    "crown__kingsrangerguard": {
+      "socket": "RecurveBow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [],
+      "sha256": "e79e1018f76d4cf2d5fe97fbb994c989d233ec879236962ed7d4e3b26c22b78b",
+      "bytes": 1751228,
+      "packedSha256": "e130dd1d5dfc35a7c0421f3319aa7ae0231cc3e206735de223d6d0fb3eb5f884",
+      "packedBytes": 1178687,
+      "source": "models/Humans/crown__kingsrangerguard.glb"
+    },
+    "crown__elvenking": {
+      "socket": "RecurveBow_Limbs",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ruby_Glow_Light"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "3a1b956579e023b1988dad39cd86ce28095b4bbf8791b912e7f798614c005784",
+      "bytes": 1673528,
+      "packedSha256": "e534791903fec0b2c357cbfa582c10daacb68dd30c0c6ac2102d34050a67e8ef",
+      "packedBytes": 1085713,
+      "source": "models/Humans/crown__elvenking.glb"
+    },
+    "crown__fireballista": {
+      "socket": "FireBolt_SurgeCore",
+      "release": 0.39,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [
+        "Fire_Glow_Core",
+        "Fire_Glow_Mid",
+        "Fire_Glow_7",
+        "Fire_Glow_8",
+        "Fire_Glow_11"
+      ],
+      "sha256": "30d19782ac9640bdbfdef8b5fcc48745dc26e0e28c5039ae30da7f4b7c699052",
+      "bytes": 1543544,
+      "packedSha256": "1f418b37218b81f7acbba8f9481c2d3b577571d3980c37fa8b7c6558c0370f52",
+      "packedBytes": 907683,
+      "source": "models/Humans/crown__fireballista.glb"
+    },
+    "crown__emeraldgolem": {
+      "socket": "Codex_001_Golem LEFT — large source stone fist",
+      "release": 0.43,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [],
+      "sha256": "0dcb1736eee96775653902d9408f469a479b657abdf489aa74a0e933decd4538",
+      "bytes": 2097940,
+      "packedSha256": "8b2a2fed4932e991d259838856230db9b11430b64f95571278090e7b45677d9d",
+      "packedBytes": 945230,
+      "source": "models/Humans/crown__emeraldgolem.glb"
+    },
+    "crown__griffinbomber": {
+      "socket": "MainCannon_MuzzleGoldLip",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [],
+      "fireFlickerMaterials": [
+        "Fire_Glow_Core",
+        "Fire_Glow_Main"
+      ],
+      "sha256": "337d5d8702002db5216d1548c8ee023aed4c9fcce90e7ce511c9bc46ea9abad9",
+      "bytes": 2089612,
+      "packedSha256": "1e82e5300e5a3265f06af40fb6d7d2a9962c0c392f46ec2742daf719d081976f",
+      "packedBytes": 1355875,
+      "source": "models/Humans/crown__griffinbomber.glb"
+    },
+    "crown__mechanicalgolem": {
+      "socket": "Barrel_TopC_MuzzleGoldLip",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Alch_Glow_Green",
+        "Alch_Glow_Light"
+      ],
+      "fireFlickerMaterials": [
+        "Fire_Glow_Core",
+        "Fire_Glow_Main"
+      ],
+      "sha256": "1eb9752b8325ed224f58bafd55758757ef19dd21cd88f9641c1e9f392c3b3a4f",
+      "bytes": 2461748,
+      "packedSha256": "61f2cd91c28b657cfb5b3ca34bc7e110d896f0c54c824a3d32568b369a1ebdb9",
+      "packedBytes": 1513389,
+      "source": "models/Humans/crown__mechanicalgolem.glb"
+    },
+    "crown__monk": {
+      "socket": "Codex_088_Weapon — major solid sun staff focus subst",
+      "release": 0.46,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Holy_Glow_46",
+        "Holy_Glow_Aura",
+        "Halo_Gold"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "bc3b5a420bb706ee3f619191240878bf877645e8719940d94e8cb2779091888b",
+      "bytes": 2771284,
+      "packedSha256": "d0a6dc39638c9b6329cf79727c36dd6daa05edc13462f8a848b0528df991ff6b",
+      "packedBytes": 1578479,
+      "source": "models/Humans/crown__monk.glb"
+    },
+    "crown__archbishop": {
+      "socket": "Crozier_SunCore_Glow",
+      "release": 0.43,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Holy_Glow_42",
+        "Holy_Glow_Gem"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "b21b5713ad6eb3ea16c6c381004e8ec8e53b8a7d97a2cae193acefea5e27a2a7",
+      "bytes": 2622984,
+      "packedSha256": "85e8763974d6afe7a47036564ad2ec0013b17239dd3e3905be2fe1bcf9bbd6b8",
+      "packedBytes": 1560273,
+      "source": "models/Humans/crown__archbishop.glb"
+    },
+    "crown__archangel": {
+      "socket": "FrostSword_Blade",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Ice_Core",
+        "Ice_Light",
+        "Ice_Main"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "9f30227f327bb78af6cf127fc8319c8c13a82e0c2b519c02e897aa8bf62afbf6",
+      "bytes": 2059768,
+      "packedSha256": "2e1988924586dff0a9482136044163553814d1e2061ce9604888deb7f15a9b1a",
+      "packedBytes": 1483120,
+      "source": "models/Humans/crown__archangel.glb"
+    },
+    "crown__ladyclaire": {
+      "socket": "Claire_ScepterCoreAmber",
+      "release": 0.42,
+      "facing": "-Z",
+      "magicGlowMaterials": [
+        "Amber_Glow_Core",
+        "Amber_Glow_Light",
+        "Amber_Glow_Main",
+        "Amber_Glow_Deep"
+      ],
+      "fireFlickerMaterials": [],
+      "sha256": "00a53dda03644e4b6a5232723cf1973058e967dcfd198d6336078f4a17091130",
+      "bytes": 1437320,
+      "packedSha256": "9b125550f6bdbcfcc7ad1f27bdfffd4bb9a770dbcffe307a39dfe3dbdf7be57b",
+      "packedBytes": 1002663,
+      "source": "models/Humans/crown__ladyclaire.glb"
+    }
+  }
+}

@@ -70,14 +70,19 @@ export function prepareFactionVfxAnchors(actor,entry){
  const names=candidates[motion]||melee;
  actor.updateMatrixWorld(true);
  const surface=socketSurfaces[entry.attack.weaponGroup];
- const parts=surface?matchingMeshes(actor,surface.name):[];
+ const parts=[];
+ if(entry.modelSocket){
+   const equipment=actor.getObjectByName(safe(entry.modelSocket));
+   equipment?.traverse(mesh=>{if(mesh.isSkinnedMesh)parts.push(mesh);});
+   if(!parts.length)throw Error('Missing authored equipment surface: '+entry.modelSocket);
+ }else if(surface)parts.push(...matchingMeshes(actor,surface.name));
  const first=parts[0];
  const bone=first?.skeleton.bones[first.geometry.attributes.skinIndex.getX(0)]||
   names.map(n=>actor.getObjectByName(safe(n))).find(Boolean);
  if(!bone)throw Error('Missing native weapon anchor: '+entry.family+'/'+motion);
  const pointOnly=['bow-shot','ballista-shot','hand-cast'].includes(motion)||bone.name.startsWith(safe('v2.fx.flame.'));
  const mode=['staff-cast','spear-thrust','sword-slash','dual-blade','axe-cleave','pick-strike','hammer-slam'].includes(motion)?'top':['catapult-shot','grenade-throw','drum-strike'].includes(motion)?'centre':motion==='gatling-shot'?'barrel':'front';
- const point=pointOnly?null:weightedSurface(actor,bone,parts.length?surface.mode:mode,0,parts.length?parts:null);
+ const point=entry.modelSocket?weightedSurface(actor,bone,'centre',0,parts):pointOnly?null:weightedSurface(actor,bone,parts.length?surface.mode:mode,0,parts.length?parts:null);
  const local=point?bone.worldToLocal(actor.localToWorld(point)):new THREE.Vector3();
  let lanes=[local.toArray()];
  if(entry.attack.weaponGroup==='paired-flame-nozzles'){

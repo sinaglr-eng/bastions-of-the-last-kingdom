@@ -5,7 +5,7 @@ import {materialPaletteKey,withPaletteColor,paletteMaterial} from './material-pa
 // V7 literal equipment/body parts share one private actor skeleton. Keep every
 // named source surface for anchors, bounds and inspection, but submit compatible
 // surfaces together. No skin weights, bind matrices or materials are changed.
-export function batchPrivateSkinnedActor(source,{palette=false}={}){
+export function batchPrivateSkinnedActor(source,{palette=false,animatedMaterials}={}){
   source.updateWorldMatrix(true,true);
   const groups=new Map(),batches=[],originals=[],partsByBatch=new Map(),materialKeys=new Map(),ownedMaterials=new Set();
   source.traverse(node=>{
@@ -16,7 +16,7 @@ export function batchPrivateSkinnedActor(source,{palette=false}={}){
       node.raycast!==THREE.SkinnedMesh.prototype.raycast||!g?.attributes.position||g.drawRange.start!==0||g.drawRange.count!==Infinity||
       Object.keys(g.morphAttributes).length||Object.values(g.attributes).some(a=>a.isInterleavedBufferAttribute||a.isInstancedBufferAttribute))return;
     const attributes=Object.entries(g.attributes).map(([key,a])=>[key,a.itemSize,a.normalized,a.array.constructor.name].join(':')).sort().join('|');
-    if(!materialKeys.has(m))materialKeys.set(m,palette?materialPaletteKey(m):null);
+    if(!materialKeys.has(m))materialKeys.set(m,palette&&!animatedMaterials?.has(m.name)?materialPaletteKey(m):null);
     const colorKey=!g.attributes.color&&materialKeys.get(m),key=[node.skeleton.uuid,node.bindMode,...node.bindMatrix.elements,...node.bindMatrixInverse.elements,...node.matrixWorld.elements,
       colorKey||m.uuid,attributes,!!g.index,node.renderOrder,node.castShadow,node.receiveShadow,node.layers.mask,node.frustumCulled].join(';');
     if(!groups.has(key))groups.set(key,{meshes:[],palette:!!colorKey});groups.get(key).meshes.push(node);

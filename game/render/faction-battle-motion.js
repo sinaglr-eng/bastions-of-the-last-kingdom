@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {createFactionAttackPlayer} from './faction-attack-player.js';
 import {authoredWeaponPhase} from './faction-attack-visuals.js';
+import {bindChampionMaterials} from './champion-materials.js';
 
 // The attack clip includes the return to guard. Slow-firing weapons spend
 // the rest of their cooldown in guard rather than moving in slow motion.
@@ -13,11 +14,17 @@ const strokeSeconds={
 };
 const aimPoint=new THREE.Vector3();
 function aim(rig,target){
-  rig.faction.aimAt(aimPoint.set(target.x-18,0,target.z-18));
+  const player=rig.faction;
+  if(player.aimAt(aimPoint.set(target.x-18,0,target.z-18))&&rig.reverseFacing){
+    player.actor.rotateY(Math.PI);
+    player.actor.updateMatrixWorld(true);
+  }
 }
-function sampleState(rig){
-  rig.stage=rig.faction.state.stage;
+function sampleState(rig,reducedMotion){
+  const {stage,phase}=rig.faction.state;
+  rig.stage=stage;
   rig.active=rig.stage!=='idle';
+  rig.materials?.sample(rig.materialClock,rig.active&&!reducedMotion?phase:0,rig.nativeAttack.releasePhase,reducedMotion);
 }
 function timing(rig,interval,rate,reducedMotion){
   return {cadenceSeconds:Math.min(interval||rig.runtimeAttack.intervalSeconds,rig.strokeSeconds),
@@ -34,6 +41,7 @@ export function factionBattleRig(actor,entry,stats){
   const weight=nativeAttack.weaponGroup==='lance'||nativeAttack.bodyType==='construct'?1.12:1;
   const naturalStroke=(strokeSeconds[nativeAttack.motionKind]??.8)*weight*(1+.025*(rank-1));
   return {faction:createFactionAttackPlayer(actor,{...entry,attack:runtimeAttack}),nativeAttack,runtimeAttack,
+    reverseFacing:entry.modelFacing==='-Z',materials:bindChampionMaterials(actor,entry),materialClock:0,
     strokeSeconds:naturalStroke,handIndex:0,lastMotionRelease:null,lastChannelStep:null,channelTarget:null,stage:'idle',active:false};
 }
 export function releaseFactionMotion(rig,payload){
@@ -44,7 +52,7 @@ export function releaseFactionMotion(rig,payload){
       rig.lastChannelStep=payload.combatTime;
       aim(rig,payload.target);
       p.setChannel(true,{reducedMotion:payload.reducedMotion});
-      sampleState(rig);
+      sampleState(rig,payload.reducedMotion);
     }
     return;
   }
@@ -68,7 +76,7 @@ export function releaseFactionMotion(rig,payload){
   }
   p.releaseFromCombat({stamp,...options});
   rig.releaseTime=payload.combatTime;
-  sampleState(rig);
+  sampleState(rig,payload.reducedMotion);
 }
 export function updateFactionMotion(rig,dt,context,reducedMotion){
   if(dt===0)return;
@@ -101,5 +109,6 @@ export function updateFactionMotion(rig,dt,context,reducedMotion){
   // Keep the release on its exact keyframe for the simulation step that
   // created the projectile; the next step samples its recovery.
   if(context.stamp==null||rig.releaseTime!==context.stamp)p.update(dt,options);
-  sampleState(rig);
+  rig.materialClock+=dt;
+  sampleState(rig,reducedMotion);
 }

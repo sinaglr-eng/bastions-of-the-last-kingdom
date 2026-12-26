@@ -1,5 +1,6 @@
 import {gunzipSync} from 'three/addons/libs/fflate.module.js';
 import {releaseAsset} from '../release.js';
+import {siteUrl} from '../site-url.js';
 
 // Transport compression only: vertices, materials, embedded textures, skins and
 // animation samples are byte-for-byte identical after decompression.
@@ -17,7 +18,8 @@ export async function decodedModelBytes(response,{sha256,signal}={}){
  return bytes;
 }
 export async function loadPackedModel(loader,entry){
- const url=releaseAsset(entry.packedFile),bytes=await decodedModelBytes(await fetch(url),entry);
+ const url=entry.modelSocket?siteUrl(entry.packedFile)+'?v='+entry.sha256:releaseAsset(entry.packedFile);
+ const bytes=await decodedModelBytes(await fetch(url),entry);
  const buffer=bytes.byteOffset===0&&bytes.byteLength===bytes.buffer.byteLength?bytes.buffer:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
  return loader.parseAsync(buffer,new URL('.',new URL(url,globalThis.location?.href||'http://localhost/')).href);
 }

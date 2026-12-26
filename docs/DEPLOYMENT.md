@@ -2,6 +2,14 @@
 
 See [current state](CURRENT_STATE.md) for the active Worker revision, verified release and source status.
 
+## Production 0.9.6.5 · Human Champions v7
+
+The local Human Champions commit isolates the 38 models and their integration. The deployed build also uses earlier working-tree changes, including the 144 basic defenders and four-part release numbering. Use the synchronized working tree for deployment.
+
+Cloudflare routed 100% of `forgedalliances.com` traffic to `forged-alliances-production` revision `24d457d2-3884-4064-aad8-5994f2cb5f2a` on December 26, 2026 at 07:08 UTC. Codex deployed the working tree above `0fc49c28` with Wrangler 4.168.0, `wrangler.production.json` and `--keep-vars`. Staging and D1 were unchanged.
+
+The production build replaced exactly 38 Human champion models and retained the other 220 defender entries. The 2,732 tests, 38 WebGL renders with motion, aim and effect checks, local guest placement and dry run passed. All 38 live compressed models matched the approved GLBs after decoding and matched the offline hashes. The 15 distribution checks, health endpoint and guest checkpoint protocol 1 passed. An isolated Edge guest resumed a test battlefield with all 38 Human champions and started combat on production.
+
 | Environment | Entry URL | Wrangler config and local asset output |
 | --- | --- | --- |
 | Production | https://forgedalliances.com/ | `wrangler.production.json`, `artifacts/cloudflare-production/` |

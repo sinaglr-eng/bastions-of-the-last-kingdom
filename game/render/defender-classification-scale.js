@@ -28,7 +28,7 @@ const actorScales=new WeakMap();
 // Repeated calls for the same class leave battlefield/idle transforms intact.
 export function applyDefenderClassificationScale(actor,family){
   const entry=actor.userData.factionAttackEntry,normalized=defenderPresentationProfile(entry);
-  const classification=defenderClassificationMultiplier(family),presentation=normalized?normalized.multiplier/classification:defenderPresentationMultiplier(family,entry?.factionId);
+  const classification=defenderClassificationMultiplier(family),presentation=entry?.modelScale??(normalized?normalized.multiplier/classification:defenderPresentationMultiplier(family,entry?.factionId));
   // Only real V3 defenders carry this marker. Walls, enemies, loading dials
   // and preserved legacy inspection actors keep their own authored sizing.
   const battlefield=entry?.factionAnimation?DEFENDER_BATTLEFIELD_PRESENTATION_SCALE:1;
