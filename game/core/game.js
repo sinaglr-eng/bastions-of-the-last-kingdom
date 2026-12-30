@@ -137,7 +137,7 @@ export class Game {
   adoptCommanderRules(version){return this.general.adoptCommanderRules(version);}
   adoptElfAirTargeting(){
     if(this.factionId!=='grove'||!this.data.fr010||this.data.elfAirTargeting||['lost','won'].includes(this.phase))return false;
-    this.data=currentFactionData('grove');
+    this.data=currentFactionData('grove',{balanceVersion:this.data.balanceVersion??1});
     this.draft.data=this.data;
     return true;
   }

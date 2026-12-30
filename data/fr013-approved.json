@@ -1,0 +1,3669 @@
+{
+  "revision": "fr013-approved-r1-20261226",
+  "abilities": [
+    {
+      "name": "Physical Cleave",
+      "text": "Hits deal 35% Physical damage to other enemies within 1.5 tiles.",
+      "familyId": "cleave-physical",
+      "levelId": "fr002-r3-proposed-cleave-physical-1-0d3a9d572d",
+      "level": 1,
+      "levelLabel": "Physical Cleave I",
+      "damagePercent": 35,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 1.5,
+      "secondaryCanCrit": false
+    },
+    {
+      "name": "Poison",
+      "text": "Hits poison the target for 6 Magical damage/s for 5 s (stacks up to 4 times).",
+      "familyId": "poison",
+      "levelId": "fr013-proposed-poison-1-4af9cdb59c",
+      "level": 1,
+      "levelLabel": "Poison I",
+      "damageType": "magical",
+      "dps": 6,
+      "duration": 5,
+      "stacking": "up-to-4-independent-stacks",
+      "maxStacks": 4
+    },
+    {
+      "name": "Poison",
+      "text": "Hits poison the target for 12 Magical damage/s for 5 s (stacks up to 4 times).",
+      "familyId": "poison",
+      "levelId": "fr013-proposed-poison-2-5387d21995",
+      "level": 2,
+      "levelLabel": "Poison II",
+      "damageType": "magical",
+      "dps": 12,
+      "duration": 5,
+      "stacking": "up-to-4-independent-stacks",
+      "maxStacks": 4
+    },
+    {
+      "name": "Poison",
+      "text": "Hits poison the target for 24 Magical damage/s for 5 s (stacks up to 4 times).",
+      "familyId": "poison",
+      "levelId": "fr013-proposed-poison-3-b3077d8d28",
+      "level": 3,
+      "levelLabel": "Poison III",
+      "damageType": "magical",
+      "dps": 24,
+      "duration": 5,
+      "stacking": "up-to-4-independent-stacks",
+      "maxStacks": 4
+    },
+    {
+      "name": "Poison",
+      "text": "Hits poison the target for 48 Magical damage/s for 5 s (stacks up to 4 times).",
+      "familyId": "poison",
+      "levelId": "fr013-proposed-poison-4-2ab8411891",
+      "level": 4,
+      "levelLabel": "Poison IV",
+      "damageType": "magical",
+      "dps": 48,
+      "duration": 5,
+      "stacking": "up-to-4-independent-stacks",
+      "maxStacks": 4
+    },
+    {
+      "name": "Poison",
+      "text": "Hits poison the target for 96 Magical damage/s for 5 s (stacks up to 4 times).",
+      "familyId": "poison",
+      "levelId": "fr013-proposed-poison-5-c6f0b819f2",
+      "level": 5,
+      "levelLabel": "Poison V",
+      "damageType": "magical",
+      "dps": 96,
+      "duration": 5,
+      "stacking": "up-to-4-independent-stacks",
+      "maxStacks": 4
+    },
+    {
+      "name": "Poison",
+      "text": "Hits poison the target for 384 Magical damage/s for 5 s (stacks up to 4 times).",
+      "familyId": "poison",
+      "levelId": "fr013-proposed-poison-6-b89fcc66c1",
+      "level": 6,
+      "levelLabel": "Poison VI",
+      "damageType": "magical",
+      "dps": 384,
+      "duration": 5,
+      "stacking": "up-to-4-independent-stacks",
+      "maxStacks": 4
+    },
+    {
+      "name": "Fire Aura",
+      "text": "Enemies within 6.5 tiles take 7,500 Magical damage/s.",
+      "familyId": "fire-aura",
+      "levelId": "fr002-r3-proposed-fire-aura-5-5ccc53ca31",
+      "level": 5,
+      "levelLabel": "Fire Aura V",
+      "damageType": "magical",
+      "dps": 7500,
+      "radius": 6.5
+    },
+    {
+      "name": "Lightning",
+      "text": "Hits have a 25% chance to strike up to 5 additional enemies for 7,500 Magical damage each.",
+      "familyId": "lightning",
+      "levelId": "fr002-r3-proposed-lightning-6-d79650e547",
+      "level": 6,
+      "levelLabel": "Lightning VI",
+      "chancePercent": 25,
+      "damage": 7500,
+      "damageType": "magical",
+      "mode": "forked-lightning",
+      "range": 50,
+      "targets": 5
+    },
+    {
+      "name": "Range Aura",
+      "text": "Allies within 5 tiles gain +1 attack range.",
+      "familyId": "range-aura",
+      "levelId": "fr002-r3-proposed-range-aura-1-95f977f6ee",
+      "level": 1,
+      "levelLabel": "Range Aura I",
+      "radius": 5,
+      "rangeBonus": 1
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +80% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr002-r3-proposed-attack-speed-aura-8-660713a8e8",
+      "level": 8,
+      "levelLabel": "Attack Speed Aura VIII",
+      "bonusPercent": 80,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Freeze",
+      "text": "Hits have a 10% chance to freeze enemies for 2 s.",
+      "familyId": "freeze",
+      "levelId": "fr002-r3-proposed-freeze-1-071023e781",
+      "level": 1,
+      "levelLabel": "Freeze I",
+      "bossDurationMultiplier": 0.5,
+      "chancePercent": 10,
+      "duration": 2,
+      "physicalDamageBonusPercent": 25
+    },
+    {
+      "name": "Slow",
+      "text": "Hits slow enemies by 75% for 3 s.",
+      "familyId": "slow",
+      "levelId": "fr002-r3-proposed-slow-10-d25dc8fb38",
+      "level": 10,
+      "levelLabel": "Slow X",
+      "duration": 3,
+      "ignoresSlowImmunity": false,
+      "radius": 0,
+      "slowPercent": 75,
+      "targeting": "eligible"
+    },
+    {
+      "name": "Slow Aura",
+      "text": "Enemies within 5 tiles move 75% more slowly.",
+      "familyId": "slow-aura",
+      "levelId": "fr002-r3-proposed-slow-aura-4-09554a37ec",
+      "level": 4,
+      "levelLabel": "Slow Aura IV",
+      "groundOnly": false,
+      "radius": 5,
+      "slowPercent": 75
+    },
+    {
+      "name": "Visibility",
+      "text": "Reveal hidden enemies within 6 tiles for the army.",
+      "familyId": "visibility",
+      "levelId": "fr002-r3-proposed-visibility-1-5a7a474e3c",
+      "level": 1,
+      "levelLabel": "Visibility I",
+      "radius": 6
+    },
+    {
+      "name": "Range Aura",
+      "text": "Allies within 5 tiles gain +3 attack range.",
+      "familyId": "range-aura",
+      "levelId": "fr002-r3-proposed-range-aura-2-6d34e5c91c",
+      "level": 2,
+      "levelLabel": "Range Aura II",
+      "radius": 5,
+      "rangeBonus": 3
+    },
+    {
+      "name": "True Strike Aura",
+      "text": "Allies within 5 tiles ignore 100% of enemy evasion.",
+      "familyId": "true-strike-aura",
+      "levelId": "fr002-r3-proposed-true-strike-aura-1-849e7ebbea",
+      "level": 1,
+      "levelLabel": "True Strike Aura I",
+      "evasionIgnorePercent": 100,
+      "radius": 5,
+      "scope": "allied-aura"
+    },
+    {
+      "name": "Poison",
+      "text": "Hits poison the target for 1,898.4 Magical damage/s for 5 s (stacks up to 4 times).",
+      "familyId": "poison",
+      "levelId": "fr013-proposed-poison-7-db86b247fb",
+      "level": 7,
+      "levelLabel": "Poison VII",
+      "damageType": "magical",
+      "dps": 1898.4,
+      "duration": 5,
+      "stacking": "up-to-4-independent-stacks",
+      "maxStacks": 4
+    },
+    {
+      "name": "Armor Reduction - Anti-Air",
+      "text": "Hits remove 32 armor for 4 s against flying enemies.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-6-e127ed906b",
+      "level": 6,
+      "levelLabel": "Armor Reduction VI - Anti-Air",
+      "armorReduction": 32,
+      "duration": 4,
+      "targeting": "flying-only"
+    },
+    {
+      "name": "Keep Recovery",
+      "text": "A damaging attack has a 1% chance to restore 1 keep health.",
+      "familyId": "keep-recovery",
+      "levelId": "fr002-r3-proposed-keep-recovery-1-9366679458",
+      "level": 1,
+      "levelLabel": "Keep Recovery I",
+      "chancePercent": 1,
+      "health": 1,
+      "maximum": "starting keep health"
+    },
+    {
+      "name": "Slow",
+      "text": "Hits slow flying enemies by 40% for 3 s.",
+      "familyId": "slow",
+      "levelId": "fr002-r3-proposed-slow-7-307cfaac06",
+      "level": 7,
+      "levelLabel": "Slow VII",
+      "duration": 3,
+      "ignoresSlowImmunity": false,
+      "radius": 0,
+      "slowPercent": 40,
+      "targeting": "flying-only"
+    },
+    {
+      "name": "Slow Aura",
+      "text": "Enemies within 3.5 tiles move 25% more slowly.",
+      "familyId": "slow-aura",
+      "levelId": "fr002-r3-proposed-slow-aura-1-91a45b5100",
+      "level": 1,
+      "levelLabel": "Slow Aura I",
+      "groundOnly": false,
+      "radius": 3.5,
+      "slowPercent": 25
+    },
+    {
+      "name": "Armor Reduction",
+      "text": "Hits remove 40 armor for 4 s.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-8-fd839a5554",
+      "level": 8,
+      "levelLabel": "Armor Reduction VIII",
+      "armorReduction": 40,
+      "duration": 4,
+      "targeting": "all-eligible"
+    },
+    {
+      "name": "Burn",
+      "text": "Hits burn the target for 240 Magical damage/s for 3 s (stacks up to 3 times).",
+      "familyId": "burn",
+      "levelId": "fr013-proposed-burn-5-e1529933d6",
+      "level": 5,
+      "levelLabel": "Burn V",
+      "damageType": "magical",
+      "dps": 240,
+      "duration": 3,
+      "stacking": "up-to-3-independent-stacks",
+      "maxStacks": 3
+    },
+    {
+      "name": "Splash",
+      "text": "Deal 60% damage to other enemies within 2.5 tiles.",
+      "familyId": "splash",
+      "levelId": "fr005-proposed-splash-3-3ee425c365",
+      "level": 3,
+      "levelLabel": "Splash III",
+      "damagePercent": 60,
+      "damageType": "profile",
+      "maxTargets": null,
+      "radius": 2.5
+    },
+    {
+      "name": "Anti-Regeneration",
+      "text": "Hits reduce enemy healing by 100% for 5 s.",
+      "familyId": "anti-regeneration",
+      "levelId": "fr002-r3-proposed-anti-regeneration-2-b449929c7a",
+      "level": 2,
+      "levelLabel": "Anti-Regeneration II",
+      "duration": 5,
+      "reductionPercent": 100,
+      "scope": "all-healing"
+    },
+    {
+      "name": "Armor Reduction",
+      "text": "Hits remove 64 armor for 4 s.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-9-e8e39f2c0a",
+      "level": 9,
+      "levelLabel": "Armor Reduction IX",
+      "armorReduction": 64,
+      "duration": 4,
+      "targeting": "all-eligible"
+    },
+    {
+      "name": "Armor Reduction Aura",
+      "text": "Enemies within 5.5 tiles have 45 less armor.",
+      "familyId": "armor-reduction-aura",
+      "levelId": "fr002-r3-proposed-armor-reduction-aura-3-77b82a96e9",
+      "level": 3,
+      "levelLabel": "Armor Reduction Aura III",
+      "armorReduction": 45,
+      "radius": 5.5
+    },
+    {
+      "name": "Slow",
+      "text": "Hits slow enemies by 50% for 3 s.",
+      "familyId": "slow",
+      "levelId": "fr002-r3-proposed-slow-8-68319ab9ef",
+      "level": 8,
+      "levelLabel": "Slow VIII",
+      "duration": 3,
+      "ignoresSlowImmunity": false,
+      "radius": 3,
+      "slowPercent": 50,
+      "targeting": "eligible"
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +175% attack speed (Archbishop otomad aura; stacks with one standard Attack Speed Aura).",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr013-proposed-attack-speed-aura-10-a0b6e17a99",
+      "level": 10,
+      "levelLabel": "Attack Speed Aura X",
+      "bonusPercent": 175,
+      "radius": 5,
+      "stackGroup": "otomad"
+    },
+    {
+      "name": "Damage Aura",
+      "text": "Allies within 5 tiles gain +100% damage.",
+      "familyId": "damage-aura",
+      "levelId": "fr002-r3-proposed-damage-aura-3-70d282f8aa",
+      "level": 3,
+      "levelLabel": "Damage Aura III",
+      "bonusPercent": 100,
+      "radius": 5
+    },
+    {
+      "name": "Protection Aura",
+      "text": "Allies within 5 tiles gain 100% protection from disarm and attack slowing.",
+      "familyId": "protection-aura",
+      "levelId": "fr002-r3-proposed-protection-aura-3-80f69e9cd4",
+      "level": 3,
+      "levelLabel": "Protection Aura III",
+      "protectionPercent": 100,
+      "radius": 5
+    },
+    {
+      "name": "Frost Bounce",
+      "text": "Nearby allied Magical or Holy hits within 6 tiles have a 25% chance to trigger 10 Holy bounces for 950 damage each.",
+      "familyId": "frost-bounce",
+      "levelId": "fr013-proposed-frost-bounce-1-0ad4f1cd67",
+      "level": 1,
+      "levelLabel": "Frost Bounce I",
+      "bounces": 10,
+      "chancePercent": 25,
+      "damage": 950,
+      "damageType": "holy",
+      "jumpRange": 10,
+      "trigger": "nearby-ally-magical-or-holy-primary",
+      "triggerRadius": 6
+    },
+    {
+      "name": "Slow",
+      "text": "Hits slow enemies by 30% for 3 s.",
+      "familyId": "slow",
+      "levelId": "fr002-r3-proposed-slow-5-d679097ea4",
+      "level": 5,
+      "levelLabel": "Slow V",
+      "duration": 3,
+      "ignoresSlowImmunity": false,
+      "radius": 0,
+      "slowPercent": 30,
+      "targeting": "eligible"
+    },
+    {
+      "name": "Armor Reduction",
+      "text": "Hits remove 2 armor for 4 s.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-1-682dc34c7d",
+      "level": 1,
+      "levelLabel": "Armor Reduction I",
+      "armorReduction": 2,
+      "duration": 4,
+      "targeting": "all-eligible"
+    },
+    {
+      "name": "Cancel Physical Immunity Aura",
+      "text": "Immune enemies within 4 tiles take 25% of normal Physical damage and Physical status effects.",
+      "familyId": "cancel-physical-immunity-aura",
+      "levelId": "fr013-proposed-cancel-physical-immunity-aura-1-ab58d06aaf",
+      "level": 1,
+      "levelLabel": "Cancel Physical Immunity Aura I",
+      "mode": "aura",
+      "immunity": "physical",
+      "damageMultiplier": 0.25,
+      "radius": 4,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Armor Reduction",
+      "text": "Hits remove 4 armor for 4 s.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-2-b81871b729",
+      "level": 2,
+      "levelLabel": "Armor Reduction II",
+      "armorReduction": 4,
+      "duration": 4,
+      "targeting": "all-eligible"
+    },
+    {
+      "name": "Armor Reduction",
+      "text": "Hits remove 8 armor for 4 s.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-3-e257d3517c",
+      "level": 3,
+      "levelLabel": "Armor Reduction III",
+      "armorReduction": 8,
+      "duration": 4,
+      "targeting": "all-eligible"
+    },
+    {
+      "name": "Cancel Physical Immunity Aura",
+      "text": "Immune enemies within 4.5 tiles take 35% of normal Physical damage and Physical status effects.",
+      "familyId": "cancel-physical-immunity-aura",
+      "levelId": "fr013-proposed-cancel-physical-immunity-aura-2-c3a032387c",
+      "level": 2,
+      "levelLabel": "Cancel Physical Immunity Aura II",
+      "mode": "aura",
+      "immunity": "physical",
+      "damageMultiplier": 0.35,
+      "radius": 4.5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Armor Reduction",
+      "text": "Hits remove 16 armor for 4 s.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-4-df9f7cd67e",
+      "level": 4,
+      "levelLabel": "Armor Reduction IV",
+      "armorReduction": 16,
+      "duration": 4,
+      "targeting": "all-eligible"
+    },
+    {
+      "name": "Armor Reduction",
+      "text": "Hits remove 32 armor for 4 s.",
+      "familyId": "armor-reduction",
+      "levelId": "fr002-r3-proposed-armor-reduction-6-93c2d66f86",
+      "level": 6,
+      "levelLabel": "Armor Reduction VI",
+      "armorReduction": 32,
+      "duration": 4,
+      "targeting": "all-eligible"
+    },
+    {
+      "name": "Cancel Physical Immunity Aura",
+      "text": "Immune enemies within 5 tiles take 50% of normal Physical damage and Physical status effects.",
+      "familyId": "cancel-physical-immunity-aura",
+      "levelId": "fr013-proposed-cancel-physical-immunity-aura-3-a47507802d",
+      "level": 3,
+      "levelLabel": "Cancel Physical Immunity Aura III",
+      "mode": "aura",
+      "immunity": "physical",
+      "damageMultiplier": 0.5,
+      "radius": 5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Charged Attack",
+      "text": "Every 5 attacks, deal +20% direct damage.",
+      "familyId": "charged-attack",
+      "levelId": "fr002-r3-proposed-charged-attack-1-0e0fc8964e",
+      "level": 1,
+      "levelLabel": "Charged Attack I",
+      "bonusPercent": 20,
+      "everyAttacks": 5
+    },
+    {
+      "name": "Splash",
+      "text": "Deal 25% damage to other enemies within 2 tiles.",
+      "familyId": "splash",
+      "levelId": "fr005-proposed-splash-1-27c1157e3b",
+      "level": 1,
+      "levelLabel": "Splash I",
+      "damagePercent": 25,
+      "damageType": "profile",
+      "maxTargets": null,
+      "radius": 2
+    },
+    {
+      "name": "Charged Attack",
+      "text": "Every 5 attacks, deal +35% direct damage.",
+      "familyId": "charged-attack",
+      "levelId": "fr002-r3-proposed-charged-attack-2-4e8e09d7ae",
+      "level": 2,
+      "levelLabel": "Charged Attack II",
+      "bonusPercent": 35,
+      "everyAttacks": 5
+    },
+    {
+      "name": "Charged Attack",
+      "text": "Every 5 attacks, deal +50% direct damage.",
+      "familyId": "charged-attack",
+      "levelId": "fr002-r3-proposed-charged-attack-3-dc9e147a53",
+      "level": 3,
+      "levelLabel": "Charged Attack III",
+      "bonusPercent": 50,
+      "everyAttacks": 5
+    },
+    {
+      "name": "Splash",
+      "text": "Deal 40% damage to other enemies within 2.25 tiles.",
+      "familyId": "splash",
+      "levelId": "fr005-proposed-splash-2-5e327772a3",
+      "level": 2,
+      "levelLabel": "Splash II",
+      "damagePercent": 40,
+      "damageType": "profile",
+      "maxTargets": null,
+      "radius": 2.25
+    },
+    {
+      "name": "Charged Attack",
+      "text": "Every 5 attacks, deal +75% direct damage.",
+      "familyId": "charged-attack",
+      "levelId": "fr002-r3-proposed-charged-attack-4-ecdfb9a4a1",
+      "level": 4,
+      "levelLabel": "Charged Attack IV",
+      "bonusPercent": 75,
+      "everyAttacks": 5
+    },
+    {
+      "name": "Charged Attack",
+      "text": "Every 5 attacks, deal +100% direct damage.",
+      "familyId": "charged-attack",
+      "levelId": "fr002-r3-proposed-charged-attack-5-2d7f941808",
+      "level": 5,
+      "levelLabel": "Charged Attack V",
+      "bonusPercent": 100,
+      "everyAttacks": 5
+    },
+    {
+      "name": "Burn",
+      "text": "Hits burn the target for 4 Magical damage/s for 3 s (stacks up to 3 times).",
+      "familyId": "burn",
+      "levelId": "fr013-proposed-burn-1-498d60071f",
+      "level": 1,
+      "levelLabel": "Burn I",
+      "damageType": "magical",
+      "dps": 4,
+      "duration": 3,
+      "stacking": "up-to-3-independent-stacks",
+      "maxStacks": 3
+    },
+    {
+      "name": "Burn",
+      "text": "Hits burn the target for 8 Magical damage/s for 3 s (stacks up to 3 times).",
+      "familyId": "burn",
+      "levelId": "fr013-proposed-burn-2-a069ea39b3",
+      "level": 2,
+      "levelLabel": "Burn II",
+      "damageType": "magical",
+      "dps": 8,
+      "duration": 3,
+      "stacking": "up-to-3-independent-stacks",
+      "maxStacks": 3
+    },
+    {
+      "name": "Burn",
+      "text": "Hits burn the target for 32 Magical damage/s for 3 s (stacks up to 3 times).",
+      "familyId": "burn",
+      "levelId": "fr013-proposed-burn-3-5788ea9616",
+      "level": 3,
+      "levelLabel": "Burn III",
+      "damageType": "magical",
+      "dps": 32,
+      "duration": 3,
+      "stacking": "up-to-3-independent-stacks",
+      "maxStacks": 3
+    },
+    {
+      "name": "Burn",
+      "text": "Hits burn the target for 64 Magical damage/s for 3 s (stacks up to 3 times).",
+      "familyId": "burn",
+      "levelId": "fr013-proposed-burn-4-de0d2ac381",
+      "level": 4,
+      "levelLabel": "Burn IV",
+      "damageType": "magical",
+      "dps": 64,
+      "duration": 3,
+      "stacking": "up-to-3-independent-stacks",
+      "maxStacks": 3
+    },
+    {
+      "name": "Burn",
+      "text": "Hits burn the target for 600 Magical damage/s for 3 s (stacks up to 3 times).",
+      "familyId": "burn",
+      "levelId": "fr013-proposed-burn-6-f49cd8f1e6",
+      "level": 6,
+      "levelLabel": "Burn VI",
+      "damageType": "magical",
+      "dps": 600,
+      "duration": 3,
+      "stacking": "up-to-3-independent-stacks",
+      "maxStacks": 3
+    },
+    {
+      "name": "Heat",
+      "text": "Every 4 s, deal 10 Physical damage to ground and flying enemies within 1.5 tiles of the target.",
+      "familyId": "heat",
+      "levelId": "fr013-proposed-heat-1-446c078793",
+      "level": 1,
+      "levelLabel": "Heat I",
+      "cooldown": 4,
+      "damage": 10,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 1.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Heat",
+      "text": "Every 4 s, deal 30 Physical damage to ground and flying enemies within 1.5 tiles of the target.",
+      "familyId": "heat",
+      "levelId": "fr013-proposed-heat-2-5c72388768",
+      "level": 2,
+      "levelLabel": "Heat II",
+      "cooldown": 4,
+      "damage": 30,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 1.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Heat",
+      "text": "Every 4 s, deal 90 Physical damage to ground and flying enemies within 1.5 tiles of the target.",
+      "familyId": "heat",
+      "levelId": "fr013-proposed-heat-3-22378ace8f",
+      "level": 3,
+      "levelLabel": "Heat III",
+      "cooldown": 4,
+      "damage": 90,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 1.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Heat",
+      "text": "Every 4 s, deal 200 Physical damage to ground and flying enemies within 1.5 tiles of the target.",
+      "familyId": "heat",
+      "levelId": "fr013-proposed-heat-4-95aed71a34",
+      "level": 4,
+      "levelLabel": "Heat IV",
+      "cooldown": 4,
+      "damage": 200,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 1.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Heat",
+      "text": "Every 4 s, deal 560 Physical damage to ground and flying enemies within 1.5 tiles of the target.",
+      "familyId": "heat",
+      "levelId": "fr013-proposed-heat-5-16e731408f",
+      "level": 5,
+      "levelLabel": "Heat V",
+      "cooldown": 4,
+      "damage": 560,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 1.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Berserker",
+      "text": "Every 10 s, gain +30% damage and +50% attack speed for 3 s.",
+      "familyId": "berserker",
+      "levelId": "fr002-r3-proposed-berserker-2-b8ca12dfa4",
+      "level": 2,
+      "levelLabel": "Berserker II",
+      "attackSpeedBonusPercent": 50,
+      "cooldown": 10,
+      "damageBonusPercent": 30,
+      "disarmDreadReductionPercent": 45,
+      "duration": 3,
+      "rangeReductionPercent": 20
+    },
+    {
+      "name": "Physical Cleave",
+      "text": "Hits deal 50% Physical damage to other enemies within 4 tiles.",
+      "familyId": "cleave-physical",
+      "levelId": "fr002-r3-proposed-cleave-physical-2-7b62c8e1cb",
+      "level": 2,
+      "levelLabel": "Physical Cleave II",
+      "damagePercent": 50,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 4,
+      "secondaryCanCrit": true
+    },
+    {
+      "name": "Slow",
+      "text": "Hits slow enemies by 36% for 3 s.",
+      "familyId": "slow",
+      "levelId": "fr002-r3-proposed-slow-6-8469cace00",
+      "level": 6,
+      "levelLabel": "Slow VI",
+      "duration": 3,
+      "ignoresSlowImmunity": false,
+      "radius": 0,
+      "slowPercent": 36,
+      "targeting": "eligible"
+    },
+    {
+      "name": "Berserker",
+      "text": "Every 10 s, gain +40% damage and +70% attack speed for 3 s.",
+      "familyId": "berserker",
+      "levelId": "fr002-r3-proposed-berserker-3-e5a6c376b4",
+      "level": 3,
+      "levelLabel": "Berserker III",
+      "attackSpeedBonusPercent": 70,
+      "cooldown": 10,
+      "damageBonusPercent": 40,
+      "disarmDreadReductionPercent": 50,
+      "duration": 3,
+      "rangeReductionPercent": 20
+    },
+    {
+      "name": "Physical Cleave",
+      "text": "Hits deal 65% Physical damage to other enemies within 2.25 tiles.",
+      "familyId": "cleave-physical",
+      "levelId": "fr002-r3-proposed-cleave-physical-3-b880ab8c59",
+      "level": 3,
+      "levelLabel": "Physical Cleave III",
+      "damagePercent": 65,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 2.25,
+      "secondaryCanCrit": false
+    },
+    {
+      "name": "Protection Aura",
+      "text": "Allies within 4 tiles gain 50% protection from disarm and attack slowing.",
+      "familyId": "protection-aura",
+      "levelId": "fr002-r3-proposed-protection-aura-2-3b60529f5c",
+      "level": 2,
+      "levelLabel": "Protection Aura II",
+      "protectionPercent": 50,
+      "radius": 4
+    },
+    {
+      "name": "Berserker",
+      "text": "Every 10 s, gain +60% damage and +100% attack speed for 3 s.",
+      "familyId": "berserker",
+      "levelId": "fr002-r3-proposed-berserker-4-13fea24f50",
+      "level": 4,
+      "levelLabel": "Berserker IV",
+      "attackSpeedBonusPercent": 100,
+      "cooldown": 10,
+      "damageBonusPercent": 60,
+      "disarmDreadReductionPercent": 60,
+      "duration": 3,
+      "rangeReductionPercent": 20
+    },
+    {
+      "name": "Physical Cleave",
+      "text": "Hits deal 80% Physical damage to other enemies within 2.75 tiles.",
+      "familyId": "cleave-physical",
+      "levelId": "fr002-r3-proposed-cleave-physical-4-c9cccea6a5",
+      "level": 4,
+      "levelLabel": "Physical Cleave IV",
+      "damagePercent": 80,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 2.75,
+      "secondaryCanCrit": false
+    },
+    {
+      "name": "Armor Penetration",
+      "text": "Direct damage ignores 25% of enemy armor.",
+      "familyId": "armor-penetration",
+      "levelId": "fr002-r3-proposed-armor-penetration-3-50982a9d21",
+      "level": 3,
+      "levelLabel": "Armor Penetration III",
+      "armorIgnorePercent": 25
+    },
+    {
+      "name": "Bonded Formation",
+      "text": "Gain +25% direct primary damage when placed adjacent (including diagonals) to any eligible Dwarf formation champion.",
+      "familyId": "bonded-formation",
+      "levelId": "fr013-proposed-bonded-formation-1-b24493c55f",
+      "level": 1,
+      "levelLabel": "Bonded Formation I",
+      "bonusPercent": 25,
+      "cardinalAdjacencyOnly": false,
+      "eightDirectionalAdjacency": true,
+      "partnerIds": [
+        "dw_boaravatar",
+        "dw_breachorgan",
+        "dw_deepdelve",
+        "dw_ironclad",
+        "dw_ironstorm",
+        "dw_nullifier",
+        "dw_salvomarshal",
+        "dw_steamrail",
+        "dw_tunnelsapper",
+        "dw_warcaller",
+        "dw_worldanvil"
+      ],
+      "primaryOnly": true
+    },
+    {
+      "name": "Critical Strike",
+      "text": "Attacks have a 10% chance to deal ×5 damage.",
+      "familyId": "critical-strike",
+      "levelId": "fr002-r3-proposed-critical-strike-1-6d1067f1fd",
+      "level": 1,
+      "levelLabel": "Critical Strike I",
+      "chancePercent": 10,
+      "multiplier": 5
+    },
+    {
+      "name": "Execution",
+      "text": "Every 15 s, execute one normal enemy or deal ×10 damage to a boss.",
+      "familyId": "execution",
+      "levelId": "fr002-r3-proposed-execution-1-9d669752a7",
+      "level": 1,
+      "levelLabel": "Execution I",
+      "bossCriticalMultiplier": 10,
+      "cooldown": 15,
+      "instantKillNormal": true,
+      "targets": 1
+    },
+    {
+      "name": "Ricochet",
+      "text": "Hits have a 40% chance to bounce to 3 additional enemies, retaining 70% damage with each bounce.",
+      "familyId": "ricochet",
+      "levelId": "fr002-r3-proposed-ricochet-3-85a00d8743",
+      "level": 3,
+      "levelLabel": "Ricochet III",
+      "canApplyOnHit": true,
+      "canCrit": true,
+      "canTriggerAbilities": true,
+      "carriesSplash": false,
+      "chancePercent": 40,
+      "continuousAggregationSeconds": 1,
+      "criticalRule": "one fresh ordinary critical roll per bounce, using the owner critical ability and a pre-critical bounce basis",
+      "damageBasis": "triggering packet before target defenses, critical multiplier and Execution replacement",
+      "damageReductionPercent": 30,
+      "damageType": "triggering hit",
+      "descendantRicochetEligible": false,
+      "excludeOriginTarget": true,
+      "jumpRange": null,
+      "lineageRule": "a proc child cannot retrigger an ancestor ability in the same originating hit lineage",
+      "maxBounces": 3,
+      "noRepeatTargets": true,
+      "onHitRule": "ordinary on-hit statuses and procs are allowed; attack-release and timed abilities retain their own trigger",
+      "preventAncestorAbilityRetrigger": true,
+      "recursive": false,
+      "selectionOrder": "nearest eligible enemy, then stable enemy identity",
+      "selectionScope": "all visible eligible enemies on the battlefield",
+      "trigger": "any owned damaging hit",
+      "triggerScope": [
+        "primary",
+        "secondary",
+        "damage-over-time",
+        "aura",
+        "continuous"
+      ],
+      "unlimitedBounceDistance": true
+    },
+    {
+      "name": "True Strike",
+      "text": "Attacks ignore 100% of enemy evasion.",
+      "familyId": "true-strike",
+      "levelId": "fr002-r3-proposed-true-strike-4-3e48dd59a1",
+      "level": 4,
+      "levelLabel": "True Strike IV",
+      "evasionIgnorePercent": 100,
+      "scope": "self"
+    },
+    {
+      "name": "Armor Penetration",
+      "text": "Direct damage ignores 20% of enemy armor.",
+      "familyId": "armor-penetration",
+      "levelId": "fr002-r3-proposed-armor-penetration-2-cbf6a3d1cf",
+      "level": 2,
+      "levelLabel": "Armor Penetration II",
+      "armorIgnorePercent": 20
+    },
+    {
+      "name": "Splash",
+      "text": "Deal 100% damage to other enemies within 3 tiles.",
+      "familyId": "splash",
+      "levelId": "fr005-proposed-splash-5-3d2dd5ffa5",
+      "level": 5,
+      "levelLabel": "Splash V",
+      "damagePercent": 100,
+      "damageType": "profile",
+      "maxTargets": null,
+      "radius": 3
+    },
+    {
+      "name": "True Strike",
+      "text": "Attacks ignore 60% of enemy evasion.",
+      "familyId": "true-strike",
+      "levelId": "fr002-r3-proposed-true-strike-3-c5338ccada",
+      "level": 3,
+      "levelLabel": "True Strike III",
+      "evasionIgnorePercent": 60,
+      "scope": "self"
+    },
+    {
+      "name": "Critical Strike",
+      "text": "Attacks have a 20% chance to deal ×5 damage.",
+      "familyId": "critical-strike",
+      "levelId": "fr002-r3-proposed-critical-strike-3-c4c11eaa5f",
+      "level": 3,
+      "levelLabel": "Critical Strike III",
+      "chancePercent": 20,
+      "multiplier": 5
+    },
+    {
+      "name": "Ricochet",
+      "text": "Hits have a 50% chance to bounce to 4 additional enemies, retaining 80% damage with each bounce.",
+      "familyId": "ricochet",
+      "levelId": "fr002-r3-proposed-ricochet-4-8ccf3deba1",
+      "level": 4,
+      "levelLabel": "Ricochet IV",
+      "canApplyOnHit": true,
+      "canCrit": true,
+      "canTriggerAbilities": true,
+      "carriesSplash": false,
+      "chancePercent": 50,
+      "continuousAggregationSeconds": 1,
+      "criticalRule": "one fresh ordinary critical roll per bounce, using the owner critical ability and a pre-critical bounce basis",
+      "damageBasis": "triggering packet before target defenses, critical multiplier and Execution replacement",
+      "damageReductionPercent": 20,
+      "damageType": "triggering hit",
+      "descendantRicochetEligible": false,
+      "excludeOriginTarget": true,
+      "jumpRange": null,
+      "lineageRule": "a proc child cannot retrigger an ancestor ability in the same originating hit lineage",
+      "maxBounces": 4,
+      "noRepeatTargets": true,
+      "onHitRule": "ordinary on-hit statuses and procs are allowed; attack-release and timed abilities retain their own trigger",
+      "preventAncestorAbilityRetrigger": true,
+      "recursive": false,
+      "selectionOrder": "nearest eligible enemy, then stable enemy identity",
+      "selectionScope": "all visible eligible enemies on the battlefield",
+      "trigger": "any owned damaging hit",
+      "triggerScope": [
+        "primary",
+        "secondary",
+        "damage-over-time",
+        "aura",
+        "continuous"
+      ],
+      "unlimitedBounceDistance": true
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +70% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr002-r3-proposed-attack-speed-aura-7-50aeea66e2",
+      "level": 7,
+      "levelLabel": "Attack Speed Aura VII",
+      "bonusPercent": 70,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Damage Aura",
+      "text": "Allies within 5 tiles gain +50% damage.",
+      "familyId": "damage-aura",
+      "levelId": "fr002-r3-proposed-damage-aura-2-8b662cb8e1",
+      "level": 2,
+      "levelLabel": "Damage Aura II",
+      "bonusPercent": 50,
+      "radius": 5
+    },
+    {
+      "name": "Armor Reduction Aura",
+      "text": "Enemies within 4 tiles have 20 less armor.",
+      "familyId": "armor-reduction-aura",
+      "levelId": "fr002-r3-proposed-armor-reduction-aura-1-216257324a",
+      "level": 1,
+      "levelLabel": "Armor Reduction Aura I",
+      "armorReduction": 20,
+      "radius": 4
+    },
+    {
+      "name": "Armor Reduction Aura",
+      "text": "Enemies within 4.5 tiles have 35 less armor.",
+      "familyId": "armor-reduction-aura",
+      "levelId": "fr002-r3-proposed-armor-reduction-aura-2-4301ba9ca3",
+      "level": 2,
+      "levelLabel": "Armor Reduction Aura II",
+      "armorReduction": 35,
+      "radius": 4.5
+    },
+    {
+      "name": "Splash",
+      "text": "Deal 80% damage to other enemies within 2.75 tiles.",
+      "familyId": "splash",
+      "levelId": "fr005-proposed-splash-4-bc43ecb3c4",
+      "level": 4,
+      "levelLabel": "Splash IV",
+      "damagePercent": 80,
+      "damageType": "profile",
+      "maxTargets": null,
+      "radius": 2.75
+    },
+    {
+      "name": "Fire Aura",
+      "text": "Enemies within 2.5 tiles take 60 Magical damage/s.",
+      "familyId": "fire-aura",
+      "levelId": "fr002-r3-proposed-fire-aura-1-28004ce250",
+      "level": 1,
+      "levelLabel": "Fire Aura I",
+      "damageType": "magical",
+      "dps": 60,
+      "radius": 2.5
+    },
+    {
+      "name": "Fire Aura",
+      "text": "Enemies within 3 tiles take 100 Magical damage/s.",
+      "familyId": "fire-aura",
+      "levelId": "fr013-proposed-fire-aura-2-7edbafcebe",
+      "level": 2,
+      "levelLabel": "Fire Aura II",
+      "damageType": "magical",
+      "dps": 100,
+      "radius": 3
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +20% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr002-r3-proposed-attack-speed-aura-1-282ad4a73a",
+      "level": 1,
+      "levelLabel": "Attack Speed Aura I",
+      "bonusPercent": 20,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Multishot",
+      "text": "Each attack hits up to 3 different enemies.",
+      "familyId": "multishot",
+      "levelId": "fr002-r3-proposed-multishot-2-2c10d211bc",
+      "level": 2,
+      "levelLabel": "Multishot II",
+      "distinct": true,
+      "targets": 3
+    },
+    {
+      "name": "Ricochet",
+      "text": "Hits have a 20% chance to bounce to 1 additional enemy, retaining 50% damage with each bounce.",
+      "familyId": "ricochet",
+      "levelId": "fr002-r3-proposed-ricochet-1-55768b94a9",
+      "level": 1,
+      "levelLabel": "Ricochet I",
+      "canApplyOnHit": true,
+      "canCrit": true,
+      "canTriggerAbilities": true,
+      "carriesSplash": false,
+      "chancePercent": 20,
+      "continuousAggregationSeconds": 1,
+      "criticalRule": "one fresh ordinary critical roll per bounce, using the owner critical ability and a pre-critical bounce basis",
+      "damageBasis": "triggering packet before target defenses, critical multiplier and Execution replacement",
+      "damageReductionPercent": 50,
+      "damageType": "triggering hit",
+      "descendantRicochetEligible": false,
+      "excludeOriginTarget": true,
+      "jumpRange": null,
+      "lineageRule": "a proc child cannot retrigger an ancestor ability in the same originating hit lineage",
+      "maxBounces": 1,
+      "noRepeatTargets": true,
+      "onHitRule": "ordinary on-hit statuses and procs are allowed; attack-release and timed abilities retain their own trigger",
+      "preventAncestorAbilityRetrigger": true,
+      "recursive": false,
+      "selectionOrder": "nearest eligible enemy, then stable enemy identity",
+      "selectionScope": "all visible eligible enemies on the battlefield",
+      "trigger": "any owned damaging hit",
+      "triggerScope": [
+        "primary",
+        "secondary",
+        "damage-over-time",
+        "aura",
+        "continuous"
+      ],
+      "unlimitedBounceDistance": true
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +30% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr002-r3-proposed-attack-speed-aura-3-33ec6477f4",
+      "level": 3,
+      "levelLabel": "Attack Speed Aura III",
+      "bonusPercent": 30,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Multishot",
+      "text": "Each attack hits up to 5 different enemies.",
+      "familyId": "multishot",
+      "levelId": "fr002-r3-proposed-multishot-3-9eda165649",
+      "level": 3,
+      "levelLabel": "Multishot III",
+      "distinct": true,
+      "targets": 5
+    },
+    {
+      "name": "Ricochet",
+      "text": "Hits have a 30% chance to bounce to 2 additional enemies, retaining 60% damage with each bounce.",
+      "familyId": "ricochet",
+      "levelId": "fr002-r3-proposed-ricochet-2-53acda626d",
+      "level": 2,
+      "levelLabel": "Ricochet II",
+      "canApplyOnHit": true,
+      "canCrit": true,
+      "canTriggerAbilities": true,
+      "carriesSplash": false,
+      "chancePercent": 30,
+      "continuousAggregationSeconds": 1,
+      "criticalRule": "one fresh ordinary critical roll per bounce, using the owner critical ability and a pre-critical bounce basis",
+      "damageBasis": "triggering packet before target defenses, critical multiplier and Execution replacement",
+      "damageReductionPercent": 40,
+      "damageType": "triggering hit",
+      "descendantRicochetEligible": false,
+      "excludeOriginTarget": true,
+      "jumpRange": null,
+      "lineageRule": "a proc child cannot retrigger an ancestor ability in the same originating hit lineage",
+      "maxBounces": 2,
+      "noRepeatTargets": true,
+      "onHitRule": "ordinary on-hit statuses and procs are allowed; attack-release and timed abilities retain their own trigger",
+      "preventAncestorAbilityRetrigger": true,
+      "recursive": false,
+      "selectionOrder": "nearest eligible enemy, then stable enemy identity",
+      "selectionScope": "all visible eligible enemies on the battlefield",
+      "trigger": "any owned damaging hit",
+      "triggerScope": [
+        "primary",
+        "secondary",
+        "damage-over-time",
+        "aura",
+        "continuous"
+      ],
+      "unlimitedBounceDistance": true
+    },
+    {
+      "name": "Stun",
+      "text": "Hits have a 20% chance to stun for 2 s.",
+      "familyId": "stun",
+      "levelId": "fr002-r3-proposed-stun-1-256f970c35",
+      "level": 1,
+      "levelLabel": "Stun I",
+      "chancePercent": 20,
+      "duration": 2
+    },
+    {
+      "name": "Multishot",
+      "text": "Each attack hits up to 10 different enemies.",
+      "familyId": "multishot",
+      "levelId": "fr002-r3-proposed-multishot-4-b277ab3c0b",
+      "level": 4,
+      "levelLabel": "Multishot IV",
+      "distinct": true,
+      "targets": 10
+    },
+    {
+      "name": "Cancel Physical Immunity Aura",
+      "text": "Immune enemies within 5.5 tiles take 65% of normal Physical damage and Physical status effects (including Freeze, Stun and Root).",
+      "familyId": "cancel-physical-immunity-aura",
+      "levelId": "fr013-proposed-cancel-physical-immunity-aura-4-4e50a46565",
+      "level": 4,
+      "levelLabel": "Cancel Physical Immunity Aura IV",
+      "mode": "aura",
+      "immunity": "physical",
+      "damageMultiplier": 0.65,
+      "radius": 5.5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Cancel Physical Immunity Aura",
+      "text": "Immune enemies within 6 tiles take 80% of normal Physical damage and Physical status effects (including Freeze, Stun and Root).",
+      "familyId": "cancel-physical-immunity-aura",
+      "levelId": "fr013-proposed-cancel-physical-immunity-aura-5-84c830959d",
+      "level": 5,
+      "levelLabel": "Cancel Physical Immunity Aura V",
+      "mode": "aura",
+      "immunity": "physical",
+      "damageMultiplier": 0.8,
+      "radius": 6,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Slow Aura",
+      "text": "Enemies within 4 tiles move 40% more slowly.",
+      "familyId": "slow-aura",
+      "levelId": "fr002-r3-proposed-slow-aura-3-b70380d29e",
+      "level": 3,
+      "levelLabel": "Slow Aura III",
+      "groundOnly": false,
+      "radius": 4,
+      "slowPercent": 40
+    },
+    {
+      "name": "Cancel Physical Immunity Aura",
+      "text": "Immune enemies within 6.5 tiles take 100% of normal Physical damage and Physical status effects (including Freeze, Stun and Root).",
+      "familyId": "cancel-physical-immunity-aura",
+      "levelId": "fr013-proposed-cancel-physical-immunity-aura-6-a7fc7bad99",
+      "level": 6,
+      "levelLabel": "Cancel Physical Immunity Aura VI",
+      "mode": "aura",
+      "immunity": "physical",
+      "damageMultiplier": 1,
+      "radius": 6.5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Sky Hunt",
+      "text": "Physical attacks deal +75% damage to flying enemies. Flying enemies within 5 tiles are slowed by 75%.",
+      "familyId": "sky-hunt",
+      "levelId": "fr005-proposed-sky-hunt-3-e7bb6f5ba1",
+      "level": 3,
+      "levelLabel": "Sky Hunt III",
+      "bonusPercent": 75,
+      "damageType": "physical",
+      "targeting": "flying",
+      "slowPercent": 75,
+      "slowAuraRadius": 5,
+      "slowTargeting": "flying",
+      "slowTrigger": "continuous aura",
+      "slowStacking": "strongest movement slow only",
+      "ignoresSlowImmunity": false
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 2,250 Physical damage/s to ground and flying enemies in a 60° cone reaching 4.5 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-2-56e607495c",
+      "level": 2,
+      "levelLabel": "Flame Cone II",
+      "coneDegrees": 60,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 2250,
+      "maxTargets": null,
+      "range": 4.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 2,700 Physical damage/s to ground and flying enemies in a 75° cone reaching 5.25 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-3-4b26345e64",
+      "level": 3,
+      "levelLabel": "Flame Cone III",
+      "coneDegrees": 75,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 2700,
+      "maxTargets": null,
+      "range": 5.25,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 3,105 Physical damage/s to ground and flying enemies in a 75° cone reaching 4 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-4-20d1d73af0",
+      "level": 4,
+      "levelLabel": "Flame Cone IV",
+      "coneDegrees": 75,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 3105,
+      "maxTargets": null,
+      "range": 4,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Heat",
+      "text": "Every 4 s, deal 1,400 Physical damage to ground and flying enemies within 1.5 tiles of the target.",
+      "familyId": "heat",
+      "levelId": "fr013-proposed-heat-6-42cbc19810",
+      "level": 6,
+      "levelLabel": "Heat VI",
+      "cooldown": 4,
+      "damage": 1400,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 1.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 13,500 Physical damage/s to ground and flying enemies in a 90° cone reaching 6 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-5-d90c892685",
+      "level": 5,
+      "levelLabel": "Flame Cone V",
+      "coneDegrees": 90,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 13500,
+      "maxTargets": null,
+      "range": 6,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Physical Cleave",
+      "text": "Hits deal 50% Physical damage to other enemies within 2.25 tiles.",
+      "familyId": "cleave-physical",
+      "levelId": "fr013-proposed-cleave-physical-2-6e46b4834d",
+      "level": 2,
+      "levelLabel": "Physical Cleave II",
+      "damagePercent": 50,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 2.25,
+      "secondaryCanCrit": false
+    },
+    {
+      "name": "Physical Cleave",
+      "text": "Hits deal 65% Physical damage to other enemies within 3 tiles.",
+      "familyId": "cleave-physical",
+      "levelId": "fr013-proposed-cleave-physical-3-cc16b2a93c",
+      "level": 3,
+      "levelLabel": "Physical Cleave III",
+      "damagePercent": 65,
+      "damageType": "physical",
+      "maxTargets": null,
+      "radius": 3,
+      "secondaryCanCrit": false
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +15% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr013-proposed-attack-speed-aura-1-1ccce5d745",
+      "level": 1,
+      "levelLabel": "Attack Speed Aura I",
+      "bonusPercent": 15,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Cancel Magic Immunity Aura",
+      "text": "Immune enemies within 4 tiles take 25% of normal Magical damage and Magical status effects.",
+      "familyId": "cancel-magic-immunity-aura",
+      "levelId": "fr013-proposed-cancel-magic-immunity-aura-1-b8be706635",
+      "level": 1,
+      "levelLabel": "Cancel Magic Immunity Aura I",
+      "mode": "aura",
+      "immunity": "magical",
+      "damageMultiplier": 0.25,
+      "radius": 4,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +25% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr013-proposed-attack-speed-aura-2-067fe949cc",
+      "level": 2,
+      "levelLabel": "Attack Speed Aura II",
+      "bonusPercent": 25,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Cancel Magic Immunity Aura",
+      "text": "Immune enemies within 4.5 tiles take 35% of normal Magical damage and Magical status effects.",
+      "familyId": "cancel-magic-immunity-aura",
+      "levelId": "fr013-proposed-cancel-magic-immunity-aura-2-dd254fd65a",
+      "level": 2,
+      "levelLabel": "Cancel Magic Immunity Aura II",
+      "mode": "aura",
+      "immunity": "magical",
+      "damageMultiplier": 0.35,
+      "radius": 4.5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +40% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr002-r3-proposed-attack-speed-aura-4-0b14cf1ff1",
+      "level": 4,
+      "levelLabel": "Attack Speed Aura IV",
+      "bonusPercent": 40,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Cancel Magic Immunity Aura",
+      "text": "Immune enemies within 5 tiles take 50% of normal Magical damage and Magical status effects.",
+      "familyId": "cancel-magic-immunity-aura",
+      "levelId": "fr013-proposed-cancel-magic-immunity-aura-3-8d59b83a29",
+      "level": 3,
+      "levelLabel": "Cancel Magic Immunity Aura III",
+      "mode": "aura",
+      "immunity": "magical",
+      "damageMultiplier": 0.5,
+      "radius": 5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +50% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr002-r3-proposed-attack-speed-aura-5-0f94184fca",
+      "level": 5,
+      "levelLabel": "Attack Speed Aura V",
+      "bonusPercent": 50,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Magical Cleave",
+      "text": "Hits deal 80% Magical damage to other enemies within 5.5 tiles.",
+      "familyId": "cleave-magical",
+      "levelId": "fr013-proposed-cleave-magical-6-e7a65b221f",
+      "level": 6,
+      "levelLabel": "Magical Cleave VI",
+      "damagePercent": 80,
+      "damageType": "magical",
+      "maxTargets": null,
+      "radius": 5.5,
+      "secondaryCanCrit": false
+    },
+    {
+      "name": "Spark",
+      "text": "Every 4 s, strike up to 2 enemies in range for 12 Magical damage each.",
+      "familyId": "spark",
+      "levelId": "fr013-proposed-spark-1-18424003ae",
+      "level": 1,
+      "levelLabel": "Spark I",
+      "cooldown": 4,
+      "damage": 12,
+      "damageType": "magical",
+      "targets": 2
+    },
+    {
+      "name": "Spark",
+      "text": "Every 4 s, strike up to 2 enemies in range for 24 Magical damage each.",
+      "familyId": "spark",
+      "levelId": "fr013-proposed-spark-2-01ee222eea",
+      "level": 2,
+      "levelLabel": "Spark II",
+      "cooldown": 4,
+      "damage": 24,
+      "damageType": "magical",
+      "targets": 2
+    },
+    {
+      "name": "Spark",
+      "text": "Every 4 s, strike up to 2 enemies in range for 48 Magical damage each.",
+      "familyId": "spark",
+      "levelId": "fr013-proposed-spark-3-4a371ea8da",
+      "level": 3,
+      "levelLabel": "Spark III",
+      "cooldown": 4,
+      "damage": 48,
+      "damageType": "magical",
+      "targets": 2
+    },
+    {
+      "name": "Spark",
+      "text": "Every 4 s, strike up to 2 enemies in range for 96 Magical damage each.",
+      "familyId": "spark",
+      "levelId": "fr013-proposed-spark-4-96c82f1d0c",
+      "level": 4,
+      "levelLabel": "Spark IV",
+      "cooldown": 4,
+      "damage": 96,
+      "damageType": "magical",
+      "targets": 2
+    },
+    {
+      "name": "Spark",
+      "text": "Every 4 s, strike up to 2 enemies in range for 192 Magical damage each.",
+      "familyId": "spark",
+      "levelId": "fr013-proposed-spark-5-a144b5d4d7",
+      "level": 5,
+      "levelLabel": "Spark V",
+      "cooldown": 4,
+      "damage": 192,
+      "damageType": "magical",
+      "targets": 2
+    },
+    {
+      "name": "Spark",
+      "text": "Every 4 s, strike up to 2 enemies in range for 600 Magical damage each.",
+      "familyId": "spark",
+      "levelId": "fr013-proposed-spark-6-4a65833dc2",
+      "level": 6,
+      "levelLabel": "Spark VI",
+      "cooldown": 4,
+      "damage": 600,
+      "damageType": "magical",
+      "targets": 2
+    },
+    {
+      "name": "Root",
+      "text": "Every 3 s, root up to 1 enemies for 1 s.",
+      "familyId": "root",
+      "levelId": "fr002-r3-proposed-root-1-af760fcea7",
+      "level": 1,
+      "levelLabel": "Root I",
+      "cooldown": 3,
+      "duration": 1,
+      "targets": 1
+    },
+    {
+      "name": "Lone Vigil",
+      "text": "Gain +20% direct damage while no ally stands beside this defender.",
+      "familyId": "lone-vigil",
+      "levelId": "fr002-r3-proposed-lone-vigil-1-f04c720c06",
+      "level": 1,
+      "levelLabel": "Lone Vigil I",
+      "bonusPercent": 20,
+      "cardinalEmpty": true,
+      "primaryOnly": true
+    },
+    {
+      "name": "Lightning",
+      "text": "Hits have a 20% chance to strike up to 4 additional enemies for 7,500 Magical or Holy damage each.",
+      "familyId": "lightning",
+      "levelId": "fr002-r3-proposed-lightning-6-052dd86f4e",
+      "level": 6,
+      "levelLabel": "Lightning VI",
+      "chancePercent": 20,
+      "damage": 7500,
+      "damageType": "magical-or-holy",
+      "distinct": true,
+      "linkRange": 4,
+      "mode": "sequential-chain",
+      "targets": 4
+    },
+    {
+      "name": "Spark",
+      "text": "Every 4 s, strike up to 2 enemies in range for 4,000 Magical damage each.",
+      "familyId": "spark",
+      "levelId": "fr013-proposed-spark-7-1c39176d0d",
+      "level": 7,
+      "levelLabel": "Spark VII",
+      "cooldown": 4,
+      "damage": 4000,
+      "damageType": "magical",
+      "targets": 2
+    },
+    {
+      "name": "Anti-Regeneration",
+      "text": "Hits reduce enemy healing by 50% for 3 s.",
+      "familyId": "anti-regeneration",
+      "levelId": "fr002-r3-proposed-anti-regeneration-1-e19911dc6b",
+      "level": 1,
+      "levelLabel": "Anti-Regeneration I",
+      "duration": 3,
+      "reductionPercent": 50
+    },
+    {
+      "name": "Cancel Magic Immunity Aura",
+      "text": "Immune enemies within 5.5 tiles take 65% of normal Magical damage and Magical status effects (hard control enabled at 65%+).",
+      "familyId": "cancel-magic-immunity-aura",
+      "levelId": "fr013-proposed-cancel-magic-immunity-aura-4-c9e2f1068a",
+      "level": 4,
+      "levelLabel": "Cancel Magic Immunity Aura IV",
+      "mode": "aura",
+      "immunity": "magical",
+      "damageMultiplier": 0.65,
+      "radius": 5.5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Attack Speed Aura",
+      "text": "Allies within 5 tiles gain +60% attack speed.",
+      "familyId": "attack-speed-aura",
+      "levelId": "fr002-r3-proposed-attack-speed-aura-6-c8aebc8eea",
+      "level": 6,
+      "levelLabel": "Attack Speed Aura VI",
+      "bonusPercent": 60,
+      "radius": 5,
+      "stackGroup": "standard"
+    },
+    {
+      "name": "Cancel Magic Immunity Aura",
+      "text": "Immune enemies within 6 tiles take 80% of normal Magical damage and Magical status effects (hard control enabled at 65%+).",
+      "familyId": "cancel-magic-immunity-aura",
+      "levelId": "fr013-proposed-cancel-magic-immunity-aura-5-a7f9f92466",
+      "level": 5,
+      "levelLabel": "Cancel Magic Immunity Aura V",
+      "mode": "aura",
+      "immunity": "magical",
+      "damageMultiplier": 0.8,
+      "radius": 6,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Cancel Magic Immunity Aura",
+      "text": "Immune enemies within 6.5 tiles take 100% of normal Magical damage and Magical status effects (hard control enabled at 65%+).",
+      "familyId": "cancel-magic-immunity-aura",
+      "levelId": "fr013-proposed-cancel-magic-immunity-aura-6-c728259f1c",
+      "level": 6,
+      "levelLabel": "Cancel Magic Immunity Aura VI",
+      "mode": "aura",
+      "immunity": "magical",
+      "damageMultiplier": 1,
+      "radius": 6.5,
+      "stacking": "strongest-per-damage-type",
+      "groundOnly": false,
+      "statusTransmission": true,
+      "hardControlThreshold": 0.65
+    },
+    {
+      "name": "Moon Strike",
+      "text": "A direct attack has a 20% chance to add 75% Holy damage to its main target.",
+      "familyId": "moon-strike",
+      "levelId": "fr002-r3-proposed-moon-strike-3-fff480907f",
+      "level": 3,
+      "levelLabel": "Moon Strike III",
+      "canApplyOnHit": false,
+      "canCrit": false,
+      "canTriggerAbilities": false,
+      "chancePercent": 20,
+      "damagePercent": 75,
+      "damageType": "holy",
+      "ignoresInvulnerability": false,
+      "primaryTargetOnly": true,
+      "requiresPrimaryDamage": false,
+      "ricochetEligible": true,
+      "rollsPerRelease": 1,
+      "trigger": "main direct attack impact"
+    },
+    {
+      "name": "Moon Strike",
+      "text": "A direct attack has a 20% chance to add 100% Holy damage to its main target.",
+      "familyId": "moon-strike",
+      "levelId": "fr002-r3-proposed-moon-strike-4-6bdf5fedca",
+      "level": 4,
+      "levelLabel": "Moon Strike IV",
+      "canApplyOnHit": false,
+      "canCrit": false,
+      "canTriggerAbilities": false,
+      "chancePercent": 20,
+      "damagePercent": 100,
+      "damageType": "holy",
+      "ignoresInvulnerability": false,
+      "primaryTargetOnly": true,
+      "requiresPrimaryDamage": false,
+      "ricochetEligible": true,
+      "rollsPerRelease": 1,
+      "trigger": "main direct attack impact"
+    },
+    {
+      "name": "Magical Cleave",
+      "text": "Hits deal 100% Magical damage to other enemies within 7 tiles.",
+      "familyId": "cleave-magical",
+      "levelId": "fr002-r3-proposed-cleave-magical-7-21792bbe4e",
+      "level": 7,
+      "levelLabel": "Magical Cleave VII",
+      "damagePercent": 100,
+      "damageType": "magical",
+      "maxTargets": null,
+      "radius": 7,
+      "secondaryCanCrit": true
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 300 damage/s to ground and flying enemies in a 45° cone reaching 3.5 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-1-35e6c5995c",
+      "level": 1,
+      "levelLabel": "Flame Cone I",
+      "coneDegrees": 45,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 300,
+      "maxTargets": null,
+      "range": 3.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Fire Aura",
+      "text": "Enemies within 2 tiles take 100 Magical damage/s.",
+      "familyId": "fire-aura",
+      "levelId": "fr002-r3-proposed-fire-aura-2-2dbdf60a1e",
+      "level": 2,
+      "levelLabel": "Fire Aura II",
+      "damageType": "magical",
+      "dps": 100,
+      "radius": 2
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 1,500 damage/s to ground and flying enemies in a 60° cone reaching 4.5 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-2-1f4812b332",
+      "level": 2,
+      "levelLabel": "Flame Cone II",
+      "coneDegrees": 60,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 1500,
+      "maxTargets": null,
+      "range": 4.5,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Fire Aura",
+      "text": "Enemies within 2.5 tiles take 250 Magical damage/s.",
+      "familyId": "fire-aura",
+      "levelId": "fr002-r3-proposed-fire-aura-3-7303a6d90f",
+      "level": 3,
+      "levelLabel": "Fire Aura III",
+      "damageType": "magical",
+      "dps": 250,
+      "radius": 2.5
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 1,800 damage/s to ground and flying enemies in a 75° cone reaching 5.25 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-3-2b7f59bca5",
+      "level": 3,
+      "levelLabel": "Flame Cone III",
+      "coneDegrees": 75,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 1800,
+      "maxTargets": null,
+      "range": 5.25,
+      "targeting": "ground-and-air"
+    },
+    {
+      "name": "Fire Aura",
+      "text": "Enemies within 5.5 tiles take 1,200 Magical damage/s.",
+      "familyId": "fire-aura",
+      "levelId": "fr002-r3-proposed-fire-aura-4-d47ab4482b",
+      "level": 4,
+      "levelLabel": "Fire Aura IV",
+      "damageType": "magical",
+      "dps": 1200,
+      "radius": 5.5
+    },
+    {
+      "name": "Flame Cone",
+      "text": "Continuously deal 10,500 Magical damage/s to ground and flying enemies in a 90° cone reaching 6 tiles.",
+      "familyId": "flame-cone",
+      "levelId": "fr013-proposed-flame-cone-5-7ced99ae2b",
+      "level": 5,
+      "levelLabel": "Flame Cone V",
+      "coneDegrees": 90,
+      "continuous": true,
+      "damageType": "profile",
+      "dps": 10500,
+      "maxTargets": null,
+      "range": 6,
+      "targeting": "ground-and-air"
+    }
+  ],
+  "profiles": {
+    "crown/soldier/5": {
+      "range": 2.75
+    },
+    "crown/soldier/6": {
+      "range": 2.75,
+      "abilities": [
+        0
+      ]
+    },
+    "crown/druid/1": {
+      "abilities": [
+        1
+      ]
+    },
+    "crown/druid/2": {
+      "abilities": [
+        2
+      ]
+    },
+    "crown/druid/3": {
+      "abilities": [
+        3
+      ]
+    },
+    "crown/druid/4": {
+      "abilities": [
+        4
+      ]
+    },
+    "crown/druid/5": {
+      "abilities": [
+        5
+      ]
+    },
+    "crown/druid/6": {
+      "abilities": [
+        6
+      ]
+    },
+    "crown/cleric/1": {
+      "detectionRange": 6
+    },
+    "crown/cleric/2": {
+      "detectionRange": 6
+    },
+    "crown/cleric/3": {
+      "detectionRange": 6
+    },
+    "crown/cleric/4": {
+      "detectionRange": 6
+    },
+    "crown/cleric/5": {
+      "detectionRange": 6
+    },
+    "crown/cleric/6": {
+      "detectionRange": 6
+    },
+    "crown/frostwarden/4": {
+      "damage": 36
+    },
+    "crown/frostwarden/5": {
+      "damage": 60
+    },
+    "crown/phoenix/1": {
+      "abilities": [
+        7,
+        8,
+        6
+      ]
+    },
+    "crown/greenheart/1": {
+      "abilities": [
+        3
+      ]
+    },
+    "crown/eldergrove/1": {
+      "abilities": [
+        4,
+        9
+      ]
+    },
+    "crown/dawnspire/1": {
+      "damage": 1650,
+      "interval": 0.75,
+      "abilities": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    "crown/rangermentor/1": {
+      "abilities": [
+        5,
+        15,
+        16
+      ]
+    },
+    "crown/mothernature/1": {
+      "abilities": [
+        17,
+        15,
+        16
+      ]
+    },
+    "crown/royalranger/1": {
+      "abilities": [
+        18,
+        19,
+        4,
+        20,
+        21
+      ]
+    },
+    "crown/fireballista/1": {
+      "damage": 920,
+      "abilities": [
+        22,
+        23,
+        24
+      ]
+    },
+    "crown/mechanicalgolem/1": {
+      "damage": 1800,
+      "interval": 0.8,
+      "abilities": [
+        25,
+        26,
+        27,
+        11,
+        6,
+        28
+      ]
+    },
+    "crown/archbishop/1": {
+      "detectionRange": 6,
+      "abilities": [
+        29,
+        30,
+        31,
+        14
+      ]
+    },
+    "crown/archangel/1": {
+      "damage": 550,
+      "interval": 0.9,
+      "range": 5.5,
+      "abilities": [
+        32,
+        33,
+        13
+      ]
+    },
+    "forge/dw_shieldguard/1": {
+      "damage": 23.4
+    },
+    "forge/dw_shieldguard/2": {
+      "damage": 46.8
+    },
+    "forge/dw_shieldguard/3": {
+      "damage": 93.6
+    },
+    "forge/dw_shieldguard/4": {
+      "damage": 180
+    },
+    "forge/dw_shieldguard/5": {
+      "damage": 333
+    },
+    "forge/dw_shieldguard/6": {
+      "damage": 810
+    },
+    "forge/dw_musketeer/1": {
+      "damage": 24
+    },
+    "forge/dw_musketeer/2": {
+      "damage": 48
+    },
+    "forge/dw_musketeer/3": {
+      "damage": 96
+    },
+    "forge/dw_musketeer/4": {
+      "damage": 210
+    },
+    "forge/dw_musketeer/5": {
+      "damage": 440
+    },
+    "forge/dw_musketeer/6": {
+      "damage": 1120
+    },
+    "forge/dw_runesmith/1": {
+      "spreadEffect": "shred",
+      "abilities": [
+        34,
+        35,
+        14
+      ]
+    },
+    "forge/dw_runesmith/2": {
+      "spreadEffect": "shred",
+      "abilities": [
+        36,
+        35,
+        14
+      ]
+    },
+    "forge/dw_runesmith/3": {
+      "spreadEffect": "shred",
+      "abilities": [
+        37,
+        38,
+        14
+      ]
+    },
+    "forge/dw_runesmith/4": {
+      "spreadEffect": "shred",
+      "abilities": [
+        39,
+        38,
+        14
+      ]
+    },
+    "forge/dw_runesmith/5": {
+      "spreadEffect": "shred",
+      "abilities": [
+        40,
+        41,
+        14
+      ]
+    },
+    "forge/dw_runesmith/6": {
+      "spreadEffect": "shred",
+      "abilities": [
+        26,
+        41,
+        14
+      ]
+    },
+    "forge/dw_boarrider/1": {
+      "abilities": [
+        42,
+        43
+      ]
+    },
+    "forge/dw_boarrider/2": {
+      "abilities": [
+        42,
+        43
+      ]
+    },
+    "forge/dw_boarrider/3": {
+      "abilities": [
+        44,
+        43
+      ]
+    },
+    "forge/dw_boarrider/4": {
+      "abilities": [
+        45,
+        46
+      ]
+    },
+    "forge/dw_boarrider/5": {
+      "abilities": [
+        47,
+        46
+      ]
+    },
+    "forge/dw_boarrider/6": {
+      "abilities": [
+        48,
+        46
+      ]
+    },
+    "forge/dw_grenadier/1": {
+      "abilities": [
+        49,
+        43
+      ]
+    },
+    "forge/dw_grenadier/2": {
+      "abilities": [
+        50,
+        43
+      ]
+    },
+    "forge/dw_grenadier/3": {
+      "abilities": [
+        51,
+        43
+      ]
+    },
+    "forge/dw_grenadier/4": {
+      "abilities": [
+        52,
+        46
+      ]
+    },
+    "forge/dw_grenadier/5": {
+      "abilities": [
+        23,
+        46
+      ]
+    },
+    "forge/dw_grenadier/6": {
+      "abilities": [
+        53,
+        46
+      ]
+    },
+    "forge/dw_furnacetender/1": {
+      "abilities": [
+        49,
+        54
+      ]
+    },
+    "forge/dw_furnacetender/2": {
+      "abilities": [
+        50,
+        54
+      ]
+    },
+    "forge/dw_furnacetender/3": {
+      "abilities": [
+        51,
+        55
+      ]
+    },
+    "forge/dw_furnacetender/4": {
+      "abilities": [
+        52,
+        56
+      ]
+    },
+    "forge/dw_furnacetender/5": {
+      "abilities": [
+        23,
+        57
+      ]
+    },
+    "forge/dw_furnacetender/6": {
+      "abilities": [
+        53,
+        58
+      ]
+    },
+    "forge/dw_ironwarden/1": {
+      "damage": 135
+    },
+    "forge/dw_ashshield/1": {
+      "abilities": [
+        59,
+        51,
+        60,
+        61
+      ]
+    },
+    "forge/dw_bulwarkcaptain/1": {
+      "abilities": [
+        62,
+        52,
+        63,
+        64,
+        28
+      ]
+    },
+    "forge/dw_forgeking/1": {
+      "abilities": [
+        65,
+        23,
+        66,
+        31,
+        12
+      ]
+    },
+    "forge/dw_steamrail/1": {
+      "abilities": [
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ]
+    },
+    "forge/dw_grapeshotcart/1": {
+      "abilities": [
+        73,
+        69,
+        28,
+        74,
+        75
+      ]
+    },
+    "forge/dw_ironstorm/1": {
+      "abilities": [
+        67,
+        68,
+        76,
+        70,
+        77,
+        24,
+        72
+      ]
+    },
+    "forge/dw_warcaller/1": {
+      "abilities": [
+        78,
+        68,
+        45,
+        76,
+        79,
+        19,
+        64,
+        28
+      ]
+    },
+    "forge/dw_boaravatar/1": {
+      "damage": 3600,
+      "abilities": [
+        78,
+        68,
+        23,
+        48,
+        76,
+        79,
+        19,
+        31,
+        12
+      ]
+    },
+    "forge/dw_fuserunner/1": {
+      "abilities": [
+        51,
+        46
+      ]
+    },
+    "forge/dw_firebomber/1": {
+      "abilities": [
+        80,
+        52,
+        24
+      ]
+    },
+    "forge/dw_griffinbomber/1": {
+      "abilities": [
+        81,
+        23,
+        82
+      ]
+    },
+    "forge/dw_cinderhowitzer/1": {
+      "abilities": [
+        81,
+        53,
+        83,
+        11,
+        74
+      ]
+    },
+    "forge/dw_dwarship/1": {
+      "damage": 3150,
+      "abilities": [
+        27,
+        53,
+        84,
+        11,
+        74
+      ]
+    },
+    "forge/dw_ironclad/1": {
+      "abilities": [
+        37,
+        85,
+        68,
+        86,
+        87
+      ]
+    },
+    "forge/dw_breachorgan/1": {
+      "abilities": [
+        39,
+        88,
+        68,
+        89,
+        90,
+        24
+      ]
+    },
+    "forge/dw_deepdelve/1": {
+      "abilities": [
+        67,
+        40,
+        78,
+        68,
+        89,
+        90,
+        91
+      ]
+    },
+    "forge/dw_salvomarshal/1": {
+      "abilities": [
+        67,
+        40,
+        78,
+        68,
+        92,
+        90,
+        82,
+        91
+      ]
+    },
+    "forge/dw_runemortar/1": {
+      "abilities": [
+        37,
+        41,
+        14
+      ]
+    },
+    "forge/dw_tunnelsapper/1": {
+      "abilities": [
+        39,
+        68,
+        93,
+        21,
+        46,
+        14
+      ]
+    },
+    "forge/dw_nullifier/1": {
+      "abilities": [
+        40,
+        68,
+        94,
+        95,
+        24,
+        14
+      ]
+    },
+    "forge/dw_worldanvil/1": {
+      "abilities": [
+        26,
+        68,
+        96,
+        13,
+        82,
+        14
+      ]
+    },
+    "forge/dw_griffinscout/1": {
+      "damage": 125
+    },
+    "forge/dw_highthane/1": {
+      "abilities": [
+        26,
+        86,
+        15,
+        77,
+        97,
+        28,
+        16
+      ]
+    },
+    "forge/dw_pressuresmith/1": {
+      "abilities": [
+        51,
+        56
+      ]
+    },
+    "forge/dw_steamharpooner/1": {
+      "coneDps": 2250,
+      "abilities": [
+        52,
+        98,
+        57
+      ]
+    },
+    "forge/dw_flamewarden/1": {
+      "coneDps": 2700,
+      "abilities": [
+        23,
+        99,
+        58
+      ]
+    },
+    "forge/dw_emberanvil/1": {
+      "coneDps": 3105,
+      "abilities": [
+        67,
+        53,
+        100,
+        101,
+        9
+      ]
+    },
+    "forge/dw_bombardking/1": {
+      "coneDps": 13500,
+      "abilities": [
+        67,
+        53,
+        102,
+        101,
+        9
+      ]
+    },
+    "grove/el_moonblade/3": {
+      "abilities": [
+        103
+      ]
+    },
+    "grove/el_moonblade/4": {
+      "abilities": [
+        103
+      ]
+    },
+    "grove/el_moonblade/5": {
+      "abilities": [
+        104
+      ]
+    },
+    "grove/el_moonblade/6": {
+      "abilities": [
+        104
+      ]
+    },
+    "grove/el_sealweaver/1": {
+      "abilities": [
+        105,
+        106,
+        14
+      ]
+    },
+    "grove/el_sealweaver/2": {
+      "abilities": [
+        85,
+        106,
+        14
+      ]
+    },
+    "grove/el_sealweaver/3": {
+      "abilities": [
+        107,
+        108,
+        14
+      ]
+    },
+    "grove/el_sealweaver/4": {
+      "abilities": [
+        88,
+        108,
+        14
+      ]
+    },
+    "grove/el_sealweaver/5": {
+      "abilities": [
+        109,
+        110,
+        14
+      ]
+    },
+    "grove/el_sealweaver/6": {
+      "abilities": [
+        111,
+        110,
+        14
+      ]
+    },
+    "grove/el_drow_cinder/1": {
+      "spreadEffect": "shred"
+    },
+    "grove/el_drow_cinder/2": {
+      "spreadEffect": "shred"
+    },
+    "grove/el_drow_cinder/3": {
+      "spreadEffect": "shred"
+    },
+    "grove/el_drow_cinder/4": {
+      "spreadEffect": "shred"
+    },
+    "grove/el_drow_cinder/5": {
+      "spreadEffect": "shred"
+    },
+    "grove/el_drow_cinder/6": {
+      "spreadEffect": "shred"
+    },
+    "grove/el_drow_blade/1": {
+      "range": 3,
+      "spreadEffect": "regenReduction"
+    },
+    "grove/el_drow_blade/2": {
+      "range": 3,
+      "spreadEffect": "regenReduction"
+    },
+    "grove/el_drow_blade/3": {
+      "range": 3,
+      "spreadEffect": "regenReduction"
+    },
+    "grove/el_drow_blade/4": {
+      "range": 3,
+      "spreadEffect": "regenReduction"
+    },
+    "grove/el_drow_blade/5": {
+      "range": 3,
+      "spreadEffect": "regenReduction"
+    },
+    "grove/el_drow_blade/6": {
+      "range": 3,
+      "spreadEffect": "regenReduction"
+    },
+    "grove/el_drow_acolyte/6": {
+      "abilities": [
+        112
+      ]
+    },
+    "grove/el_dragon_keeper/1": {
+      "abilities": [
+        49,
+        113
+      ]
+    },
+    "grove/el_dragon_keeper/2": {
+      "abilities": [
+        50,
+        114
+      ]
+    },
+    "grove/el_dragon_keeper/3": {
+      "abilities": [
+        51,
+        115
+      ]
+    },
+    "grove/el_dragon_keeper/4": {
+      "abilities": [
+        52,
+        116
+      ]
+    },
+    "grove/el_dragon_keeper/5": {
+      "abilities": [
+        23,
+        117
+      ]
+    },
+    "grove/el_dragon_keeper/6": {
+      "abilities": [
+        53,
+        118
+      ]
+    },
+    "grove/el_elven_king/1": {
+      "abilities": [
+        48,
+        76,
+        66,
+        119,
+        91
+      ]
+    },
+    "grove/el_starfall_bowmaster/1": {
+      "damage": 2100,
+      "abilities": [
+        40,
+        69,
+        70,
+        120,
+        92
+      ]
+    },
+    "grove/el_storm_sovereign/1": {
+      "abilities": [
+        121,
+        122
+      ]
+    },
+    "grove/el_veil_adept/1": {
+      "damage": 85,
+      "abilities": [
+        107,
+        110,
+        14
+      ]
+    },
+    "grove/el_sealwarden/1": {
+      "abilities": [
+        123,
+        109,
+        124,
+        64,
+        14
+      ]
+    },
+    "grove/el_moonwell_seer/1": {
+      "abilities": [
+        25,
+        125,
+        126,
+        79,
+        64,
+        9,
+        14
+      ]
+    },
+    "grove/el_eclipse_unbinder/1": {
+      "abilities": [
+        25,
+        10,
+        127,
+        79,
+        19,
+        31,
+        15,
+        24,
+        16,
+        14
+      ]
+    },
+    "grove/el_stag_oracle/1": {
+      "abilities": [
+        25,
+        125,
+        126,
+        19,
+        64,
+        46,
+        16,
+        14
+      ]
+    },
+    "grove/el_drow_cinderqueen/1": {
+      "abilities": [
+        25,
+        26,
+        48,
+        119,
+        28,
+        95
+      ]
+    },
+    "grove/el_drow_ashblade/1": {
+      "range": 4,
+      "abilities": [
+        25,
+        40,
+        69,
+        120,
+        128
+      ]
+    },
+    "grove/el_drow_eclipse_duelist/1": {
+      "range": 4.5,
+      "abilities": [
+        25,
+        67,
+        22,
+        76,
+        70,
+        120,
+        129
+      ]
+    },
+    "grove/el_veilfire_hierophant/1": {
+      "abilities": [
+        112,
+        75
+      ]
+    },
+    "grove/el_drow_night_hierarch/1": {
+      "damage": 5200,
+      "abilities": [
+        73,
+        48,
+        130,
+        72
+      ]
+    },
+    "grove/el_baby_fire_dragon/1": {
+      "abilities": [
+        51,
+        131
+      ]
+    },
+    "grove/el_fire_dragon/1": {
+      "abilities": [
+        52,
+        132,
+        133
+      ]
+    },
+    "grove/el_mother_fire_dragon/1": {
+      "abilities": [
+        23,
+        134,
+        135
+      ]
+    },
+    "grove/el_ancient_patriarch/1": {
+      "coneDps": 10500,
+      "abilities": [
+        53,
+        136,
+        137,
+        122
+      ]
+    }
+  },
+  "recipes": {
+    "crown/archangel": [
+      {
+        "id": "winterhold",
+        "rank": 1
+      },
+      {
+        "id": "starfall",
+        "rank": 1
+      },
+      {
+        "id": "frostwarden",
+        "rank": 4
+      }
+    ],
+    "forge/dw_ironwarden": [
+      {
+        "id": "dw_shieldguard",
+        "rank": 1
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 1
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 1
+      }
+    ],
+    "forge/dw_ashshield": [
+      {
+        "id": "dw_ironwarden",
+        "rank": 1
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 3
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 3
+      }
+    ],
+    "forge/dw_bulwarkcaptain": [
+      {
+        "id": "dw_ashshield",
+        "rank": 1
+      },
+      {
+        "id": "dw_ironwarden",
+        "rank": 1
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 5
+      }
+    ],
+    "forge/dw_steamrail": [
+      {
+        "id": "dw_thunderlock",
+        "rank": 1
+      },
+      {
+        "id": "dw_musketeer",
+        "rank": 4
+      },
+      {
+        "id": "dw_griffinhandler",
+        "rank": 4
+      }
+    ],
+    "forge/dw_grapeshotcart": [
+      {
+        "id": "dw_musketeer",
+        "rank": 5
+      },
+      {
+        "id": "dw_grenadier",
+        "rank": 4
+      },
+      {
+        "id": "dw_griffinhandler",
+        "rank": 2
+      }
+    ],
+    "forge/dw_ironstorm": [
+      {
+        "id": "dw_steamrail",
+        "rank": 1
+      },
+      {
+        "id": "dw_grapeshotcart",
+        "rank": 1
+      },
+      {
+        "id": "dw_musketeer",
+        "rank": 6
+      }
+    ],
+    "forge/dw_boarlancer": [
+      {
+        "id": "dw_boarrider",
+        "rank": 1
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 2
+      },
+      {
+        "id": "dw_engineer",
+        "rank": 1
+      }
+    ],
+    "forge/dw_boarstandard": [
+      {
+        "id": "dw_boarlancer",
+        "rank": 1
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 3
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 3
+      }
+    ],
+    "forge/dw_goreback": [
+      {
+        "id": "dw_boarstandard",
+        "rank": 1
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 4
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 4
+      }
+    ],
+    "forge/dw_warcaller": [
+      {
+        "id": "dw_boarrider",
+        "rank": 5
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 4
+      },
+      {
+        "id": "dw_runesmith",
+        "rank": 2
+      }
+    ],
+    "forge/dw_boaravatar": [
+      {
+        "id": "dw_goreback",
+        "rank": 1
+      },
+      {
+        "id": "dw_warcaller",
+        "rank": 1
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 6
+      }
+    ],
+    "forge/dw_fuserunner": [
+      {
+        "id": "dw_grenadier",
+        "rank": 1
+      },
+      {
+        "id": "dw_griffinhandler",
+        "rank": 2
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 1
+      }
+    ],
+    "forge/dw_firebomber": [
+      {
+        "id": "dw_fuserunner",
+        "rank": 1
+      },
+      {
+        "id": "dw_grenadier",
+        "rank": 3
+      },
+      {
+        "id": "dw_griffinhandler",
+        "rank": 3
+      }
+    ],
+    "forge/dw_griffinbomber": [
+      {
+        "id": "dw_firebomber",
+        "rank": 1
+      },
+      {
+        "id": "dw_griffinhandler",
+        "rank": 4
+      },
+      {
+        "id": "dw_grenadier",
+        "rank": 4
+      }
+    ],
+    "forge/dw_cinderhowitzer": [
+      {
+        "id": "dw_grenadier",
+        "rank": 5
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 4
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 2
+      }
+    ],
+    "forge/dw_dwarship": [
+      {
+        "id": "dw_griffinbomber",
+        "rank": 1
+      },
+      {
+        "id": "dw_cinderhowitzer",
+        "rank": 1
+      },
+      {
+        "id": "dw_grenadier",
+        "rank": 6
+      }
+    ],
+    "forge/dw_repeatercrew": [
+      {
+        "id": "dw_engineer",
+        "rank": 1
+      },
+      {
+        "id": "dw_musketeer",
+        "rank": 2
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 2
+      }
+    ],
+    "forge/dw_ironclad": [
+      {
+        "id": "dw_repeatercrew",
+        "rank": 1
+      },
+      {
+        "id": "dw_engineer",
+        "rank": 3
+      },
+      {
+        "id": "dw_musketeer",
+        "rank": 2
+      }
+    ],
+    "forge/dw_deepdelve": [
+      {
+        "id": "dw_shieldguard",
+        "rank": 5
+      },
+      {
+        "id": "dw_engineer",
+        "rank": 4
+      },
+      {
+        "id": "dw_engineer",
+        "rank": 3
+      }
+    ],
+    "forge/dw_salvomarshal": [
+      {
+        "id": "dw_breachorgan",
+        "rank": 1
+      },
+      {
+        "id": "dw_deepdelve",
+        "rank": 1
+      },
+      {
+        "id": "dw_engineer",
+        "rank": 6
+      }
+    ],
+    "forge/dw_runemortar": [
+      {
+        "id": "dw_runesmith",
+        "rank": 1
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 2
+      },
+      {
+        "id": "dw_engineer",
+        "rank": 2
+      }
+    ],
+    "forge/dw_tunnelsapper": [
+      {
+        "id": "dw_runemortar",
+        "rank": 1
+      },
+      {
+        "id": "dw_runesmith",
+        "rank": 3
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 3
+      }
+    ],
+    "forge/dw_nullifier": [
+      {
+        "id": "dw_tunnelsapper",
+        "rank": 1
+      },
+      {
+        "id": "dw_runemortar",
+        "rank": 1
+      },
+      {
+        "id": "dw_runesmith",
+        "rank": 4
+      }
+    ],
+    "forge/dw_worldanvil": [
+      {
+        "id": "dw_nullifier",
+        "rank": 1
+      },
+      {
+        "id": "dw_runesmith",
+        "rank": 6
+      },
+      {
+        "id": "dw_shieldguard",
+        "rank": 6
+      }
+    ],
+    "forge/dw_griffinscout": [
+      {
+        "id": "dw_griffinhandler",
+        "rank": 1
+      },
+      {
+        "id": "dw_musketeer",
+        "rank": 1
+      },
+      {
+        "id": "dw_runesmith",
+        "rank": 1
+      }
+    ],
+    "forge/dw_talonlord": [
+      {
+        "id": "dw_skyhook",
+        "rank": 1
+      },
+      {
+        "id": "dw_griffinscout",
+        "rank": 1
+      },
+      {
+        "id": "dw_griffinhandler",
+        "rank": 5
+      }
+    ],
+    "forge/dw_pressuresmith": [
+      {
+        "id": "dw_furnacetender",
+        "rank": 2
+      },
+      {
+        "id": "dw_grenadier",
+        "rank": 1
+      },
+      {
+        "id": "dw_runesmith",
+        "rank": 2
+      }
+    ],
+    "forge/dw_steamharpooner": [
+      {
+        "id": "dw_pressuresmith",
+        "rank": 1
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 3
+      },
+      {
+        "id": "dw_grenadier",
+        "rank": 2
+      }
+    ],
+    "forge/dw_flamewarden": [
+      {
+        "id": "dw_steamharpooner",
+        "rank": 1
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 5
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 4
+      }
+    ],
+    "forge/dw_emberanvil": [
+      {
+        "id": "dw_runesmith",
+        "rank": 5
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 4
+      },
+      {
+        "id": "dw_boarrider",
+        "rank": 2
+      }
+    ],
+    "forge/dw_bombardking": [
+      {
+        "id": "dw_flamewarden",
+        "rank": 1
+      },
+      {
+        "id": "dw_emberanvil",
+        "rank": 1
+      },
+      {
+        "id": "dw_furnacetender",
+        "rank": 6
+      }
+    ],
+    "grove/el_moonblade_sentinel": [
+      {
+        "id": "el_moonblade",
+        "rank": 1
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 1
+      },
+      {
+        "id": "el_spark_adept",
+        "rank": 1
+      }
+    ],
+    "grove/el_elite_warrior": [
+      {
+        "id": "el_moonblade_sentinel",
+        "rank": 1
+      },
+      {
+        "id": "el_moonblade",
+        "rank": 3
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 3
+      }
+    ],
+    "grove/el_stormblade_warden": [
+      {
+        "id": "el_elite_warrior",
+        "rank": 1
+      },
+      {
+        "id": "el_moonblade",
+        "rank": 4
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 5
+      }
+    ],
+    "grove/el_elven_king": [
+      {
+        "id": "el_stormblade_warden",
+        "rank": 1
+      },
+      {
+        "id": "el_stag_knight",
+        "rank": 1
+      },
+      {
+        "id": "el_moonblade",
+        "rank": 6
+      }
+    ],
+    "grove/el_stag_knight": [
+      {
+        "id": "el_moonblade",
+        "rank": 5
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 4
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 2
+      }
+    ],
+    "grove/el_elven_archer": [
+      {
+        "id": "el_grove_archer",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 2
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 1
+      }
+    ],
+    "grove/el_elven_bowmaster": [
+      {
+        "id": "el_elven_archer",
+        "rank": 1
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 3
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 2
+      }
+    ],
+    "grove/el_tempest_bowmage": [
+      {
+        "id": "el_elven_bowmaster",
+        "rank": 1
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 5
+      },
+      {
+        "id": "el_spark_adept",
+        "rank": 4
+      }
+    ],
+    "grove/el_starfall_bowmaster": [
+      {
+        "id": "el_tempest_bowmage",
+        "rank": 1
+      },
+      {
+        "id": "el_twilight_huntress",
+        "rank": 1
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 6
+      }
+    ],
+    "grove/el_twilight_huntress": [
+      {
+        "id": "el_grove_archer",
+        "rank": 5
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 4
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 3
+      }
+    ],
+    "grove/el_elven_mage": [
+      {
+        "id": "el_spark_adept",
+        "rank": 1
+      },
+      {
+        "id": "el_sealweaver",
+        "rank": 2
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 2
+      }
+    ],
+    "grove/el_storm_conductor": [
+      {
+        "id": "el_elven_mage",
+        "rank": 1
+      },
+      {
+        "id": "el_spark_adept",
+        "rank": 3
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 3
+      }
+    ],
+    "grove/el_elven_archmage": [
+      {
+        "id": "el_storm_conductor",
+        "rank": 1
+      },
+      {
+        "id": "el_spark_adept",
+        "rank": 4
+      },
+      {
+        "id": "el_sealweaver",
+        "rank": 4
+      }
+    ],
+    "grove/el_storm_sovereign": [
+      {
+        "id": "el_elven_archmage",
+        "rank": 1
+      },
+      {
+        "id": "el_wisp_conductor",
+        "rank": 1
+      },
+      {
+        "id": "el_spark_adept",
+        "rank": 6
+      }
+    ],
+    "grove/el_wisp_conductor": [
+      {
+        "id": "el_spark_adept",
+        "rank": 5
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 4
+      },
+      {
+        "id": "el_moonblade",
+        "rank": 4
+      }
+    ],
+    "grove/el_veil_adept": [
+      {
+        "id": "el_sealweaver",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_cinder",
+        "rank": 1
+      }
+    ],
+    "grove/el_sealwarden": [
+      {
+        "id": "el_veil_adept",
+        "rank": 1
+      },
+      {
+        "id": "el_sealweaver",
+        "rank": 3
+      },
+      {
+        "id": "el_drow_cinder",
+        "rank": 3
+      }
+    ],
+    "grove/el_moonwell_seer": [
+      {
+        "id": "el_sealwarden",
+        "rank": 1
+      },
+      {
+        "id": "el_sealweaver",
+        "rank": 4
+      },
+      {
+        "id": "el_drow_cinder",
+        "rank": 4
+      }
+    ],
+    "grove/el_eclipse_unbinder": [
+      {
+        "id": "el_moonwell_seer",
+        "rank": 1
+      },
+      {
+        "id": "el_stag_oracle",
+        "rank": 1
+      },
+      {
+        "id": "el_sealweaver",
+        "rank": 6
+      }
+    ],
+    "grove/el_stag_oracle": [
+      {
+        "id": "el_sealweaver",
+        "rank": 5
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 4
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 4
+      }
+    ],
+    "grove/el_drow_pyromancer": [
+      {
+        "id": "el_drow_ember_novice",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_cinder",
+        "rank": 3
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 3
+      }
+    ],
+    "grove/el_drow_ember_matron": [
+      {
+        "id": "el_drow_pyromancer",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_cinder",
+        "rank": 4
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 4
+      }
+    ],
+    "grove/el_drow_cinderqueen": [
+      {
+        "id": "el_drow_ember_matron",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_furnace_seer",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_cinder",
+        "rank": 6
+      }
+    ],
+    "grove/el_drow_furnace_seer": [
+      {
+        "id": "el_drow_cinder",
+        "rank": 5
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 4
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 4
+      }
+    ],
+    "grove/el_drow_duelist": [
+      {
+        "id": "el_drow_blade_initiate",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 3
+      },
+      {
+        "id": "el_moonblade",
+        "rank": 3
+      }
+    ],
+    "grove/el_drow_ashblade": [
+      {
+        "id": "el_drow_duelist",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_blade_initiate",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 5
+      }
+    ],
+    "grove/el_drow_eclipse_duelist": [
+      {
+        "id": "el_drow_ashblade",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 6
+      },
+      {
+        "id": "el_moonblade",
+        "rank": 6
+      }
+    ],
+    "grove/el_drow_gloom_initiate": [
+      {
+        "id": "el_drow_acolyte",
+        "rank": 1
+      },
+      {
+        "id": "el_moonblade",
+        "rank": 2
+      },
+      {
+        "id": "el_grove_archer",
+        "rank": 2
+      }
+    ],
+    "grove/el_drow_eclipse_priest": [
+      {
+        "id": "el_drow_gloom_initiate",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 3
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 3
+      }
+    ],
+    "grove/el_veilfire_hierophant": [
+      {
+        "id": "el_drow_eclipse_priest",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_gloom_initiate",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 5
+      }
+    ],
+    "grove/el_drow_night_hierarch": [
+      {
+        "id": "el_veilfire_hierophant",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 6
+      },
+      {
+        "id": "el_drow_blade",
+        "rank": 6
+      }
+    ],
+    "grove/el_baby_fire_dragon": [
+      {
+        "id": "el_dragon_keeper",
+        "rank": 1
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 1
+      },
+      {
+        "id": "el_spark_adept",
+        "rank": 2
+      }
+    ],
+    "grove/el_mother_fire_dragon": [
+      {
+        "id": "el_fire_dragon",
+        "rank": 1
+      },
+      {
+        "id": "el_baby_fire_dragon",
+        "rank": 1
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 5
+      }
+    ],
+    "grove/el_ancient_patriarch": [
+      {
+        "id": "el_mother_fire_dragon",
+        "rank": 1
+      },
+      {
+        "id": "el_dragon_keeper",
+        "rank": 6
+      },
+      {
+        "id": "el_drow_acolyte",
+        "rank": 6
+      }
+    ]
+  }
+}

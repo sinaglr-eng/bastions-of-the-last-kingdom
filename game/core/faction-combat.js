@@ -14,7 +14,7 @@ export function factionPrimaryBonuses(stats,tower,towers){
  const lone=ability(stats,'lone-vigil'),bond=ability(stats,'bonded-formation');
  const active=lone||bond?towers.filter(t=>t!==tower&&t.state==='active'):[];
  if(lone&&!active.some(cardinal))factor*=1+lone.bonusPercent/100;
- if(bond&&active.some(t=>cardinal(t)&&bond.partnerIds?.includes(t.family)))factor*=1+bond.bonusPercent/100;
+ if(bond&&active.some(t=>(bond.eightDirectionalAdjacency?Math.max(Math.abs(t.x-tower.x),Math.abs(t.z-tower.z))===1:cardinal(t))&&bond.partnerIds?.includes(t.family)))factor*=1+bond.bonusPercent/100;
  const rage=ability(stats,'berserker'),now=tower.factionNow||0;
  if(rage&&now>=rage.cooldown&&now%rage.cooldown<rage.duration){factor*=1+rage.damageBonusPercent/100;stats={...stats,range:stats.range*(1-rage.rangeReductionPercent/100),berserkHaste:1+rage.attackSpeedBonusPercent/100,berserkResistance:rage.disarmDreadReductionPercent/100};}
  return {...stats,damage:stats.damage*factor};

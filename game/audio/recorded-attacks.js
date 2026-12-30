@@ -1,7 +1,7 @@
 const phases=new Set(['menu','build','battle','victory']);
 const requiredPhases=['build','battle','victory'];
 export const RECORDED_ATTACK_TYPES=new Set(['arrow','sword','spear','hammer','runic_bolt','heavy_bolt','stone','charge','toxic_canister','nature','arcane','holy','frost','lightning','fire']);
-const supportedAttackTypes=new Set([...RECORDED_ATTACK_TYPES,'electric_arc','storm_spear','musket','gatling','mortar','cannon','grenade_throw','explosive_impact','axe','pickaxe','war_drum','ent_slam','web_spit','claw','fire_breath']);
+const supportedAttackTypes=new Set([...RECORDED_ATTACK_TYPES,'electric_arc','storm_spear','musket','gatling','mortar','cannon','grenade_throw','explosive_impact','axe','pickaxe','war_drum','ent_slam','web_spit','claw','fire_breath','nozzle','fist','dagger','dual_blade','ice_spear','magic_arrow','anvil','banshee','explosion']);
 
 // Resolve against the catalogue response URL, including portable/project bases.
 // Display names, damage balance and model filenames do not choose the asset.
@@ -36,21 +36,17 @@ export function recordedCatalogue(raw,base){
   return {music,effects,defenders,policy:{crossfadeSeconds:1.5,duckGain:.32,...raw.policy}};
 }
 
+export function bombExplosion(cue,payload){
+  return cue.kind==='grenade'&&cue.impact==='explosion'&&!payload.aura&&!payload.abilityId?'explosion':null;
+}
+
 export function recordedAttackCue(event,payload={},defenders=new Map()){
   const source=payload.source||payload.tower,row=defenders.get(source?.family);if(!row||payload.visible===false)return null;
   if(row.cues){
     const cue=row.cues.find(c=>c.ranks.includes(source.tier));if(!cue)return null;
+    if(event==='impact')return bombExplosion(cue,payload);
     if(event==='shot')return cue.shot;
-    if(event==='chain')return cue.chain?.[payload.effect]||null;
-    if(event==='impact')return cue.impact||null;
-    if(event==='burn-proc')return payload.effect==='fire'&&payload.amount>0?cue.burnProc||null:null;
     if(event==='aura-attack')return cue.auraAttack||null;
-    if(event==='damage-trace'){
-      const aura=cue.fireAura,enemy=payload.enemy;
-      if(!aura||!(payload.effectiveDamage>0)||payload.directHit!==false||payload.visible!==true||source.state!=='active'||source.attackPaused||aura.requiresAttackEnabled&&source.disarmed||!enemy||enemy.dead||payload.type!==aura.damageType)return null;
-      if(![source.x,source.z,enemy.x,enemy.z].every(Number.isFinite)||Math.hypot(source.x-enemy.x,source.z-enemy.z)>aura.radius)return null;
-      return aura.effect;
-    }
     return null;
   }
   if(event==='chain')return ['lightning','frost'].includes(payload.effect)&&row.effects.includes(payload.effect)?payload.effect:null;

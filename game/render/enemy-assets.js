@@ -3,12 +3,12 @@ import {enemyModel} from './models.js';
 import {ENEMY_RULES as R,enemyDisarmActive} from '../core/enemy-rules.js';
 import {prepareApprovedMotionTemplate,bindApprovedMotion,disposeApprovedMotion} from './approved-model-motion.js';
 import {restoreSettledPose} from './settled-pose.js';
+import {prepareReviewedEnemy,cloneReviewedEnemy,disposeReviewedEnemy} from './reviewed-enemy-motion.js';
 
 // These combat variant names use the same approved solid source model. Only
-// the four explicitly authored spectral variants have separate GLB identities.
+// the four spectral variants and two alternate final bosses have distinct rigs.
 const APPROVED_VISUAL_ALIASES=Object.freeze({
   'host_31-ember':'host_31','host_35-ember':'host_35','host_36-ember':'host_36',
-  'host_50-tyrant':'host_50','host_50-devourer':'host_50',
 });
 export function enemyTemplateKey(enemy={}){
   return typeof enemy.visualAsset==='string'&&enemy.visualAsset.startsWith('host_')?(APPROVED_VISUAL_ALIASES[enemy.visualAsset]||enemy.visualAsset):
@@ -24,8 +24,9 @@ export function enemyAssetKey(enemy,templates){
 export function enemyFigure(enemy,templates,motionOptions){
   const key=enemyAssetKey(enemy,templates),template=templates.get(key);
   if(!template){const fallback=enemyModel(enemy.type,enemy);fallback.userData.assetKey=null;return fallback;}
-  const root=new THREE.Group(),body=template.clone(true),limbs=[],wings=[];
-  bindApprovedMotion(body,motionOptions);
+  const reviewed=cloneReviewedEnemy(template);
+  const root=new THREE.Group(),body=reviewed?.body??template.clone(true),limbs=[],wings=[];
+  if(!reviewed)bindApprovedMotion(body,motionOptions);
   root.add(body);root.userData.sharedAsset=true;root.userData.body=body;root.userData.assetKey=key;
   root.userData.visualCues=[];root.userData.ownedMaterials=[];
   body.traverse(o=>{
@@ -39,11 +40,14 @@ export function enemyFigure(enemy,templates,motionOptions){
     }
   });
   root.userData.limbs=limbs;root.userData.wings=wings;
-  root.userData.barHeight=new THREE.Box3().setFromObject(body).max.y+.15;
+  root.userData.barHeight=(reviewed?.height??new THREE.Box3().setFromObject(body).max.y)+.15;
   return root;
 }
-export function installEnemyTemplate(view,entry,scene){
-  if(view.disposed)return false;prepareApprovedMotionTemplate(scene,entry);view.enemyTemplates.set(entry.id,scene);
+export function installEnemyTemplate(view,entry,scene,clips){
+  if(view.disposed)return false;
+  if(entry.packedFile)prepareReviewedEnemy(scene,entry,clips);
+  else prepareApprovedMotionTemplate(scene,entry);
+  view.enemyTemplates.set(entry.id,scene);
   for(const enemy of view.game.combat.enemies){
     const figure=view.enemies.get(enemy.id);if(!figure)continue;
     if(enemyAssetKey(enemy,view.enemyTemplates)!==figure.userData.assetKey){figure.removeFromParent();disposeEnemyFigure(figure);view.enemies.delete(enemy.id);}
@@ -72,7 +76,7 @@ export function animateEnemyCues(root,enemy,elapsed,{reducedMotion=false}={}){
 }
 export function disposeEnemyFigure(root){
   restoreSettledPose(root);
-  root.userData.modelDeath?.dispose();disposeApprovedMotion(root.userData.body);
+  root.userData.modelDeath?.dispose();disposeReviewedEnemy(root.userData.body);disposeApprovedMotion(root.userData.body);
   // Imported clones share the pack's geometries and materials with future spawns.
   root.userData.bar?.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
   root.userData.aura?.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});

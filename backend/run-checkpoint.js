@@ -1,5 +1,6 @@
 import {BOSS_TYPES,RunProgress} from '../game/core/achievements.js';
 import {endlessWave} from '../game/core/endless.js';
+import {sameBalanceVersion} from './replay-work.js';
 import {currentFactionData} from '../game/core/current-data.js';
 import {eligibleChampion} from '../game/core/account-progression.js';
 
@@ -17,7 +18,7 @@ export function readRunCheckpoint(run,snapshot,{recover=false}={}){
  const trusted=JSON.parse(run.snapshot_json),previous=JSON.parse(run.progress_json||'{}');
  if(!object(snapshot)||snapshot.schema!==1||snapshot.factionId!==run.faction_id||
     snapshot.ruleset!==run.ruleset||snapshot.ruleset!==trusted.ruleset||
-    (snapshot.endlessRulesVersion??1)!==(trusted.endlessRulesVersion??1)||(snapshot.commanderRulesVersion??1)!==(trusted.commanderRulesVersion??1)||!!snapshot.elfAirTargeting!==!!trusted.elfAirTargeting||snapshot.seed!==run.seed||snapshot.mode!==trusted.mode||
+    !sameBalanceVersion(snapshot,trusted)||(snapshot.endlessRulesVersion??1)!==(trusted.endlessRulesVersion??1)||(snapshot.commanderRulesVersion??1)!==(trusted.commanderRulesVersion??1)||!!snapshot.elfAirTargeting!==!!trusted.elfAirTargeting||snapshot.seed!==run.seed||snapshot.mode!==trusted.mode||
     snapshot.artifactVersion!==trusted.artifactVersion||!equalKeys(snapshot.loadout,trusted.loadout)||
     !equalKeys(snapshot.artifactEquipment,trusted.artifactEquipment))
   stateError('Checkpoint does not match the saved defense.');
@@ -42,7 +43,7 @@ export function readRunCheckpoint(run,snapshot,{recover=false}={}){
  const waveRewards=trusted.endlessRulesVersion>=3, doubleBoss=trusted.endlessRulesVersion>=2, extraBosses=doubleBoss?Math.floor(Math.max(0,g.round-50)/10):0;
  if(!object(loot)||Object.keys(loot).length>Math.floor(g.round/10)+(waveRewards?0:extraBosses))stateError('Checkpoint has too many boss rewards.');
  const waveCounts=new Map(),bossIds=new Set(),spawnIds=new Set(),kills=[];
- const data=currentFactionData(run.faction_id),bossRosters=new Map();
+ const data=currentFactionData(run.faction_id,{balanceVersion:trusted.balanceVersion??1}),bossRosters=new Map();
  function bossesAt(wave){
   if(!bossRosters.has(wave))bossRosters.set(wave,endlessWave(data,run.seed,wave,3).groups.filter(group=>data.enemies[group.type].boss).flatMap(group=>Array(group.count).fill(group.type)));
   return bossRosters.get(wave);

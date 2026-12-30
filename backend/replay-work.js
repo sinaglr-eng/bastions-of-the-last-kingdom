@@ -1,5 +1,10 @@
 import {RECORDED_COMMANDS} from '../game/core/run-journal.js';
 
+export function sameBalanceVersion(snapshot,trusted){
+ const version=snapshot?.balanceVersion??1;
+ return [1,2].includes(version)&&version===(trusted?.balanceVersion??1);
+}
+
 // A work offset counts individual fixed ticks and commands. The full journal
 // retains its original digest and wire limits across every partial request.
 export function replaySlice(commands,cursor,tickBudget){

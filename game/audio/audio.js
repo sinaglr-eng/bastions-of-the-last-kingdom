@@ -1,10 +1,9 @@
-import {attackVisualKind} from '../render/combat-effects.js';
+import {quietClipGain,attackGain} from './clip-gain.js';
 import {recordedCatalogue,recordedAttackCue} from './recorded-attacks.js';
 import {RecordedMusic} from './recorded-music.js';
 import {BattleMix} from './battle-mix.js';
 
-const INTERVALS={attack:.065,impact:.09,hit:.10,death:.12,build:.045,magic:.12,ui:.07};
-const soundKind=payload=>attackVisualKind(payload.source?.family||payload.tower?.family,payload.stats||{type:payload.type});
+const INTERVALS={attack:.065,death:.12,build:.045,magic:.12,ui:.07};
 export const DEFAULT_AUDIO_VOLUMES=Object.freeze({music:80,sounds:40});
 const volumePercent=(value,fallback)=>Number.isFinite(value)?Math.round(Math.max(0,Math.min(100,value))):fallback;
 export class AudioManager{
@@ -79,9 +78,19 @@ export class AudioManager{
       if(pair[0].url===pair[1].url||pair[0].id===pair[1].id)throw new TypeError(`Selection family ${family} requires two distinct clips.`);
       next.set(family,pair);
     }
-    this.catalogueRequest++;this.cancelSelectionVoice();this.selectionCatalogue=next;return next.size;
+    this.catalogueRequest++;
+    // Installing the first catalogue must not cancel a Keep waiting for it.
+    if(this.selectionCatalogue.size)this.cancelSelectionVoice();
+    this.selectionCatalogue=next;return next.size;
   }
-  async loadSelectionCatalogue(url){
+  loadSelectionCatalogue(url){
+    this.selectionCatalogueUrl=url;
+    const loading=this.fetchSelectionCatalogue(url);
+    this.selectionCatalogueLoad=loading;
+    void loading.then(()=>{if(this.selectionCatalogueLoad===loading)this.selectionCatalogueLoad=null;});
+    return loading;
+  }
+  async fetchSelectionCatalogue(url){
     if(this.disposed||!this.fetchAudio)return false;
     const request=++this.catalogueRequest,controller=new AbortController();this.audioLoads.add(controller);
     try{
@@ -151,7 +160,7 @@ export class AudioManager{
     // A late download must not play an attack from a previous wave/pause/run.
     if(generation!==this.attackGeneration||this.now()-time>250||this.muted||this.disposed||this.gameState?.paused||context!==this.context||context.state!=='running'||this.voices.size>=this.maxVoices)return false;
     const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;source.playbackRate.setValueAtTime(1,context.currentTime);
-    const clipGain=Number.isFinite(clip.gain)?Math.max(0,Math.min(16,clip.gain)):1;
+    const clipGain=attackGain(clip,buffer);
     gain.gain.setValueAtTime(this.channels[channel==='Impacts'?'Impacts':'Attacks']*clipGain,context.currentTime);source.connect(gain);gain.connect(this.effectOutput('sounds'));this.register(source,gain);source.start(context.currentTime);return true;
   }
   cancelSelectionVoice(){
@@ -258,18 +267,26 @@ export class AudioManager{
     if(this.committedVoiceKeys.get(tower)===key)return false;
     this.committedVoiceKeys.set(tower,key);
     this.cancelSelectionVoice();this.selectionKey=key;
-    const pair=this.selectionCatalogue.get(family),context=this.context;
-    if(!pair||this.muted||this.disposed||!context||this.gameState?.musicPaused)return false;
+    const context=this.context;
+    if(this.muted||this.disposed||!context||this.gameState?.musicPaused)return false;
     const request=this.selectionRequest;
-    // A fresh independent 50/50 choice; repeated B or A is allowed.
-    const clip=pair[this.voiceRandom()<.5?0:1];
+    const current=()=>!this.muted&&!this.disposed&&!this.gameState?.musicPaused&&request===this.selectionRequest&&context===this.context&&tower.state==='active'&&tower.family===family&&tower.tier===tier;
     try{
-      const [buffer]=await Promise.all([this.loadSelectionClip(clip),this.resumePromise]);
-      if(!buffer||this.muted||this.disposed||this.gameState?.musicPaused||request!==this.selectionRequest||context!==this.context||context.state!=='running'||tower.state!=='active'||tower.family!==family||tower.tier!==tier)return false;
+      if(!this.selectionCatalogue.size&&this.selectionCatalogueUrl){
+        await (this.selectionCatalogueLoad??this.loadSelectionCatalogue(this.selectionCatalogueUrl));
+        if(!current())return false;
+      }
+      const pair=this.selectionCatalogue.get(family);
+      if(!pair)return false;
+      // Draw once, independently of gameplay. Retry only the same defender's other take.
+      const index=this.voiceRandom()<.5?0:1;
+      let [buffer]=await Promise.all([this.loadSelectionClip(pair[index]),this.resumePromise]);
+      if(!buffer&&current()&&context.state==='running')buffer=await this.loadSelectionClip(pair[1-index]);
+      if(!buffer||!current()||context.state!=='running')return false;
       if(this.voices.size>=this.maxVoices)return false;
       const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;
       source.playbackRate.setValueAtTime(1,context.currentTime);
-      gain.gain.setValueAtTime(this.channels.Voices,context.currentTime);source.connect(gain);gain.connect(context.destination);
+      gain.gain.setValueAtTime(this.channels.Voices*quietClipGain(buffer,.35,4),context.currentTime);source.connect(gain);gain.connect(context.destination);
       const voice=this.register(source,gain);this.selectionVoice=voice;
       this.music.duck(true);
       const ended=source.onended;source.onended=()=>{ended();if(this.selectionVoice===voice){this.selectionVoice=null;this.music.duck(!!this.bossVoice);}};
@@ -308,37 +325,6 @@ export class AudioManager{
     envelope.gain.setValueAtTime(.0001,start);envelope.gain.linearRampToValueAtTime((this.channels[channel]||.08)*gain,start+.004);envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
     source.connect(filter);filter.connect(envelope);envelope.connect(this.effectOutput(category));this.register(source,envelope,[filter]);source.start(start);source.stop(start+duration+.012);
   }
-  attack(kind){
-    if(['bullet','bulletRapid','cannon','shell'].includes(kind)){const heavy=kind==='cannon'||kind==='shell';this.noise(heavy?.16:.045,'Attacks',heavy?380:2400,{category:'sounds',gain:heavy?1.1:.8,type:heavy?'lowpass':'highpass'});this.tone(heavy?95:230,heavy?.18:.055,'Attacks','triangle',heavy?42:75,{category:'sounds',gain:heavy?.65:.4});}
-    else if(['axe','pick','hammer','forge','thrust','claw'].includes(kind)){this.noise(kind==='hammer'?.13:.075,'Attacks',kind==='pick'?2600:kind==='claw'?1500:900,{category:'sounds',gain:.75});this.tone(kind==='pick'?470:kind==='thrust'?250:120,.10,'Attacks','triangle',65,{category:'sounds',gain:.48});}
-    else if(kind==='drum'||kind==='treeSlam'){this.noise(.13,'Attacks',kind==='drum'?180:320,{category:'sounds',gain:.8,type:'lowpass'});this.tone(kind==='drum'?110:75,.2,'Attacks','sine',38,{category:'sounds',gain:.8});}
-    else if(kind==='grenade'){this.noise(.08,'Attacks',700,{category:'sounds',gain:.65});this.tone(240,.08,'Attacks','triangle',120,{category:'sounds',gain:.3});}
-    else if(kind==='web'){this.noise(.11,'Attacks',1300,{category:'sounds',gain:.65});this.tone(420,.12,'Magic','triangle',160,{category:'sounds',gain:.3});}
-    else if(kind==='stormSpear'){this.noise(.055,'Magic',3700,{category:'sounds',gain:.7,type:'highpass'});this.tone(1600,.13,'Magic','sawtooth',190,{category:'sounds',gain:.35});}
-    else if(kind==='runic'||kind==='moon'){this.tone(kind==='runic'?260:520,.15,'Magic','triangle',kind==='runic'?650:1040,{category:'sounds',gain:.6});this.tone(780,.10,'Magic','sine',390,{category:'sounds',gain:.25});}
-    else if(kind==='stone'){this.noise(.16,'Attacks',260,{category:'sounds',gain:1,type:'lowpass'});this.tone(85,.14,'Attacks','triangle',38,{category:'sounds',gain:.55});}
-    else if(kind==='roots'){this.noise(.16,'Attacks',480,{category:'sounds',gain:.9,type:'lowpass'});this.tone(170,.13,'Magic','triangle',78,{category:'sounds',gain:.55});}
-    else if(kind==='flame'){this.noise(.31,'Attacks',750,{category:'sounds',gain:1.15,type:'lowpass'});this.tone(78,.30,'Attacks','sawtooth',43,{category:'sounds',gain:.26});}
-    else if(kind==='lightning'){this.noise(.045,'Magic',3600,{category:'sounds',gain:.75,type:'highpass'});this.tone(1450,.11,'Magic','sawtooth',160,{category:'sounds',gain:.3});}
-    else if(kind==='melee'){this.noise(.095,'Attacks',1900,{category:'sounds',gain:.7});this.tone(190,.09,'Attacks','triangle',82,{category:'sounds',gain:.4});}
-    else if(kind==='siege'){this.noise(.15,'Attacks',340,{category:'sounds',gain:1.05,type:'lowpass'});this.tone(100,.20,'Attacks','triangle',47,{category:'sounds',gain:.7});}
-    else if(kind==='holy'){this.tone(660,.18,'Magic','sine',880,{category:'sounds',gain:.6});this.tone(990,.21,'Magic','sine',null,{category:'sounds',gain:.28});}
-    else if(kind==='frost'){this.noise(.07,'Magic',4200,{category:'sounds',gain:.4,type:'highpass'});this.tone(1180,.18,'Magic','sine',1560,{category:'sounds',gain:.4});}
-    else if(kind==='arcane'){this.tone(350,.16,'Magic','triangle',1150,{category:'sounds',gain:.6});this.tone(700,.12,'Magic','sine',400,{category:'sounds',gain:.28});}
-    else{this.noise(.035,'Attacks',1200,{category:'sounds',gain:.65});this.tone(210,.055,'Attacks','triangle',90,{category:'sounds',gain:.5});}
-  }
-  impact(kind){
-    if(['cannon','shell','grenade'].includes(kind)){this.noise(.23,'Impacts',380,{category:'sounds',gain:1.25,type:'lowpass'});this.tone(70,.23,'Impacts','sine',32,{category:'sounds',gain:.7});}
-    else if(kind==='stormSpear'){this.noise(.08,'Impacts',3400,{category:'sounds',gain:.8,type:'highpass'});this.tone(360,.09,'Magic','sawtooth',90,{category:'sounds',gain:.25});}
-    else if(kind==='treeSlam'){this.noise(.19,'Impacts',220,{category:'sounds',gain:1,type:'lowpass'});this.tone(70,.16,'Impacts','triangle',35,{category:'sounds',gain:.5});}
-    else if(kind==='roots'){this.noise(.19,'Impacts',260,{category:'sounds',gain:1,type:'lowpass'});this.tone(95,.12,'Impacts','triangle',42,{category:'sounds',gain:.4});}
-    else if(kind==='flame'||kind==='siege'){this.noise(.21,'Impacts',kind==='flame'?850:420,{category:'sounds',gain:1.25,type:'lowpass'});this.tone(75,.21,'Impacts','sine',35,{category:'sounds',gain:.65});}
-    else if(kind==='frost'){this.noise(.12,'Impacts',4000,{category:'sounds',gain:.7,type:'highpass'});this.tone(1600,.13,'Magic','sine',760,{category:'sounds',gain:.23});}
-    else if(kind==='holy'){this.tone(1046,.16,'Magic','sine',null,{category:'sounds',gain:.42});this.tone(1568,.17,'Magic','sine',null,{category:'sounds',gain:.18});}
-    else if(kind==='lightning'){this.noise(.075,'Impacts',3300,{category:'sounds',gain:.75,type:'highpass'});this.tone(290,.08,'Impacts','sawtooth',80,{category:'sounds',gain:.25});}
-    else if(kind==='arcane'){this.noise(.08,'Impacts',1500,{category:'sounds',gain:.6});this.tone(520,.13,'Magic','triangle',130,{category:'sounds',gain:.4});}
-    else{this.noise(.065,'Impacts',1200,{category:'sounds',gain:.75});this.tone(140,.08,'Impacts','triangle',68,{category:'sounds',gain:.35});}
-  }
   commandCue(event,payload={}){
     if(event==='general-promoted'&&!payload.upgrades?.length||event==='general-fortified'&&![5,10,15].includes(payload.amount)||event==='general-range'&&![1,1.5,2].includes(payload.bonus))return false;
     const stamp=this.now()/1000,key='commander:'+event;if(stamp-(this.last.get(key)??-Infinity)<.2)return false;this.last.set(key,stamp);
@@ -374,7 +360,8 @@ export class AudioManager{
     if(event==='defender-committed')return this.playSelectionVoice(payload);
     if(this.muted||this.disposed||!this.context||payload.visible===false||this.gameState?.paused&&['shot','aura-attack','damage-trace','chain','burn-proc','impact','hit','death','leak'].includes(event))return;
     if(['general-promoted','general-strike','general-fortified','general-range'].includes(event))return this.commandCue(event,payload);
-    if(event==='damage-trace'&&this.gameState?.phase!=='combat')return;
+    if(['hit','damage-trace'].includes(event))return;
+    if(this.currentCampaign&&['chain','burn-proc'].includes(event))return;
     if(event==='defender-select')return;
     if(['won','lost','reroll','reserve','move'].includes(event))this.cancelSelectionVoice();
     if(['won','lost'].includes(event))this.cancelBossVoice();
@@ -386,16 +373,8 @@ export class AudioManager{
     const cue=recordedAttackCue(event,payload,this.recordedDefenders);
     if(cue&&this.recordedEffects.has(cue)){
       const current=this.recordedDefenders.get((payload.source||payload.tower)?.family)?.cues;
-      const interval=(event==='damage-trace'||event==='aura-attack'&&current)?.35:event==='aura-attack'?.28:event==='impact'?INTERVALS.impact:event==='chain'||event==='burn-proc'?.12:INTERVALS.attack;
-      if(this.allow('recorded-attack:'+cue,interval))return this.playRecordedEffect(cue,{channel:event==='impact'?'Impacts':'Attacks'});return;
-    }
-    if(event==='shot'||event==='aura-attack'){
-      const kind=soundKind(payload);if(this.allow('attack:'+kind,INTERVALS.attack))this.attack(kind);return;
-    }
-    if(event==='impact'){if(this.allow('impact',INTERVALS.impact))this.impact(soundKind(payload));return;}
-    if(event==='hit'){
-      // Damage-over-time ticks must not generate a continuous hit-sound storm.
-      if(payload.directHit&&payload.damage>0&&this.allow('hit',INTERVALS.hit))this.noise(.04,'Impacts',500,{gain:.24,type:'lowpass',category:'sounds'});return;
+      const interval=event==='aura-attack' ? (current ? .35 : .28) : event==='chain'||event==='burn-proc' ? .12 : INTERVALS.attack;
+      if(this.allow('recorded-attack:'+cue,interval))return this.playRecordedEffect(cue,{channel:'Attacks'});return;
     }
     if(event==='death'){
       if(this.allow('death',INTERVALS.death)){this.noise(payload.enemy?.boss ? .42 : .20,'Voices',190,{gain:.8,type:'lowpass'});this.tone(payload.enemy?.boss?95:150,.24,'Voices','triangle',45,{gain:.45});}return;

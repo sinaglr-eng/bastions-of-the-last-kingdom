@@ -1,11 +1,20 @@
 # Aktuální stav projektu
 
-Aktualizováno **2026-12-26** · Codex a Antigravity · `main` · základ nasazení `0fc49c28`. Produkce 0.9.6.5 zahrnuje 144 základních modelů Antigravity v8 a 38 lidských šampionů v7. Staging zůstává na 0.9.6. Commander Pass zůstává návrh.
+Aktualizováno **2026-12-30** · Codex · [Produkce](https://forgedalliances.com/) **0.9.7** s FR-013 a 76 novými modely šampionů. Výchozí větev pro oba agenty je `main`. Staging zůstává na 0.9.6. Commander Pass zůstává návrh.
 Pravidla předání jsou v [AGENTS.md](../AGENTS.md). Podrobnosti předchozích relací včetně původních promptů a modelových rozhodnutí jsou v [historii předání](HANDOFF_HISTORY.md).
 
 ## Aktuální stav a hotové systémy
 
-**2026-12-26 · Codex · Human Champions v7 · produkce 0.9.6.5**
+**2026-12-30 · Codex · 0.9.7 · FR-013 a dokončení šampionů**
+
+- Hra používá 144 základních profilů a 114 modelů šampionů. Nové zdroje D01–D38 a E01–E38 jsou z pracovní kopie Codex `4a36` (základ `3961243b`), složka `output/design/dwarf-champion-review/`. Z ní byly převzaty pouze ověřené modely a jejich metadata. Lidské modely, nepřátelé a audio zůstávají.
+- [FR-013](FR013_FACTION_BALANCE_IMPLEMENTATION_PROMPT.md) platí pro nové hry se značkou `balanceVersion: 2`. Při načtení uložené hry a přehrání příkazů se zachová původní verze. Chybějící značka znamená 1. Neměnit historické registry.
+
+**2026-12-27 · Codex · Nepřátelé v7 · produkce 0.9.6.14**
+
+- `public/assets/geometric/reviewed-enemies.json` a `approved-enemies-v7/*.glb.gz` pokrývají 50 vln, čtyři přízračné varianty a dvě další podoby bosse vlny 50. V6 zůstává zdrojem historických testů mimo distribuční balík. Hra načítá modely podle vlny, sdílí geometrii a materiály, každá postava má vlastní kostru a přehrávání `Movement` a `Death`. Pravidla, odměny a D1 beze změny.
+
+**2026-12-26 · Codex · Human Champions v7 · základ z 0.9.6.5**
 
 - Commit `aae90d1e` obsahuje 38 lidských šampionů a jejich integraci. Pro úplnou verzi 0.9.6.5 použij navazující commit `b77cdf35` na větvi `main`. Zahrnuje i 144 základních modelů v8, zvuky, UI, pravidla, backend, migrace, sestavení a číslování verzí.
 
@@ -44,8 +53,8 @@ Pravidla předání jsou v [AGENTS.md](../AGENTS.md). Podrobnosti předchozích 
 
 | Oblast | Ověřený stav |
 | --- | --- |
-| Pracovní kopie | Výchozí větev pro oba agenty je `main` na GitHubu. Produkční zdroje 0.9.6.5 odpovídají `b77cdf35`. Před úpravami porovnej `HEAD` a `origin/main` po `git fetch origin`. Lokální návrhy a galerii zachovej odděleně. |
-| Produkce | [forgedalliances.com](https://forgedalliances.com/) · 0.9.6.5 · Worker `forged-alliances-production`, revize `24d457d2-3884-4064-aad8-5994f2cb5f2a` od 26. prosince 07:08 UTC na 100 % provozu. Stávající produkční D1 a protokol potvrzování běhů 1. |
+| Pracovní kopie | Zdroje produkce jsou v commitu `Synchronize Forged Alliances 0.9.7 with production` nad `b32199d5`. Ověř `git log -1 --oneline -- public/release.json` a `pnpm release:check`. Galerie, rozpracované návrhy a zdrojové modely zůstávají lokální. |
+| Produkce | [forgedalliances.com](https://forgedalliances.com/) · 0.9.7 · Worker `forged-alliances-production`, revize `04b5d1c1-448d-4998-a543-0dbafd7ccf99` od 30. prosince 10:56 UTC na 100 % provozu. Stávající produkční D1 a protokol potvrzování běhů 1. |
 | Staging | [Testovací hra](https://forged-alliances-staging.sinagl-r.workers.dev/) · 0.9.6 · Worker `forged-alliances-staging`, revize `7a7fe883-1c27-4d7f-819e-7378a009ae12` na 100 % provozu od 15:55 UTC. Všech 144 základních modelů Antigravity v8 je ověřeno na veřejné doméně. [Ověření výsledků a odměn](STAGING_RUN_CONFIRMATION_TEST.md). |
 | Původní web | [Sites /play/](https://forged-alliances.sinagl-r.chatgpt.site/play/) vrací hru `0.9.0`. Pouze jeho starší statistická služba hlásí edici `0.8.3`. `backend/SITES_DEPLOYMENT.json` a starý publikační protokol popisují tento cíl. GitHub Pages používá oddělený workflow. |
 | Funkce | Tři frakce, draft pěti rekrutů, merge a recepty, Maze Builder, 50 vln a Endless. Účty, lokální i cloudová pokračování, měsíční Hall of Fame a úspěchy, Commander výbava, odměny a offline hra. |
@@ -61,6 +70,19 @@ Podrobný provozní postup je v [nasazení](DEPLOYMENT.md) a [nastavení účtů
 
 ## Poslední provedené změny
 
+- **2026-12-30 · Codex · Git 0.9.7**. Do `main` patří nasazené změny 0.9.6.14 a 0.9.7 včetně testů a dokumentace. Otisk z `public/release.json` odpovídá produkci. Podrobnosti jsou v [DEPLOYMENT.md](DEPLOYMENT.md). Synchronizace nevyžaduje nové nasazení Workeru.
+  - Zvuky útoků a kontrola 272 hlášek jsou v `game/audio/`, `public/assets/audio/combat-effects-current/`, `tools/{master-attack-foley,build-current-combat-audio}.mjs`, `output/audio/attack-foley-current/{selected-clips,bank-build-report}.json`, `docs/audio/approved-combat-sounds-20261226.json`, `docs/{COMBAT_PRESENTATION,DEFENDER_VOICES}.md` a `tests/audio*.test.mjs`. Build používá schválené MP3 přímo z `public/`. K opakovanému masteringu jsou potřeba lokální zdroje.
+  - Z čistého výpisu Git indexu prošlo všech 2 754 testů a produkční sestavení. SHA-256 souborů `release.json`, `runtime-assets.json` a `offline-assets.json` se shodují s vydaným balíčkem.
+
+- **2026-12-30 · Codex · vydáno 0.9.7** nad `b32199d5`. Verze v `package.json`, `public/release.json`, provozní záznam v [DEPLOYMENT.md](DEPLOYMENT.md).
+  - `tools/import-reviewed-champions.mjs`, `data/reviewed-champions.json`, `public/assets/factions/reviewed-champions-v1/{forge,grove}/`, `tools/package-runtime-assets.mjs`, `game/render/{antigravity-basics,faction-attack-player,faction-battle-motion,faction-vfx-anchors,world}.js`. Schválené animace na kostře i pevných dílech, směr +X, body pro efekty zbraní, sjednocení měřítka elfích exportů.
+  - `data/fr013-approved.json`, `game/core/{fr013-registry,current-data,factions,combat,combat-rules,fr002-combat,faction-combat,sky-hunt,artifact-combat,visibility,game,run-state}.js`, `game/player-client.js`, `backend/{player-service,run-checkpoint,replay-work}.js`. Změněno 66 receptů, limity 4 jedy a 3 hoření, průchod efektů přes aury, kontrola od 65 %, přebíjení a plameny podle rychlosti, zásahy letců, plošné útoky a diagonální formace.
+  - `tests/{reviewed-champions,antigravity-basic-models,fr010-backend,fr010-client,fr010-core,fr013-data,fr013-combat,fr013-replay-compat}.test.mjs`. Prošlo 2 754 testů, oba buildy, devět simulací po 50 vlnách (umělé sestavy, semena 79/349/901, všechny tři varianty bosse, konec prohrou na vlně 50). Na produkci shoda 76/76 modelů včetně rozbalených SHA-256, tří manifestů a API. V Edge lokálně i na doméně načtení a zahájení boje jako host s osmi šampiony každé nové frakce. Snímky tří fází útoku lokálně pro Dwarf Axeman, Emerald Sentry a Ancient Dragon Patriarch.
+
+- **2026-12-27 · Codex · nasazeno 0.9.6.14 nad `b32199d5`.** `tools/import-reviewed-enemies.mjs` ověřil 50 souborů `wave-NN-approval.json` a SHA-256 modelů i kontrol v `output/design/enemy-wave-review/` oddělené pracovní kopie `4a36` (`3961243b`). Přebírá se jen schválená grafika. Výstup do `public/assets/geometric/{reviewed-enemies.json,approved-enemies-v7/}`.
+  - `game/render/{reviewed-enemy-motion,enemy-assets,enemy-model-loader,enemy-motion,battle-animation,world}.js`, `game/release.js`, `tools/package-runtime-assets.mjs`, `public/release.json`, `package.json`, `tests/{reviewed-enemies,render-regressions-v048,runtime-commander-art}.test.mjs`, `docs/{CURRENT_STATE,DEPLOYMENT}.md`. Zahrnuje schválené audio 0.9.6.13.
+  - Prošlo 2 742 testů, kontrola verze, build, Wrangler dry run a nasazení. V Edge ověřen první rekrut lokálně a na produkci, start vln 24 (Dwarves), 35 (Elves), 50 (Human) na samostatných hostovských pozicích. Pět modelů vizuálně zkontrolováno v pohybu i při pádu, animace všech 56 automaticky. Produkční soubory a offline manifest souhlasí pro 56 GLB, 34 efektů a 272 hlášek. Fyzický iPad a plný průchod kampaní neověřeny.
+
 - **2026-12-26 · Codex · GitHub main.** Sloučení historie GitHubu `4b6813d9` se čtyřmi commity `d077919c`, `0fc49c28`, `aae90d1e` a `b77cdf35`. Zachováno všech osm řádků pokynů z PR #1 v `AGENTS.md`. Aktualizovány `docs/CURRENT_STATE.md` a `docs/DEPLOYMENT.md`. Ověřeno číslo 0.9.6.5 a shoda herních souborů s `b77cdf35`. Beze změn na Cloudflare.
 
 - **2026-12-26 · Codex · Git 0.9.6.5.** `game/`, `ui/`, `data/`, `backend/`, balené soubory v `public/`, `tests/`, `tools/`, konfigurace, `AGENTS.md`, `README.md`, `docs/CURRENT_STATE.md` a [provozní záznam](DEPLOYMENT.md). Přesný seznam cest a hash získáš přes `git log -1 --name-only --grep="^Synchronize remaining production sources for Forged Alliances 0.9.6.5" main`. Pravidla v `.gitattributes` zachovávají bajty devíti souborů a offline workeru. Z čistého výběru prošla kontrola verze a 2 732 testů. Všech 2 367 souborů sestavení Vite odpovídá nasazenému balíčku. Na doméně ověřeno 15 souborů včetně manifestů a funkční API. Produkce i staging zůstaly beze změny.
@@ -73,16 +95,18 @@ Podrobný provozní postup je v [nasazení](DEPLOYMENT.md) a [nastavení účtů
 
 ## Rozpracováno / Známé chyby
 
+FR-013 · Přesné schválené tabulky mají přednost před obecným požadavkem nulového poklesu schopností a dosahu při kombinaci. V `tests/fr013-data.test.mjs` je explicitně zachyceno deset rozdílů na sedmi vazbách pro `royalarsenal`, `elvenking`, `emeraldgolem`, `griffinbomber`, `archangel` a `dw_ironstorm`. Případnou změnu těchto hodnot nejprve projednat jako revizi balancu.
+
 | Oblast | Vlastník / koordinace | Další stav |
 | --- | --- | --- |
-| Nové modely obránců | Antigravity → Codex · předání `antigravity-human-champions-v7-20261226` dokončeno. | 182/182 schválených modelů nasazeno. Pro další změny aktualizovat předání a použít importér. Rozsah uvolněn. |
-| Audio návrhy a revize | Antigravity připravil integraci v `public/assets/audio/`, `game/audio/`, `ui/main-menu.js`, `game/main.js`, `tools/build-current-combat-audio.mjs` a `tests/`. Zdrojové studio je v `output/audio/audio-studio-20261128/`. | Nasazeno a veřejně ověřeno. Součást lokálního commitu 0.9.6.5 včetně kontrolních součtů v `output/implementation/combat-effects-current/audio/selected-clips.json`. |
-| Sdílené zdroje hry | Codex dokončil synchronizaci 0.9.6.5. Zdroje hry jsou volné pro další práci. | Před úpravou ověř větev, stav a diff cílových cest. Lokální nesouvisející změny zachovej. |
+| Nové modely obránců | Antigravity + Codex · všechny frakce dokončeny. | 258/258 profilů nasazeno. Pro další změny aktualizovat předání a použít odpovídající importér. Rozsah uvolněn. |
+| Audio návrhy a revize | Antigravity a Codex · `public/assets/audio/`, `game/audio/`, `tools/build-current-combat-audio.mjs`, `output/audio/attack-foley-current/`. | 34 efektů a 272 hlášek veřejně ověřeno v 0.9.6.14. |
+| Sdílené zdroje hry | Codex dokončil synchronizaci produkční verze 0.9.7. Rozsah uvolněn. | Před úpravou ověř větev, stav a diff cílových cest. Zachovej nesouvisející lokální změny. |
 | Produkční přihlášení | Čeká potvrzení skutečným hráčem na hlavní doméně. | Předchozí úplné přihlášení potvrzeno na stagingu a původním Sites. Na produkci veřejná kontrola ověřila dostupnost metod; nový end-to-end průchod Google nebo skutečný registrační e-mail touto relací proveden nebyl. |
 | Griffin Scout | Starší desktopový incident zůstal nereprodukovaný. | [Report a rozsah ověření](../output/implementation/griffin-current/REPORT.md). |
 
 ## Další doporučené kroky
 
-1. Před další integrací modelů ověř nové předání proti 182 schváleným a nasazeným modelům. Před úpravami hry spusť `pnpm release:check`.
+1. Před další integrací modelů ověř nové předání proti 258 nasazeným profilům. Před úpravami hry spusť `pnpm release:check`.
 2. Potvrdit vlastní přihlášení a obnovený postup na hlavní doméně. Změny stagingu řešit samostatným nasazením podle rozsahu úkolu.
 3. Rozhodnout, zda případný rank pass zahrne pouze kosmetiku, nebo i herní odměny, a vyjasnit dopad na férovost žebříčku.

@@ -1,5 +1,5 @@
 import {distance} from './math.js';
-import {statusEffectAllowed} from './combat-rules.js';
+import {statusEffectAllowed,statusImmunityTransmission} from './combat-rules.js';
 import {immunityAuraCoverage} from './immunity-auras.js';
 export const skyHuntAura=stats=>stats.abilities?.find(a=>a.familyId==='sky-hunt'&&a.slowTrigger==='continuous aura');
 // Geometric coverage has no visibility, contact, damage or evasion gate.
@@ -16,6 +16,7 @@ export function skyHuntSlow(stats,source,enemy,{data,towers,immunityCoverage}={}
  // A legacy timed breach retains its full Slow permission. The modern Rune
  // exception belongs only to Dwarf Sky Hunt, never the global status gate.
  if(statusEffectAllowed(enemy,'slow'))return normal;
+ if(data?.fr013)return normal*statusImmunityTransmission(enemy,'slow',immunityCoverage??immunityAuraCoverage(enemy,towers,data),data);
  if(!data?.fr008||data.factionId!=='forge'||!enemy.physicalImmune)return 0;
  const coverage=immunityCoverage??immunityAuraCoverage(enemy,towers,data);
  return normal*(coverage?.physical.multiplier||0);

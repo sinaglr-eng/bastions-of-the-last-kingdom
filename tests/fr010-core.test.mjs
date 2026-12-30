@@ -18,7 +18,7 @@ function placed(g){for(const [x,z]of [[18,18],[17,18],[19,18],[18,17],[18,19]])a
 function combat(loadout={}){const g=new Game(data,{seed:4,loadout});placed(g);g.keep();g.startCombat();return g;}
 
 test('FR010 all 24 families have exactly A–H; approved combat profiles stay exact',()=>{
- const legacy=loadCurrentDatasets();for(const faction of ['crown','forge','grove']){const d=currentFactionData(faction),basics=Object.entries(d.towers).filter(([,u])=>!u.advanced);assert.equal(basics.length,8);assert.equal(new Set(basics.map(([id,u])=>{assert.equal(u.unitCode,recruitSlot(id));return u.unitCode;})).size,8);for(const [id,u]of Object.entries(d.towers)){const{unitCode,...a}=u,{unitCode:old,...b}=legacy[faction].towers[id];same(a,b);}}
+ const legacy=loadCurrentDatasets();for(const faction of ['crown','forge','grove']){const d=currentFactionData(faction,{balanceVersion:1}),basics=Object.entries(d.towers).filter(([,u])=>!u.advanced);assert.equal(basics.length,8);assert.equal(new Set(basics.map(([id,u])=>{assert.equal(u.unitCode,recruitSlot(id));return u.unitCode;})).size,8);for(const [id,u]of Object.entries(d.towers)){const{unitCode,...a}=u,{unitCode:old,...b}=legacy[faction].towers[id];same(a,b);}}
 });
 test('FR010 loadout, starting resources and RNG survive save without repeated income',()=>{
  const g=new Game(data,{seed:42,loadout:{'field-logistics':3,quartermaster:3,'deep-refit':3}});assert.equal(g.commandPoints.value,13);assert.equal(g.economy.gold,1090);g.place(18,18);const h=restoreRun(data,JSON.parse(JSON.stringify(serializeRun(g))));same(serializeRun(g),serializeRun(h));for(let i=0;i<50;i++)assert.equal(g.rng(),h.rng());assert.equal(h.economy.gold,1090);assert.equal(h.commandPoints.value,13);

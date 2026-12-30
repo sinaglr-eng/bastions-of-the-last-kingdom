@@ -32,7 +32,7 @@ export function createFactionAttackPlayer(actor,profile,{clips=actor?.animations
   if(typeof onVisualRelease!=='function')throw new TypeError('onVisualRelease must be a function');
   const idleClip=clips?.find(clip=>clip.name==='Idle'),attackClip=clips?.find(clip=>clip.name==='Attack');
   let skinned=false;actor.traverse(node=>{skinned||=!!node.isSkinnedMesh;});
-  if(!skinned||!idleClip||!attackClip||!(idleClip.duration>0)||!(attackClip.duration>0))throw new Error('Actual Idle and Attack clips with a real skin are required');
+  if((!skinned&&profile.modelFacing!=='+X')||!idleClip||!attackClip||!(idleClip.duration>0)||!(attackClip.duration>0))throw new Error('Expected Idle and Attack with a skin or reviewed rigid rig');
   const attackProfile=attackOf(profile),mode=modeOf(attackProfile),hasWeaponCycle=!!attackProfile.weaponCycle;
   const marker=attackProfile.eventSemantics?.releasePhase??attackProfile.releasePhase;
   const releasePhase=mode==='discrete'&&attackProfile.eventSemantics?.discreteRelease!==false&&Number.isFinite(marker)?clamp01(marker):null;

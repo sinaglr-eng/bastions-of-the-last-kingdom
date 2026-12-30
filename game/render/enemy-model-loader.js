@@ -16,7 +16,7 @@ export function retainedEnemyModelKeys(game,{figures=[],corpses=[],preview=null}
   return keys;
 }
 
-/** Decode only needed wave identities; never eagerly stream the 54-model pack. */
+/** Decode only needed wave identities; never eagerly stream the 56-model pack. */
 export class EnemyModelLoader{
   constructor({load,install,release=()=>{},protectedKeys=()=>new Set(),onFailure=()=>{},onReady=()=>{},concurrency=2,cacheSize=4}={}){
     Object.assign(this,{load,install,release,protectedKeys,onFailure,onReady,concurrency,cacheSize});this.entries=new Map();this.pending=new Map();this.loaded=new Map();this.failures=new Map();this.running=0;this.disposed=false;

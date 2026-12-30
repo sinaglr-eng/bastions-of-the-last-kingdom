@@ -68,9 +68,9 @@ export class Battlefield {
     this.assetLoads=new AssetLoadQueue(this.renderBudget.assetConcurrency);
     const enemyGLTF=new GLTFLoader();
     this.enemyLoader=new EnemyModelLoader({
-      load:entry=>this.assetLoads.run(()=>import.meta.env?.PROD&&entry.file.includes('approved-enemies-v6/')?loadPackedModel(enemyGLTF,{...entry,sha256:entry.assetSha256,packedFile:(entry.file.startsWith('assets/')?'':'assets/geometric/')+entry.file+'.gz'}):enemyGLTF.loadAsync(geometricEntryUrl(entry))),
+      load:entry=>this.assetLoads.run(()=>entry.packedFile?loadPackedModel(enemyGLTF,entry):enemyGLTF.loadAsync(geometricEntryUrl(entry))),
       concurrency:this.renderBudget.enemyConcurrency,cacheSize:this.renderBudget.touch?0:4,
-      install:(entry,asset)=>{asset.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});return installEnemyTemplate(this,entry,asset.scene);},
+      install:(entry,asset)=>{asset.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});return installEnemyTemplate(this,entry,asset.scene,asset.animations);},
       release:(key,asset)=>{if(this.enemyTemplates.get(key)===asset.scene)this.enemyTemplates.delete(key);disposeGeometricResources(asset.scene);},
       // Protect every actual borrower, including the last rendered frame and
       // the camp preview, until its private actor has been removed/disposed.
@@ -229,7 +229,7 @@ export class Battlefield {
     if(this.enemyManifestLoading||this.disposed)return;
     this.enemyManifestLoading=true;
     try{
-      const entries=await fetchGeometricEntries('geometric-enemies.json');
+      const entries=await fetchGeometricEntries('reviewed-enemies.json');
       if(this.disposed)return;
       this.enemyLoader.index(entries);this.requestEnemyModels();
     }catch(error){if(!this.disposed)console.warn('Geometric enemy assets unavailable.',error);}finally{this.enemyManifestLoading=false;}
@@ -397,7 +397,7 @@ export class Battlefield {
           object.add(foundation);actor.position.y=foundation.userData.deckHeight;
         }
         object.add(actor);object.position.copy(v3(t.x,0,t.z));this.scene.add(object);
-        actor.rotation.y=t.state==='ruin'||actor.userData.factionAttackEntry?.modelFacing==='-Z'?0:Math.PI;
+        actor.rotation.y=t.state==='ruin'||actor.userData.factionAttackEntry?.modelFacing==='-Z'?0:actor.userData.factionAttackEntry?.modelFacing==='+X'?Math.PI/2:Math.PI;
         if(ready&&t.tier===6)actor.add(rankAdornment(6));
         value={object,actor,signature,tower:t,modelKey,markerTemplate:!ready&&status!=='wall'?source:null,modelStatus:t.state==='ruin'?'wall':ready?'ready':actor.userData.defenderModelStatus,siege:!ready||t.state==='reserved'?null:siegeRig(actor),attack:!ready||['ruin','reserved'].includes(t.state)?null:attackRig(actor,t.family,towerStats(t,this.game.data)),hero:ready&&this.game.data.towers[t.family]?.unitKind!=='siege'&&!['ruin','reserved'].includes(t.state),phase:t.id*1.7};this.models.set(t.id,value);
       }

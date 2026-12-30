@@ -67,6 +67,12 @@ function weightedSurface(actor,bone,mode,side=0,surfaces=null){
 }
 export function prepareFactionVfxAnchors(actor,entry){
  const motion=entry.attack?.motionKind;if(!motion)return;
+ if(entry.modelFacing==='+X'){
+   const joint=actor.getObjectByName(safe(entry.modelSocket));
+   if(!joint)throw Error('Missing reviewed weapon joint: '+entry.modelSocket);
+   actor.userData.factionVfxAnchor={bone:joint.name,offset:[0,0,0],motion,weapon:entry.attack.weaponGroup,method:'Reviewed equipment joint'};
+   return;
+ }
  const names=candidates[motion]||melee;
  actor.updateMatrixWorld(true);
  const surface=socketSurfaces[entry.attack.weaponGroup];

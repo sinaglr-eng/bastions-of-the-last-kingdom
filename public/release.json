@@ -1,14 +1,14 @@
 {
-  "version": "0.9.6.5",
+  "version": "0.9.7",
   "name": "Forged Alliances TD",
   "edition": "Forged Alliances",
-  "date": "2026-12-26",
+  "date": "2026-12-30",
   "basicClasses": 8,
   "champions": 38,
   "secretChampions": 1,
   "defenderVariants": 86,
   "artRevision": "basic-defenders-v7",
-  "enemyArtRevision": "approved-enemies-v6",
+  "enemyArtRevision": "approved-enemies-v7",
   "championRecipes": 38,
   "championAscension": false,
   "championClassifications": {
@@ -19,7 +19,7 @@
     "Secret": 1
   },
   "authoring": "Blender 5.2",
-  "enemyVariants": 54,
+  "enemyVariants": 56,
   "enemyLanguage": "en",
   "sceneryRevision": 20,
   "battlefield": "Borderland Meadow",
@@ -278,5 +278,5 @@
   "commanderUIRevision": "fr012-v080",
   "commanderSilhouette": true,
   "artifactIllustrationRevision": "geometric-v080",
-  "sourceFingerprint": "d8c711cbea02aa3009f061d4fa5d4f2d5a6877a9f624358e58f6697ac2301c59"
+  "sourceFingerprint": "56fc0f88dcff71a511743ee2a8b525a1ba5db3f0e6ee8e991e16098f92fcae7c"
 }

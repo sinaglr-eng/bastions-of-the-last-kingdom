@@ -118,14 +118,26 @@ test('iPad gesture resumes the context synchronously, pending resume precedes sp
   rejected.audio.unlock();assert.equal(await rejected.audio.play('defender-committed',{tower:tower()}),false);rejected.audio.dispose();
 });
 
-test('missing or undecodable recordings fail softly and a later committed defender can retry',async()=>{
+test('a missing recording falls back to the other take, both undecodable takes fail silently',async()=>{
   let attempts=0;
   const h=harness({voiceRandom:()=>.1,fetchAudio:async()=>++attempts===1?{ok:false}:response(1)});h.audio.unlock();
-  assert.equal(await h.audio.play('defender-committed',{tower:tower(1)}),false);
-  assert.equal(await h.audio.play('defender-committed',{tower:tower(2)}),true);assert.equal(attempts,2);
+  assert.equal(await h.audio.play('defender-committed',{tower:tower(1)}),true);assert.equal(attempts,2);
+  assert.equal(await h.audio.play('defender-committed',{tower:tower(2)}),true);assert.equal(attempts,3);
   h.context.decodeAudioData=()=>Promise.reject(new Error('bad audio'));
   h.audio.setSelectionCatalogue({soldier:['/bad-a.wav','/bad-b.wav']});
   assert.equal(await h.audio.play('defender-committed',{tower:tower(3)}),false);h.audio.dispose();
+});
+
+test('only the latest commit speaks when the catalogue arrives after Keep',async()=>{
+  const pending=defer(),url='https://example.test/voices.json';
+  const h=harness({voiceRandom:()=>.9,selectionCatalogue:{},fetchAudio:async u=>u===url?pending.promise:response(u.includes('-b.')?2:1)});
+  h.audio.unlock();
+  const loading=h.audio.loadSelectionCatalogue(url);
+  const first=h.audio.play('defender-committed',{tower:tower(1)});
+  const last=h.audio.play('defender-committed',{tower:tower(2)});
+  pending.resolve({ok:true,url,json:async()=>catalogue});
+  assert.equal(await loading,1);assert.equal(await first,false);assert.equal(await last,true);
+  assert.deepEqual(h.context.speech.map(source=>source.buffer.clip),[2]);h.audio.dispose();
 });
 
 test('place, keep and combine retain synthetic sounds while inspection never starts or interrupts committed speech',async()=>{

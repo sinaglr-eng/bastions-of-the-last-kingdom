@@ -8,5 +8,5 @@ export function enemyRevealed(enemy,game,observer=null){
   const r=enemyRulesFor(game).reveal;
   if(game.grid.checkpoints.some(point=>distance(point,enemy)<=r.checkpointRadius))return true;
   if(observer&&distance(observer,enemy)<=r.defenderRadius)return true;
-  return game.towers.some(tower=>tower.state==='active'&&distance(tower,enemy)<=Math.max(r.defenderRadius,tower.family==='cleric'?r.clericRadius:towerStats(tower,game.data).detectionRange||0));
+  return game.towers.some(tower=>tower.state==='active'&&distance(tower,enemy)<=Math.max(r.defenderRadius,!game.data.fr013&&tower.family==='cleric'?r.clericRadius:towerStats(tower,game.data).detectionRange||0));
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "combat-effects-20261129-32243fdc2fa6",
+  "revision": "attack-foley-6bfb05a213e7",
   "music": [
     {
       "id": "iron_build",
@@ -55,7 +55,7 @@
       "title": "Bastions of the Realm",
       "phase": "menu",
       "url": "../music/studio-20261129/menu_bastions.mp3",
-      "durationSeconds": 96.0,
+      "durationSeconds": 96,
       "sha256": "1a2aeb22ba3d90fbc09733ae7b390cc3d584fb2b4cf37ed06d6056bfd4fcda1c",
       "bytes": 2305297,
       "model": "models/lyria-realtime-exp",
@@ -67,7 +67,7 @@
       "title": "The War Table",
       "phase": "menu",
       "url": "../music/studio-20261129/menu_war_table.mp3",
-      "durationSeconds": 96.0,
+      "durationSeconds": 96,
       "sha256": "dc11146234c9f67fff7f2b00a893007003819d7f46cf82f4bd8ac3df428ca029",
       "bytes": 2305297,
       "model": "models/lyria-realtime-exp",
@@ -79,7 +79,7 @@
       "title": "Hearth and Anvil",
       "phase": "build",
       "url": "../music/studio-20261129/forge_build.mp3",
-      "durationSeconds": 96.0,
+      "durationSeconds": 96,
       "sha256": "be1d7c117861e32e1a210bd5e728e0adb9e2eaab79bed38790077a60e35a0ebe",
       "bytes": 2305297,
       "model": "models/lyria-realtime-exp",
@@ -91,7 +91,7 @@
       "title": "Silver Canopy",
       "phase": "build",
       "url": "../music/studio-20261129/grove_build.mp3",
-      "durationSeconds": 96.0,
+      "durationSeconds": 96,
       "sha256": "5b616ecb0a038d007b72e0d54e2ae239620c3d269e3ccaf92dfb40a8a1ee92fc",
       "bytes": 2305297,
       "model": "models/lyria-realtime-exp",
@@ -103,7 +103,7 @@
       "title": "Forged Alliance",
       "phase": "battle",
       "url": "../music/studio-20261129/alliance_battle.mp3",
-      "durationSeconds": 96.0,
+      "durationSeconds": 96,
       "sha256": "b21a2dd554ba774a989216f4e3779fa0f08e0b4fd42876aa90a89d75e177a2e7",
       "bytes": 2305297,
       "model": "models/lyria-realtime-exp",
@@ -115,7 +115,7 @@
       "title": "The Wyvern Queen's Shadow",
       "phase": "battle",
       "url": "../music/studio-20261129/wyvern_boss_battle.mp3",
-      "durationSeconds": 96.0,
+      "durationSeconds": 96,
       "sha256": "bbc232e636c27370ab5c3127efa3213cc13d9b46a54a4c2eba18fe736e5e2605",
       "bytes": 2305297,
       "model": "models/lyria-realtime-exp",
@@ -125,439 +125,556 @@
   ],
   "effects": [
     {
-      "id": "arrow",
-      "url": "../attacks/shared-20261011/attack_arrow.mp3",
-      "durationSeconds": 0.8,
-      "sha256": "d029e3b721750e163057a8e519516e0e2a3e697132de472f388e1e014c3c29d6"
-    },
-    {
       "id": "sword",
-      "url": "../attacks/shared-20261011/attack_sword.mp3",
-      "durationSeconds": 0.8,
-      "sha256": "d38b8f1c2114e2dbc2f593e06eb01c8e517f9047c44da78e09c33d90709d0c1f"
+      "sha256": "08a1b8f80d00c024a1d29f1b9e2294c69abfbc287f0f337bfbaca349bdabe0b0",
+      "bytes": 20204,
+      "durationSeconds": 0.9403333333333334,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A sharp steel longsword slicing through air. Bright metallic shhhring of a real tempered blade vibrating over a forceful whipping air swish. Very distinct steel sword slash, small hilt rattle, no clash. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "sword",
+        "blade_ring"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/sword.mp3",
+      "url": "foley_sword.mp3"
     },
     {
       "id": "spear",
-      "url": "../attacks/shared-20261011/attack_spear.mp3",
-      "durationSeconds": 0.6802494331065759,
-      "sha256": "5a119884680f18cc8ac2962d1e5a9a0da09b73cbd18ac2a3741169d5ad284d49"
-    },
-    {
-      "id": "hammer",
-      "url": "../attacks/shared-20261011/attack_hammer.mp3",
-      "durationSeconds": 0.88,
-      "sha256": "a2ae256f9bc7e7a3e47e4a746fabc6f570be0a7ee76990b2a646eba9c885ad3b"
-    },
-    {
-      "id": "runic_bolt",
-      "url": "../attacks/shared-20261011/attack_runic_bolt.mp3",
-      "durationSeconds": 0.8,
-      "sha256": "8cbc9bde82f739e10207915af48d38e5b9b2fef41139dc6dea84b4e77f3218d1"
-    },
-    {
-      "id": "heavy_bolt",
-      "url": "../attacks/shared-20261011/attack_heavy_bolt.mp3",
-      "durationSeconds": 1,
-      "sha256": "24be99c1cc62b369324baec1af43e9ff84ed3ed918654c078b81fdc52d4a4a11"
-    },
-    {
-      "id": "stone",
-      "url": "../attacks/shared-20261011/attack_stone.mp3",
-      "durationSeconds": 1.08,
-      "sha256": "09343b6aba18820f43424fa7defd1a631a7b909cbf91f01fd93a31d938e4d5f2"
-    },
-    {
-      "id": "charge",
-      "url": "../attacks/shared-20261011/attack_charge.mp3",
-      "durationSeconds": 1,
-      "sha256": "a0a536bd152daaa863f7f887170a3504b4cb47eca235f88919a61bfd2d6415cb"
-    },
-    {
-      "id": "toxic_canister",
-      "url": "../attacks/shared-20261011/attack_toxic_canister.mp3",
-      "durationSeconds": 1,
-      "sha256": "e612ebb783934aaf7ed8911d32bd765705a45d91c7e01a6a17fc0f9f33cc0cee"
-    },
-    {
-      "id": "nature",
-      "url": "../attacks/shared-20261011/attack_nature.mp3",
-      "durationSeconds": 1,
-      "sha256": "df36bc8de6492964657a2661b9f84e29b5784310ab425238167031978e3fb072"
-    },
-    {
-      "id": "arcane",
-      "url": "../attacks/shared-20261011/attack_arcane.mp3",
-      "durationSeconds": 0.88,
-      "sha256": "b41899e5f4d502560d782233457c5843c7f3b32dba4d46a528361894fe049ff7"
-    },
-    {
-      "id": "holy",
-      "url": "../attacks/shared-20261011/attack_holy.mp3",
-      "durationSeconds": 1,
-      "sha256": "58647d2db8015c0a3072dfa5f1fa9b1a5756af32ff9af31da11f03501d73eda7"
-    },
-    {
-      "id": "frost",
-      "url": "../attacks/shared-20261011/attack_frost.mp3",
-      "durationSeconds": 1,
-      "sha256": "f4b66c197f8ef382d059fb24bbc255b03e8e08f01199f295531d7e44ded7d974"
-    },
-    {
-      "id": "lightning",
-      "url": "../attacks/shared-20261011/attack_lightning.mp3",
-      "durationSeconds": 0.8,
-      "sha256": "e949794017f9dc5cb3c5cfb7b9697a5f8bc42d4081a62f0f690d391480b81eb4"
-    },
-    {
-      "id": "fire",
-      "url": "../attacks/shared-20261011/attack_fire.mp3",
-      "durationSeconds": 1.08,
-      "sha256": "6b279ddc3eedcd938b181727c745db69f67d2e960621ea2871488d9826d50483"
+      "sha256": "2364b60ba17c2a3fc2bc26b213e38556d1bdbbff876f21cf73e09af6e54cb2e3",
+      "bytes": 9164,
+      "durationSeconds": 0.38635416666666667,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A wooden spear thrust forward in one sharp jab, leather hand sliding along ash shaft, slim metal point hissing sharply through air, taut shaft vibrating. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "spear",
+        "flight"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/spear.mp3",
+      "url": "foley_spear.mp3"
     },
     {
       "id": "axe",
-      "sha256": "ca895ab74b6d144e0c52896afd5700992710beaaee0e021e8753dc366a921e3f",
-      "bytes": 25946,
-      "prompt": "One heavy axe cleave, weighty fast cutting whoosh ending in a short metal impact, dry close game effect.",
-      "durationSeconds": 0.48,
-      "modelId": "eleven_text_to_sound_v2",
-      "generationId": "aWsv7XTpxV33hkUCCjzR",
-      "nodeId": "vwWT2tH6YS2DrhPdPSSn",
-      "sessionId": "2izWAI9l6my5a6zfATUX",
-      "take": 1,
-      "measuredRms": 0.2035362575851403,
-      "peak": 0.975563108921051,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.48,
-      "clippedPercent": 0,
-      "gain": 0.786100726712395,
-      "selectionReason": "User-approved 2026-11-29 (original take verified and kept exact).",
-      "sourceFile": "output/implementation/combat-effects-current/audio/variants/axe-1.mp3",
-      "url": "attack_axe.mp3",
+      "sha256": "397e2d9e7e6b5db4284a2ad688d7b8d46a5b966149f1b9e8f58d3759f6ff7d65",
+      "bytes": 21644,
+      "durationSeconds": 1.0118541666666667,
+      "gain": 1,
       "approved": true,
-      "status": "approved"
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Loud resonant swoooosh of a long heavy broad axe swung wildly in a wide arc past the microphone. Massive air movement with a thick and weighty flapping whirling sound and a low metal hum. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "cleaver",
+        "steel"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/axe.mp3",
+      "url": "foley_axe.mp3"
     },
     {
-      "id": "cannon",
-      "sha256": "31bc3f1271d507461ef289224cb1a1b61c2224ddd7899c00a8d91f1ebba84891",
-      "bytes": 24494,
-      "prompt": "One heavy iron cannon shot, punchy low cannon boom with a compact decay, dry close game effect.",
-      "durationSeconds": 0.96,
-      "modelId": "synth_v2",
-      "generationId": "Qmf5Q4bmYlMs2IGvNwTl",
-      "nodeId": "E5vi0c7QS9utCG61Zig1",
-      "sessionId": "zwrDQxFTHRjgTybPCyNo",
-      "take": 4,
-      "measuredRms": 0.2049,
-      "peak": 0.6112,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.96,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 massive iron siege cannon blast with deep shockwave)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_cannon.mp3",
-      "url": "attack_cannon.mp3",
+      "id": "hammer",
+      "sha256": "a8e014bb4da16e600919b13b46c37649f39eec74ade5da00cca10ad7827f0ee5",
+      "bytes": 23084,
+      "durationSeconds": 1.0998333333333334,
+      "gain": 1,
       "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "claw",
-      "sha256": "ea9d57f3f012d3341031df2921f41e4e560862469692b2339313d5f37f37026e",
-      "bytes": 13209,
-      "prompt": "One creature claw slash, fast rough slicing scrape with a short clean impact, dry isolated game effect.",
-      "durationSeconds": 0.48,
-      "modelId": "synth_v2",
-      "generationId": "gAhrklXAgnZPCyCR6UIe",
-      "nodeId": "4NCXl6HUqIYhV5HyRW7A",
-      "sessionId": "sapM5aLb8myh8vv8d4i6",
-      "take": 1,
-      "measuredRms": 0.1092,
-      "peak": 0.5281,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.48,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 ferocious 3-talon razor beast slash with visceral swipe impact)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_claw.mp3",
-      "url": "attack_claw.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "electric_arc",
-      "sha256": "da2d1abc0602295745b6f685d4fb2566daf373ea1746d0055c5ba930e4d73d37",
-      "bytes": 16971,
-      "prompt": "A single close electrical discharge, sharp snapping crack with a brief bright crackling tail, dry isolated game effect.",
-      "durationSeconds": 0.64,
-      "modelId": "take",
-      "generationId": "cR7UDJDUGCCIGh2AkK1U",
-      "nodeId": "6ziRuNL1n1SdG1kImPJC",
-      "sessionId": "p7X9ZLeZGHyxMrCpj8AE",
-      "take": 3,
-      "measuredRms": 0.0658,
-      "peak": 0.6874,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.64,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (Upgraded to fuller take 4 with soft peak ceiling (0.000% clip))",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_electric_arc.mp3",
-      "url": "attack_electric_arc.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "ent_slam",
-      "sha256": "f24b0f62f55c460b0b829a4d1b965e2e6d4534cfb0847453f138461874ba715a",
-      "bytes": 18225,
-      "prompt": "One huge wooden fist slam, dense woody crack and earthy thud with a short decay, dry close game effect.",
-      "durationSeconds": 0.68,
-      "modelId": "take",
-      "generationId": "ljAcBQPmvO8zx5aMclwP",
-      "nodeId": "y85gVmk8GVyXg79sB2ZM",
-      "sessionId": "8571qIBbg4xlv5FYopxa",
-      "take": 1,
-      "measuredRms": 0.1048,
-      "peak": 0.5737,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.68,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (Remastered take 1 removing 1.08 intersample clipping (0.000% clip))",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_ent_slam.mp3",
-      "url": "attack_ent_slam.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "explosive_impact",
-      "sha256": "5143aedc3025493c70819872b61aac3530285c9de49ae7ab87a67ca32a87eeac",
-      "bytes": 25121,
-      "prompt": "One small explosive impact, sharp crack and compact low debris thump, dry isolated game effect.",
-      "durationSeconds": 0.98,
-      "modelId": "synth_v2",
-      "generationId": "vUFvQH9kBSI7sbdZL7nq",
-      "nodeId": "uaY9jKVGrWZ0AMUSwtGk",
-      "sessionId": "BseEbJmPqP0ZlroxqjVa",
-      "take": 3,
-      "measuredRms": 0.1966,
-      "peak": 0.7424,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.98,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 full fiery explosion with shockwave crack and flying debris)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_explosive_impact.mp3",
-      "url": "attack_explosive_impact.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "fire_breath",
-      "sha256": "e1da66f28ec585edff501f00a64e472459cc781344c309c017a35e8d8b16a681",
-      "bytes": 53333,
-      "prompt": "One short close flamethrower burst, forceful ignition whoosh into a compact roaring flame tail, isolated game effect.",
-      "durationSeconds": 2.15,
-      "modelId": "synth_v2",
-      "generationId": "YXP0Kj3NMIRWXf2qFlhi",
-      "nodeId": "BAEkDxSU9UeEitwbnR3M",
-      "sessionId": "QFgXw4Tej39RtETQSD51",
-      "take": 1,
-      "measuredRms": 0.2017,
-      "peak": 0.8228,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 2.15,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 extended 2.15s roaring dragon flame stream with crackle)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_fire_breath.mp3",
-      "url": "attack_fire_breath.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "gatling",
-      "sha256": "c17a2fe60f9ca8c665a3affd0ecc5de930870d2050e0725606db191f2dcba1c6",
-      "bytes": 13836,
-      "prompt": "One rotary gun round, sharp compact report and a tight mechanical barrel click, dry isolated game effect.",
-      "durationSeconds": 0.5,
-      "modelId": "synth_v2",
-      "generationId": "OgpipGp0EnR87xooVt2s",
-      "nodeId": "qQO97AkCf80YM6IqzDPz",
-      "sessionId": "Se4zvUrQTunMadg6YdOd",
-      "take": 4,
-      "measuredRms": 0.1499,
-      "peak": 0.8374,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.5,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 rapid 4-round rotary machine-gun burst with mechanical bolt clicks)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_gatling.mp3",
-      "url": "attack_gatling.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "grenade_throw",
-      "sha256": "a905f77b64429da0827951130f8fdd216648d135627ac648367968993313c089",
-      "bytes": 24494,
-      "prompt": "One metal grenade being thrown, quick weighty airy swish with a tiny metal rattle, dry close game effect.",
-      "durationSeconds": 0.96,
-      "modelId": "synth_v2",
-      "generationId": "8lkEW3YkyMMHiE9UMBAW",
-      "nodeId": "NRN00SHtoeXz4Xv7qkiT",
-      "sessionId": "qPM5KR05NJDbB2VFg6XY",
-      "take": 3,
-      "measuredRms": 0.175,
-      "peak": 0.7547,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.96,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 two-stage grenade throw whoosh followed by crisp grenade detonation)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_grenade_throw.mp3",
-      "url": "attack_grenade_throw.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "mortar",
-      "sha256": "609df1a4f795db3817c08396a4d6d1d6620fc8a626f20f00896058116a79882f",
-      "bytes": 22613,
-      "prompt": "One mortar launch, deep hollow pneumatic thump and short muzzle resonance, dry close game effect.",
-      "durationSeconds": 0.88,
-      "modelId": "synth_v2",
-      "generationId": "SrjWIwlIvifu2RAP0O3i",
-      "nodeId": "48keYh3soJytUiDaQ1dJ",
-      "sessionId": "SLvj7wzTyKvVd7XTEyMV",
-      "take": 4,
-      "measuredRms": 0.1803,
-      "peak": 0.6246,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.88,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 heavy artillery/cannon mortar firing boom with iron barrel resonance)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_mortar.mp3",
-      "url": "attack_mortar.mp3",
-      "approved": true,
-      "status": "approved"
-    },
-    {
-      "id": "musket",
-      "sha256": "f888afa3526b5cb21c411984fb0e269a1a3897ec403e8e389770a68d4a8a342b",
-      "bytes": 18225,
-      "prompt": "One close musket gunshot, crisp gunpowder crack with a short mechanical tail, dry isolated game effect.",
-      "durationSeconds": 0.68,
-      "modelId": "synth_v2",
-      "generationId": "11cSMHH9Y9A4Jfbv3T4b",
-      "nodeId": "npp2VerKNFlQGtM6LQTb",
-      "sessionId": "95wwwGky1idc9cFB04cP",
-      "take": 2,
-      "measuredRms": 0.1152,
-      "peak": 0.7833,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.68,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 sharp rifle/musket crack with gunpowder punch and outdoor echo)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_musket.mp3",
-      "url": "attack_musket.mp3",
-      "approved": true,
-      "status": "approved"
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Great dwarven warhammer swung in a steep overhead arc. A heavy air displacement with a deep short whoomp, leather strain and rattling chain on its iron head. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "hammer",
+        "cleaver"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/hammer.mp3",
+      "url": "foley_hammer.mp3"
     },
     {
       "id": "pickaxe",
-      "sha256": "b1b03ef79dce6e59c8827c62194a37db34430b24bfa5a312ed951fbbee144089",
-      "bytes": 15090,
-      "prompt": "One pickaxe strike against armor, hard pointed metallic clink and a short mineral crunch, dry isolated game effect.",
-      "durationSeconds": 0.56,
-      "modelId": "synth_v2",
-      "generationId": "FCUBGffwZTNVB4pt9AFN",
-      "nodeId": "JpgLikOtsGHHvMJypja5",
-      "sessionId": "g0hUSzynSZUqtgal356L",
-      "take": 3,
-      "measuredRms": 0.0893,
-      "peak": 0.8902,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.56,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 forged steel pickaxe strike on granite rock with cascading stone chips)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_pickaxe.mp3",
-      "url": "attack_pickaxe.mp3",
+      "sha256": "f6a6cdc1839efb87415bc226a736f12d3691acbfbc859ab0251b76e5d1280211",
+      "bytes": 25964,
+      "durationSeconds": 1.2428541666666666,
+      "gain": 1,
       "approved": true,
-      "status": "approved"
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A miner's metal pickaxe swinging swiftly through the air, a narrow whistling whoosh with a sharp metallic resonating head and a little rattling iron. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "pickaxe",
+        "flight",
+        "blade_ring"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/pickaxe.mp3",
+      "url": "foley_pickaxe.mp3"
     },
     {
-      "id": "storm_spear",
-      "sha256": "a72eb3b590547514a07031952ab9bd1e2fa9a7380c2f218ef752f9c8220a90c0",
-      "bytes": 18852,
-      "prompt": "One electrified spear strike, sharp metallic thrust with a short sizzling electrical snap, dry close game effect.",
-      "durationSeconds": 0.72,
-      "modelId": "synth_v2",
-      "generationId": "YgAsk02tKHa9FBxB0V9k",
-      "nodeId": "M3faxYDs7m37eCxFVeoJ",
-      "sessionId": "Mik0g1WzWkwfzwxjTyY9",
-      "take": 3,
-      "measuredRms": 0.1451,
-      "peak": 0.8936,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.72,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 lightning-charged spear thrust with thunderbolt whip-crack and thunder)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_storm_spear.mp3",
-      "url": "attack_storm_spear.mp3",
+      "id": "arrow",
+      "sha256": "8e5f1ff14067401b8ba8f28237f39f85d89edfa986b7f84c8b3d7c9074e4598e",
+      "bytes": 19244,
+      "durationSeconds": 0.909125,
+      "gain": 1,
       "approved": true,
-      "status": "approved"
+      "status": "approved",
+      "prompt": "A single traditional archery shot recorded beside a full size wooden hunting bow. A taut bowstring releasing an arrow, sudden crisp strong THWANG with a short, clearly resonating flexing wooden limb and a tight natural string buzz dying out within a third of a second. Close perspective, real outdoor archery range sound, isolated. Only one shot, no impact, no target noise, no music or background.",
+      "layers": [
+        "limb_snap",
+        "yew",
+        "fletching",
+        "arrow_whistle"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/arrow.mp3",
+      "url": "foley_arrow.mp3"
     },
     {
-      "id": "war_drum",
-      "sha256": "be3d7d919b7d068068e0c8ca337e5cd4d0a17c678396995323f43ef5a6c0284b",
-      "bytes": 16344,
-      "prompt": "One deep taut war drum hit from a wooden mallet, punchy skin thump with a short natural decay, isolated close sound.",
-      "durationSeconds": 0.62,
-      "modelId": "synth",
-      "generationId": "RXtb31okmk0guGBPkNsm",
-      "nodeId": "btCblCp8Z2Ml4prA4ovA",
-      "sessionId": "OSRXF54zS2tsQePmXJUG",
-      "take": 3,
-      "measuredRms": 0.1518,
-      "peak": 0.7929,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.62,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (Fresh punchy taut war-drum strike (replaces -28 dB ultra-quiet take 3))",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_war_drum.mp3",
-      "url": "attack_war_drum.mp3",
+      "id": "heavy_bolt",
+      "sha256": "a1edf10c3d00e380975449889cecccc01b6aee51035f53715fff7946f271fb91",
+      "bytes": 14444,
+      "durationSeconds": 0.6529375,
+      "gain": 1,
       "approved": true,
-      "status": "approved"
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A huge medieval wooden ballista firing a bolt. Powerful dry mechanical latch release clack, thick twisted rope snapping taut with a deep twang and a fast bolt ripping air. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "heavy_bolt",
+        "bowstring",
+        "flight"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/heavy_bolt.mp3",
+      "url": "foley_heavy_bolt.mp3"
+    },
+    {
+      "id": "stone",
+      "sha256": "564503f195127563f4512d80e107ce4b5ed58c0de124ad76cf25677a7341b1a5",
+      "bytes": 28364,
+      "durationSeconds": 1.3551666666666666,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Medieval catapult throwing a boulder. Wooden throwing arm groans and springs loose with a loud clattering rope release and deep air swish. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "stone",
+        "cleaver"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/stone.mp3",
+      "url": "foley_stone.mp3"
+    },
+    {
+      "id": "grenade_throw",
+      "sha256": "609588ad971edd58b5bbef85480851d5d1b4698a73208a5fd3aa74effed46e7b",
+      "bytes": 14924,
+      "durationSeconds": 0.6856666666666666,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. One small iron fuse bomb thrown away quickly. Loose metal pin rattle and short sizzling fuse whooshing past the ear. No explosion. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "grenade_throw",
+        "flight",
+        "gas"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/grenade_throw.mp3",
+      "url": "foley_grenade_throw.mp3"
+    },
+    {
+      "id": "musket",
+      "sha256": "346211bcd8ad4faacf23a5e9c2edc5cce905f3562254d496b1953bb2dc113a9f",
+      "bytes": 13964,
+      "durationSeconds": 0.6291666666666667,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. One loud antique flintlock musket gunshot, crisp hammer click almost simultaneous with a sharp powder crack and short smoky hiss. Authentic black powder firearm, outdoors. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "musket",
+        "cannon"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/musket.mp3",
+      "url": "foley_musket.mp3"
+    },
+    {
+      "id": "cannon",
+      "sha256": "721b548e1ae62db51d7127a72ea5c8fdffc9ceb1b596235d05e6a0968e44cea5",
+      "bytes": 22124,
+      "durationSeconds": 1.0520625,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Single massive medieval black powder cannon firing. Abrupt fiery muzzle blast and deep booming sub bass pressure with short rolling outdoor tail, no second explosion. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "cannon"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/cannon.mp3",
+      "url": "foley_cannon.mp3"
+    },
+    {
+      "id": "mortar",
+      "sha256": "02e548d3d54bc8cc43e9487091ee351db148850692a82a5c390ad895469cde95",
+      "bytes": 19244,
+      "durationSeconds": 0.8927083333333333,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A single short barreled mortar fires one shell. Distinct hollow low tubular thwump and pressurized gas puff followed by a brief fading shell whistle. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "mortar",
+        "cannon",
+        "flight"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/mortar.mp3",
+      "url": "foley_mortar.mp3"
+    },
+    {
+      "id": "gatling",
+      "sha256": "6044e73ba11cfed7927a912d1aa747255e8bb6fee580f7b6c31ab1b4b300e70a",
+      "bytes": 29324,
+      "durationSeconds": 1.392375,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Fast continuous rotary machine gun firing a dense even stream of staccato gunshots throughout, metallic receiver cycling and rotating gears underlying the sharp gunfire. Steady burst for a loop. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "gatling",
+        "gatling",
+        "gatling",
+        "gatling"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/gatling.mp3",
+      "url": "foley_gatling.mp3"
+    },
+    {
+      "id": "claw",
+      "sha256": "a2cb465f19ec1f839bdcdbf4be2f8f0eaef3ff5c2fa5bff3d6920c4ffb9f95b5",
+      "bytes": 14924,
+      "durationSeconds": 0.683,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Raking razor talons whipping by in one fast slash with a short guttural bird of prey snarl, rustle of large wings and air rushing through claws. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "claw"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/claw.mp3",
+      "url": "foley_claw.mp3"
+    },
+    {
+      "id": "ent_slam",
+      "sha256": "1935b346d5c686056a2afdbc438ed711554032e71a5392306269e9ca31221887",
+      "bytes": 14924,
+      "durationSeconds": 0.6887083333333334,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A huge tree creature swings its branch-like fist. Thick wood bending and splitting, branches snapping and heavy rustling leaves moving through air. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "ent_slam"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/ent_slam.mp3",
+      "url": "foley_ent_slam.mp3"
     },
     {
       "id": "web_spit",
-      "sha256": "11db08914566c8d4710c5557c8084defe61d5493ad335562211a62faf282f636",
-      "bytes": 15717,
-      "prompt": "One spider venom web spit, sharp wet snap and a brief sticky silk hiss, isolated close game effect.",
-      "durationSeconds": 0.58,
-      "modelId": "synth_v2",
-      "generationId": "KO8WEFwipXAqKAnXzyBR",
-      "nodeId": "VvYgyl3EFJlJiqrg1KBA",
-      "sessionId": "cPlyQcjOIdMS1tTUTIQj",
-      "take": 1,
-      "measuredRms": 0.1348,
-      "peak": 0.5341,
-      "onsetSeconds": 0,
-      "measuredDurationSeconds": 0.58,
-      "clippedPercent": 0.0,
-      "gain": 1.0,
-      "selectionReason": "User-approved 2026-11-29 (New v2 spider web-shot thwip with fluttering silk strand and sticky snare snap)",
-      "sourceFile": "output/audio/audio-studio-20261128/sfx-remastered/mp3/attack_web_spit.mp3",
-      "url": "attack_web_spit.mp3",
+      "sha256": "16b6e70e34196657ff07d8ae96e4f8e57e26a03e397a3eea78f8099604d980e1",
+      "bytes": 10124,
+      "durationSeconds": 0.4381041666666667,
+      "gain": 1,
       "approved": true,
-      "status": "approved"
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A giant spider ejecting a sticky web. A single wet pressurized spit and viscous thread ripping rapidly through air with a sibilant organic hiss. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "web_spit"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/web_spit.mp3",
+      "url": "foley_web_spit.mp3"
+    },
+    {
+      "id": "war_drum",
+      "sha256": "d543c89ad0a5f403eaf3342c7e6bbdb3d9246f79f90f518162b317f52b929237",
+      "bytes": 14444,
+      "durationSeconds": 0.6636458333333334,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. One forceful strike on a huge real stretched rawhide war drum with a felted mallet. Low rich woody booming resonance with skin rattle. A single drum stroke only. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "war_drum"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/war_drum.mp3",
+      "url": "foley_war_drum.mp3"
+    },
+    {
+      "id": "fire_breath",
+      "sha256": "1e7ea7d65091ab7bde1fb37d533efd04e017e93ad0c9a251d67d476ac24c96d0",
+      "bytes": 40844,
+      "durationSeconds": 1.9699583333333333,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Powerful dragon breathing a sustained torrent of flames from its throat. Close roaring rushing fire, deep animal throat rumble under very dense flame crackle, steady intense jet throughout. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "fire_breath",
+        "ignition",
+        "embers"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/fire_breath.mp3",
+      "url": "foley_fire_breath.mp3"
+    },
+    {
+      "id": "nozzle",
+      "sha256": "2cf0b1532dfec75b6334c055bd5c710cf6d37192622824bce5846ea49fcf09bf",
+      "bytes": 50924,
+      "durationSeconds": 2.476958333333333,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated naturalistic sound effect for a fantasy game, high clarity close perspective. A real burst of flame as a torch is suddenly lit from a fire. Instant WHOOOOSH, hot fuel ignites in a short lively rushing flare, then the unmistakeable crispy crackle and popping of real burning fire tapering away. No boom or impact. Start immediately. No background, music, synth tones or dialogue.",
+      "layers": [
+        "ignition",
+        "gas",
+        "flame_jet",
+        "embers"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/nozzle.mp3",
+      "url": "foley_nozzle.mp3"
+    },
+    {
+      "id": "fire",
+      "sha256": "29a22288537304cd2b988f73946383e56c88ca99c21df5f135c0c23ecdd42cce",
+      "bytes": 52844,
+      "durationSeconds": 2.581916666666667,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Close isolated real fire sound effect. A powerful sudden whoosh as a jet of fire ignites immediately, staying loud and rolling as a turbulent roaring blaze for two full seconds, whipping flames and scattered high sparks sizzling, then a soft crackling fade. Organic textured air and flame. Single sustained fiery attack. Dry recording, no explosions, music, background or speech.",
+      "layers": [
+        "flame_jet",
+        "ignition",
+        "embers"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/fire.mp3",
+      "url": "foley_fire.mp3"
+    },
+    {
+      "id": "electric_arc",
+      "sha256": "39e81499658e6df2b96b2624a83e18bc98526ef99a662827071f54b5d9dc8fb1",
+      "bytes": 15404,
+      "durationSeconds": 0.714875,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A single violent electrical discharge like a Tesla coil shooting a lightning bolt. Loud jagged ripping crack of real electricity, snapping and sizzling into a short static tail. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "electric_arc"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/electric_arc.mp3",
+      "url": "foley_electric_arc.mp3"
+    },
+    {
+      "id": "storm_spear",
+      "sha256": "307040144ae1ca58aa6da18efec99b481253501aaf1b759fcc3c7850866a5b73",
+      "bytes": 14924,
+      "durationSeconds": 0.69425,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Throwing a spear charged with lightning. A fast rushing spear whoosh with a simultaneous loud snapping crackle of arcing electricity and sizzling static tail. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "storm_spear",
+        "electric_arc"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/storm_spear.mp3",
+      "url": "foley_storm_spear.mp3"
+    },
+    {
+      "id": "nature",
+      "sha256": "f539153c8a8a638b3f882cef1d314e7751332533729da154d75004d6a8dafc76",
+      "bytes": 18284,
+      "durationSeconds": 0.8493333333333334,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Forest druid spell cast. Sharp gust of swirling dry leaves rushing by with twigs creaking and growing roots crackling, organic and airy. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "nature"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/nature.mp3",
+      "url": "foley_nature.mp3"
+    },
+    {
+      "id": "arcane",
+      "sha256": "e39f08abbc8b44615e203287e20984c5072da8eb63d5dd069988677a3b8d76ff",
+      "bytes": 14924,
+      "durationSeconds": 0.6837291666666667,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A sorcerer forcefully projecting a ball of magical energy. Sudden textured swirling suction released into a deep resonant airy whoosh with a glassy sparkling shimmer at the tail. Organic cinematic magic. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "arcane"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/arcane.mp3",
+      "url": "foley_arcane.mp3"
+    },
+    {
+      "id": "holy",
+      "sha256": "d96983f93d9eb06c179415555538e6223213f2907e98cff4af401a9e8bf05dad",
+      "bytes": 25004,
+      "durationSeconds": 1.1792916666666666,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. One burst of sacred radiant energy. A vibrant resonant airy rush spreading outwards with delicate sparkling bright bronze and glass overtones like sunlight, diffuse shimmering tail. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "holy",
+        "blade_ring"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/holy.mp3",
+      "url": "foley_holy.mp3"
+    },
+    {
+      "id": "runic_bolt",
+      "sha256": "054a09d81c6327b645d9496f24cc1a4f51dd6c602776d8887c34ab79f0a119b3",
+      "bytes": 18284,
+      "durationSeconds": 0.8418125,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. Dwarven rune energy released. A sharp metallic forge resonance erupts into a powerful gritty stone-grinding wind blast, short bright sparkling trail. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "runic_bolt",
+        "steel"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/runic_bolt.mp3",
+      "url": "foley_runic_bolt.mp3"
+    },
+    {
+      "id": "dagger",
+      "sha256": "8ae597c5a80de8b9d925377e9c14ec07e8746bd008dd67246915edf79a01e049",
+      "bytes": 7724,
+      "durationSeconds": 0.3313125,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A very quick close-up flick of a short steel knife, thin high pitched blade swish and small metallic finger guard tick, very nimble. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "dagger",
+        "steel"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/dagger.mp3",
+      "url": "foley_dagger.mp3"
+    },
+    {
+      "id": "fist",
+      "sha256": "328dfdae1210b76f4de76b0f0772f02cb08443ae6a2bc7b736b295852d3a28b8",
+      "bytes": 14924,
+      "durationSeconds": 0.6815,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A mechanical armored fist punching the air. Steel actuator slides forward fast, loud hydraulic compressed air puff with a heavy mechanical whir. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "fist",
+        "gas"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/fist.mp3",
+      "url": "foley_fist.mp3"
+    },
+    {
+      "id": "dual_blade",
+      "sha256": "ea415a926167a45a7b345cade434c906acdd7bceebad6826aa50b39a60f3c0ed",
+      "bytes": 19244,
+      "durationSeconds": 0.8880833333333333,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A vivid very metallic SHHHHING of a real sharpened knight's sword being whipped free from a tight steel scabbard. Gritty blade scraping steel followed by the singing bright metallic ring of the steel sword blade sustaining for half a second. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "steel",
+        "sword",
+        "blade_ring"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/dual_blade.mp3",
+      "url": "foley_dual_blade.mp3"
+    },
+    {
+      "id": "ice_spear",
+      "sha256": "d9969390419e1bea10f9c6c487f86621924cd9c6f8b675a4d5a42faf3597227f",
+      "bytes": 16364,
+      "durationSeconds": 0.7479583333333333,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated AAA fantasy game sound effect, dry close-miked physical Foley. A wooden spear thrust forward in one sharp jab, leather hand sliding along ash shaft, slim metal point hissing sharply through air, taut shaft vibrating. One attack only, right at the start then short natural decay to silence. No hit or target contact. No music, MIDI, UI beeps, voices, footsteps or ambience.",
+      "layers": [
+        "spear",
+        "frost",
+        "flight"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/ice_spear.mp3",
+      "url": "foley_ice_spear.mp3"
+    },
+    {
+      "id": "magic_arrow",
+      "sha256": "3d21bd6cef2bae1505d33679ac7621ad9656740ff905c7ea4dcae71527d7baef",
+      "bytes": 31724,
+      "durationSeconds": 1.5244166666666668,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "A single traditional archery shot recorded beside a full size wooden hunting bow. A taut bowstring releasing an arrow, sudden crisp strong THWANG with a short, clearly resonating flexing wooden limb and a tight natural string buzz dying out within a third of a second. Close perspective, real outdoor archery range sound, isolated. Only one shot, no impact, no target noise, no music or background.",
+      "layers": [
+        "limb_snap",
+        "yew",
+        "fletching",
+        "arrow_whistle",
+        "spell_arrow"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/magic_arrow.mp3",
+      "url": "foley_magic_arrow.mp3"
+    },
+    {
+      "id": "anvil",
+      "sha256": "2b8d335e0d3cf09512d4d8b4af2cc01907a5aca46fdca61dcf42d6ef1d4af2cc",
+      "bytes": 9164,
+      "durationSeconds": 0.396875,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated naturalistic sound effect for a fantasy game, high clarity close perspective. A blacksmith strikes the flat face of a massive steel anvil ONCE with a forging hammer. Loud sharp metallic CLANG followed by a very clear shimmering ringing iron sustain fading away. Pure single hammer strike in a quiet smithy. Start immediately. No background, music, synth tones or dialogue.",
+      "layers": [
+        "anvil"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/anvil.mp3",
+      "url": "foley_anvil.mp3"
+    },
+    {
+      "id": "banshee",
+      "sha256": "ca0e71b914732665682e048f702a1e4d33f71919e66855ed953f81e695c4c436",
+      "bytes": 61004,
+      "durationSeconds": 3,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Fantasy horror creature sound effect. A single supernatural female banshee screams, an ethereal piercing ghostly keening wail with a chilling doubled lower spectral voice beneath, rising rapidly out of a breath then bending down and dissolving into a long haunted cavernous whispering echo. Very distinct uncanny shriek close at first, otherworldly and mystical, receding into silence. Wordless, no dialogue or singing, no music, no background sounds.",
+      "layers": [
+        "specter",
+        "specter",
+        "specter"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/banshee.mp3",
+      "url": "foley_banshee.mp3"
+    },
+    {
+      "id": "explosion",
+      "sha256": "c25bfb0d1913a93c4a0de4809c1247911dd1dbc4e4fe9df068af4b791a5d1a10",
+      "bytes": 21644,
+      "durationSeconds": 1.0209375,
+      "gain": 1,
+      "approved": true,
+      "status": "approved",
+      "prompt": "Isolated naturalistic sound effect for a fantasy game, high clarity close perspective. One powerful compact hand grenade detonation out in the open at medium distance. A sudden sharp tearing crack immediately expanding into a punchy bassy explosive boom, short gritty trail of scattering gravel and a quick outdoor decay to silence. No launch, no distant battle. Start immediately. No background, music, synth tones or dialogue.",
+      "layers": [
+        "blast"
+      ],
+      "sourceFile": "output/audio/attack-foley-current/explosion.mp3",
+      "url": "foley_explosion.mp3"
     }
   ],
   "defenders": [
@@ -567,7 +684,8 @@
         "crown"
       ],
       "effects": [
-        "spear"
+        "spear",
+        "sword"
       ],
       "cues": [
         {
@@ -584,50 +702,50 @@
           "ranks": [
             2
           ],
-          "shot": "spear",
-          "kind": "thrust",
-          "weapon": "spear",
-          "motion": "spear-thrust",
+          "shot": "sword",
+          "kind": "melee",
+          "weapon": "sword",
+          "motion": "sword-slash",
           "element": "physical"
         },
         {
           "ranks": [
             3
           ],
-          "shot": "spear",
-          "kind": "thrust",
-          "weapon": "spear",
-          "motion": "spear-thrust",
+          "shot": "sword",
+          "kind": "melee",
+          "weapon": "sword",
+          "motion": "sword-slash",
           "element": "physical"
         },
         {
           "ranks": [
             4
           ],
-          "shot": "spear",
-          "kind": "thrust",
-          "weapon": "spear",
-          "motion": "spear-thrust",
+          "shot": "sword",
+          "kind": "melee",
+          "weapon": "sword",
+          "motion": "sword-slash",
           "element": "physical"
         },
         {
           "ranks": [
             5
           ],
-          "shot": "spear",
-          "kind": "thrust",
-          "weapon": "spear",
-          "motion": "spear-thrust",
+          "shot": "sword",
+          "kind": "melee",
+          "weapon": "sword",
+          "motion": "sword-slash",
           "element": "physical"
         },
         {
           "ranks": [
             6
           ],
-          "shot": "spear",
-          "kind": "thrust",
-          "weapon": "spear",
-          "motion": "spear-thrust",
+          "shot": "sword",
+          "kind": "melee",
+          "weapon": "sword",
+          "motion": "sword-slash",
           "element": "physical"
         }
       ]
@@ -993,67 +1111,67 @@
         "crown"
       ],
       "effects": [
-        "frost"
+        "ice_spear"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "frost",
-          "kind": "frost",
-          "weapon": "staff",
-          "motion": "staff-cast",
+          "shot": "ice_spear",
+          "kind": "thrust",
+          "weapon": "ice-spear",
+          "motion": "spear-thrust",
           "element": "frost"
         },
         {
           "ranks": [
             2
           ],
-          "shot": "frost",
-          "kind": "frost",
-          "weapon": "staff",
-          "motion": "staff-cast",
+          "shot": "ice_spear",
+          "kind": "thrust",
+          "weapon": "ice-spear",
+          "motion": "spear-thrust",
           "element": "frost"
         },
         {
           "ranks": [
             3
           ],
-          "shot": "frost",
-          "kind": "frost",
-          "weapon": "staff",
-          "motion": "staff-cast",
+          "shot": "ice_spear",
+          "kind": "thrust",
+          "weapon": "ice-spear",
+          "motion": "spear-thrust",
           "element": "frost"
         },
         {
           "ranks": [
             4
           ],
-          "shot": "frost",
-          "kind": "frost",
-          "weapon": "staff",
-          "motion": "staff-cast",
+          "shot": "ice_spear",
+          "kind": "thrust",
+          "weapon": "ice-spear",
+          "motion": "spear-thrust",
           "element": "frost"
         },
         {
           "ranks": [
             5
           ],
-          "shot": "frost",
-          "kind": "frost",
-          "weapon": "staff",
-          "motion": "staff-cast",
+          "shot": "ice_spear",
+          "kind": "thrust",
+          "weapon": "ice-spear",
+          "motion": "spear-thrust",
           "element": "frost"
         },
         {
           "ranks": [
             6
           ],
-          "shot": "frost",
-          "kind": "frost",
-          "weapon": "staff",
-          "motion": "staff-cast",
+          "shot": "ice_spear",
+          "kind": "thrust",
+          "weapon": "ice-spear",
+          "motion": "spear-thrust",
           "element": "frost"
         }
       ]
@@ -1075,10 +1193,7 @@
           "kind": "lightning",
           "weapon": "empty-hands",
           "motion": "hand-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -1088,10 +1203,7 @@
           "kind": "lightning",
           "weapon": "empty-hands",
           "motion": "hand-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -1101,10 +1213,7 @@
           "kind": "lightning",
           "weapon": "empty-hands",
           "motion": "hand-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -1114,10 +1223,7 @@
           "kind": "lightning",
           "weapon": "empty-hands",
           "motion": "hand-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -1127,10 +1233,7 @@
           "kind": "lightning",
           "weapon": "empty-hands",
           "motion": "hand-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -1140,10 +1243,7 @@
           "kind": "lightning",
           "weapon": "empty-hands",
           "motion": "hand-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -1311,10 +1411,7 @@
           "kind": "lightning",
           "weapon": "staff",
           "motion": "staff-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -1324,22 +1421,18 @@
         "crown"
       ],
       "effects": [
-        "arrow",
-        "electric_arc"
+        "magic_arrow"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "arrow",
+          "shot": "magic_arrow",
           "kind": "arrow",
           "weapon": "bow",
           "motion": "bow-shot",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -1349,7 +1442,8 @@
         "crown"
       ],
       "effects": [
-        "fire_breath"
+        "fire_breath",
+        "fire"
       ],
       "cues": [
         {
@@ -1361,13 +1455,7 @@
           "weapon": "held-brazier",
           "motion": "aura-channel",
           "element": "fire",
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 4.5,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": false
-          }
+          "auraAttack": "fire"
         }
       ]
     },
@@ -1377,7 +1465,8 @@
         "crown"
       ],
       "effects": [
-        "fire_breath"
+        "fire_breath",
+        "fire"
       ],
       "cues": [
         {
@@ -1389,13 +1478,7 @@
           "weapon": "staff-and-ground-braziers",
           "motion": "aura-channel",
           "element": "fire",
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 5.5,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": false
-          }
+          "auraAttack": "fire"
         }
       ]
     },
@@ -1416,10 +1499,7 @@
           "kind": "lightning",
           "weapon": "beak-and-wings",
           "motion": "beak-strike",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -1429,30 +1509,19 @@
         "crown"
       ],
       "effects": [
-        "arcane",
-        "fire_breath",
-        "electric_arc"
+        "fire"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
           "weapon": "staff",
           "motion": "staff-cast",
           "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          },
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 5.5,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": false
-          }
+          "auraAttack": "fire"
         }
       ]
     },
@@ -1462,30 +1531,19 @@
         "crown"
       ],
       "effects": [
-        "arcane",
-        "fire_breath",
-        "electric_arc"
+        "fire"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
           "weapon": "staff",
           "motion": "staff-cast",
           "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          },
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 6.5,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": false
-          }
+          "auraAttack": "fire"
         }
       ]
     },
@@ -1622,7 +1680,7 @@
       ],
       "effects": [
         "grenade_throw",
-        "explosive_impact"
+        "explosion"
       ],
       "cues": [
         {
@@ -1634,7 +1692,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         }
       ]
     },
@@ -1686,22 +1744,18 @@
         "crown"
       ],
       "effects": [
-        "arrow",
-        "electric_arc"
+        "magic_arrow"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "arrow",
+          "shot": "magic_arrow",
           "kind": "arrow",
           "weapon": "bow",
           "motion": "bow-shot",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -1816,8 +1870,7 @@
         "crown"
       ],
       "effects": [
-        "arrow",
-        "fire"
+        "arrow"
       ],
       "cues": [
         {
@@ -1828,8 +1881,7 @@
           "kind": "arrow",
           "weapon": "bow",
           "motion": "bow-shot",
-          "element": "physical",
-          "burnProc": "fire"
+          "element": "physical"
         }
       ]
     },
@@ -1881,8 +1933,7 @@
         "crown"
       ],
       "effects": [
-        "cannon",
-        "explosive_impact"
+        "cannon"
       ],
       "cues": [
         {
@@ -1893,8 +1944,7 @@
           "kind": "cannon",
           "weapon": "cannon",
           "motion": "cannon-shot",
-          "element": "physical",
-          "impact": "explosive_impact"
+          "element": "physical"
         }
       ]
     },
@@ -1904,8 +1954,7 @@
         "crown"
       ],
       "effects": [
-        "cannon",
-        "explosive_impact"
+        "cannon"
       ],
       "cues": [
         {
@@ -1916,8 +1965,7 @@
           "kind": "cannon",
           "weapon": "cannon",
           "motion": "cannon-shot",
-          "element": "physical",
-          "impact": "explosive_impact"
+          "element": "physical"
         }
       ]
     },
@@ -1969,8 +2017,7 @@
         "crown"
       ],
       "effects": [
-        "sword",
-        "frost"
+        "sword"
       ],
       "cues": [
         {
@@ -1981,10 +2028,7 @@
           "kind": "melee",
           "weapon": "sword",
           "motion": "sword-slash",
-          "element": "frost",
-          "chain": {
-            "frost": "frost"
-          }
+          "element": "frost"
         }
       ]
     },
@@ -1996,8 +2040,7 @@
         "grove"
       ],
       "effects": [
-        "holy",
-        "electric_arc"
+        "holy"
       ],
       "cues": [
         {
@@ -2008,10 +2051,7 @@
           "kind": "holy",
           "weapon": "crozier",
           "motion": "staff-cast",
-          "element": "holy",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "holy"
         }
       ]
     },
@@ -2306,7 +2346,7 @@
       ],
       "effects": [
         "grenade_throw",
-        "explosive_impact"
+        "explosion"
       ],
       "cues": [
         {
@@ -2318,7 +2358,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         },
         {
           "ranks": [
@@ -2329,7 +2369,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         },
         {
           "ranks": [
@@ -2340,7 +2380,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         },
         {
           "ranks": [
@@ -2351,7 +2391,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         },
         {
           "ranks": [
@@ -2362,7 +2402,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         },
         {
           "ranks": [
@@ -2373,7 +2413,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         }
       ]
     },
@@ -2525,14 +2565,14 @@
         "forge"
       ],
       "effects": [
-        "hammer"
+        "anvil"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "hammer",
+          "shot": "anvil",
           "kind": "hammer",
           "weapon": "smith-hammer",
           "motion": "hammer-slam",
@@ -2542,7 +2582,7 @@
           "ranks": [
             2
           ],
-          "shot": "hammer",
+          "shot": "anvil",
           "kind": "hammer",
           "weapon": "smith-hammer",
           "motion": "hammer-slam",
@@ -2552,7 +2592,7 @@
           "ranks": [
             3
           ],
-          "shot": "hammer",
+          "shot": "anvil",
           "kind": "hammer",
           "weapon": "smith-hammer",
           "motion": "hammer-slam",
@@ -2562,7 +2602,7 @@
           "ranks": [
             4
           ],
-          "shot": "hammer",
+          "shot": "anvil",
           "kind": "hammer",
           "weapon": "smith-hammer",
           "motion": "hammer-slam",
@@ -2572,7 +2612,7 @@
           "ranks": [
             5
           ],
-          "shot": "hammer",
+          "shot": "anvil",
           "kind": "hammer",
           "weapon": "smith-hammer",
           "motion": "hammer-slam",
@@ -2582,7 +2622,7 @@
           "ranks": [
             6
           ],
-          "shot": "hammer",
+          "shot": "anvil",
           "kind": "hammer",
           "weapon": "smith-hammer",
           "motion": "hammer-slam",
@@ -2743,8 +2783,7 @@
         "forge"
       ],
       "effects": [
-        "mortar",
-        "explosive_impact"
+        "mortar"
       ],
       "cues": [
         {
@@ -2755,8 +2794,7 @@
           "kind": "shell",
           "weapon": "hand-held-mortar",
           "motion": "mortar-shot",
-          "element": "physical",
-          "impact": "explosive_impact"
+          "element": "physical"
         }
       ]
     },
@@ -2893,7 +2931,7 @@
       ],
       "effects": [
         "grenade_throw",
-        "explosive_impact"
+        "explosion"
       ],
       "cues": [
         {
@@ -2905,7 +2943,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         }
       ]
     },
@@ -2916,7 +2954,7 @@
       ],
       "effects": [
         "grenade_throw",
-        "explosive_impact"
+        "explosion"
       ],
       "cues": [
         {
@@ -2928,7 +2966,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         }
       ]
     },
@@ -2939,7 +2977,7 @@
       ],
       "effects": [
         "grenade_throw",
-        "explosive_impact"
+        "explosion"
       ],
       "cues": [
         {
@@ -2951,7 +2989,7 @@
           "weapon": "bomb",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         }
       ]
     },
@@ -2962,8 +3000,7 @@
       ],
       "effects": [
         "cannon",
-        "explosive_impact",
-        "fire_breath"
+        "fire"
       ],
       "cues": [
         {
@@ -2975,14 +3012,7 @@
           "weapon": "wheeled-cannon",
           "motion": "cannon-shot",
           "element": "physical",
-          "impact": "explosive_impact",
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 2.5,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": true
-          }
+          "auraAttack": "fire"
         }
       ]
     },
@@ -2992,20 +3022,20 @@
         "forge"
       ],
       "effects": [
-        "grenade_throw",
-        "explosive_impact"
+        "cannon",
+        "explosion"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "grenade_throw",
+          "shot": "cannon",
           "kind": "grenade",
           "weapon": "bomb-and-airship",
           "motion": "grenade-throw",
           "element": "physical",
-          "impact": "explosive_impact"
+          "impact": "explosion"
         }
       ]
     },
@@ -3078,14 +3108,14 @@
         "forge"
       ],
       "effects": [
-        "hammer"
+        "fist"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "hammer",
+          "shot": "fist",
           "kind": "hammer",
           "weapon": "armored-fist",
           "motion": "mech-punch",
@@ -3288,14 +3318,14 @@
         "forge"
       ],
       "effects": [
-        "hammer"
+        "nozzle"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "hammer",
+          "shot": "nozzle",
           "kind": "forge",
           "weapon": "forge-tongs-and-hearth",
           "motion": "forge-channel",
@@ -3309,19 +3339,19 @@
         "forge"
       ],
       "effects": [
-        "fire_breath"
+        "nozzle"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "fire_breath",
+          "shot": "nozzle",
           "kind": "flame",
           "weapon": "flame-nozzle",
           "motion": "flamethrower-channel",
           "element": "fire",
-          "auraAttack": "fire_breath"
+          "auraAttack": "nozzle"
         }
       ]
     },
@@ -3331,19 +3361,19 @@
         "forge"
       ],
       "effects": [
-        "fire_breath"
+        "nozzle"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "fire_breath",
+          "shot": "nozzle",
           "kind": "flame",
           "weapon": "paired-flame-nozzles",
           "motion": "flamethrower-channel",
           "element": "fire",
-          "auraAttack": "fire_breath"
+          "auraAttack": "nozzle"
         }
       ]
     },
@@ -3353,19 +3383,19 @@
         "forge"
       ],
       "effects": [
-        "fire_breath"
+        "nozzle"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "fire_breath",
+          "shot": "nozzle",
           "kind": "flame",
           "weapon": "forge-tongs-and-hearth",
           "motion": "forge-channel",
           "element": "fire",
-          "auraAttack": "fire_breath"
+          "auraAttack": "nozzle"
         }
       ]
     },
@@ -3375,19 +3405,19 @@
         "forge"
       ],
       "effects": [
-        "fire_breath"
+        "nozzle"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "fire_breath",
+          "shot": "nozzle",
           "kind": "flame",
           "weapon": "furnace-and-ground-receivers",
           "motion": "forge-channel",
           "element": "fire",
-          "auraAttack": "fire_breath"
+          "auraAttack": "nozzle"
         }
       ]
     },
@@ -3539,8 +3569,7 @@
         "grove"
       ],
       "effects": [
-        "storm_spear",
-        "electric_arc"
+        "storm_spear"
       ],
       "cues": [
         {
@@ -3551,10 +3580,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -3564,10 +3590,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -3577,10 +3600,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -3590,10 +3610,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -3603,10 +3620,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         },
         {
           "ranks": [
@@ -3616,10 +3630,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -3771,6 +3782,7 @@
         "grove"
       ],
       "effects": [
+        "dagger",
         "sword"
       ],
       "cues": [
@@ -3778,9 +3790,9 @@
           "ranks": [
             1
           ],
-          "shot": "sword",
+          "shot": "dagger",
           "kind": "melee",
-          "weapon": "crescent-blade",
+          "weapon": "dagger",
           "motion": "sword-slash",
           "element": "lunar"
         },
@@ -3798,9 +3810,9 @@
           "ranks": [
             3
           ],
-          "shot": "sword",
+          "shot": "dagger",
           "kind": "melee",
-          "weapon": "crescent-blade",
+          "weapon": "dagger",
           "motion": "sword-slash",
           "element": "lunar"
         },
@@ -3830,7 +3842,7 @@
           ],
           "shot": "sword",
           "kind": "melee",
-          "weapon": "crescent-blade",
+          "weapon": "scythe",
           "motion": "sword-slash",
           "element": "lunar"
         }
@@ -3913,87 +3925,68 @@
         "grove"
       ],
       "effects": [
-        "arcane",
-        "electric_arc"
+        "fire"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
-          "weapon": "hooked-crook",
+          "weapon": "dragon-egg",
           "motion": "staff-cast",
-          "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "fire"
         },
         {
           "ranks": [
             2
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
-          "weapon": "hooked-crook",
+          "weapon": "dragon-egg",
           "motion": "staff-cast",
-          "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "fire"
         },
         {
           "ranks": [
             3
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
-          "weapon": "hooked-crook",
+          "weapon": "dragon-egg",
           "motion": "staff-cast",
-          "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "fire"
         },
         {
           "ranks": [
             4
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
-          "weapon": "hooked-crook",
+          "weapon": "dragon-egg",
           "motion": "staff-cast",
-          "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "fire"
         },
         {
           "ranks": [
             5
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
-          "weapon": "hooked-crook",
+          "weapon": "dragon-egg",
           "motion": "staff-cast",
-          "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "fire"
         },
         {
           "ranks": [
             6
           ],
-          "shot": "arcane",
+          "shot": "fire",
           "kind": "arcane",
-          "weapon": "hooked-crook",
+          "weapon": "dragon-egg",
           "motion": "staff-cast",
-          "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "fire"
         }
       ]
     },
@@ -4213,8 +4206,7 @@
         "grove"
       ],
       "effects": [
-        "storm_spear",
-        "electric_arc"
+        "storm_spear"
       ],
       "cues": [
         {
@@ -4225,10 +4217,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -4238,8 +4227,7 @@
         "grove"
       ],
       "effects": [
-        "storm_spear",
-        "electric_arc"
+        "storm_spear"
       ],
       "cues": [
         {
@@ -4250,10 +4238,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -4274,10 +4259,7 @@
           "kind": "lightning",
           "weapon": "beak-and-wings",
           "motion": "beak-strike",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -4298,10 +4280,7 @@
           "kind": "lightning",
           "weapon": "beak-and-wings",
           "motion": "beak-strike",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -4322,10 +4301,7 @@
           "kind": "lightning",
           "weapon": "storm-staff",
           "motion": "staff-cast",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -4377,14 +4353,14 @@
         "grove"
       ],
       "effects": [
-        "arcane"
+        "banshee"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "arcane",
+          "shot": "banshee",
           "kind": "moon",
           "weapon": "empty-hands",
           "motion": "hand-cast",
@@ -4608,14 +4584,14 @@
         "grove"
       ],
       "effects": [
-        "sword"
+        "dual_blade"
       ],
       "cues": [
         {
           "ranks": [
             1
           ],
-          "shot": "sword",
+          "shot": "dual_blade",
           "kind": "melee",
           "weapon": "paired-crescent-blades",
           "motion": "dual-blade",
@@ -4692,8 +4668,7 @@
         "grove"
       ],
       "effects": [
-        "storm_spear",
-        "electric_arc"
+        "storm_spear"
       ],
       "cues": [
         {
@@ -4704,10 +4679,7 @@
           "kind": "stormSpear",
           "weapon": "storm-spear",
           "motion": "spear-thrust",
-          "element": "lightning",
-          "chain": {
-            "lightning": "electric_arc"
-          }
+          "element": "lightning"
         }
       ]
     },
@@ -4751,13 +4723,7 @@
           "weapon": "mouth-and-lower-jaw",
           "motion": "dragon-breath",
           "element": "fire",
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 2,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": true
-          }
+          "auraAttack": "fire_breath"
         }
       ]
     },
@@ -4779,13 +4745,7 @@
           "weapon": "mouth-and-lower-jaw",
           "motion": "dragon-breath",
           "element": "fire",
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 2.5,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": true
-          }
+          "auraAttack": "fire_breath"
         }
       ]
     },
@@ -4795,8 +4755,7 @@
         "grove"
       ],
       "effects": [
-        "fire_breath",
-        "electric_arc"
+        "fire_breath"
       ],
       "cues": [
         {
@@ -4808,16 +4767,7 @@
           "weapon": "mouth-and-lower-jaw",
           "motion": "dragon-breath",
           "element": "fire",
-          "chain": {
-            "lightning": "electric_arc"
-          },
-          "auraAttack": "fire_breath",
-          "fireAura": {
-            "radius": 5.5,
-            "damageType": "magical",
-            "effect": "fire_breath",
-            "requiresAttackEnabled": true
-          }
+          "auraAttack": "fire_breath"
         }
       ]
     }

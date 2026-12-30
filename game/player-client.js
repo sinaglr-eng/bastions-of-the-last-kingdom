@@ -125,7 +125,7 @@ export class PlayerClient{
   }
   if(this.game){await this.save({forceCheckpoint:true});if(this.game.accountId){await this.flush();if(this.sync.sequence<this.sync.nextSequence)throw Error('Sync the current account run before replacing it.');}}
   if(this.user){
-   const {run,profile}=await this.request('/player/runs',{factionId,replace,...(this.checkpointProtocol?{checkpointProtocol:this.checkpointProtocol}:{}),...(pendingResults.length?{pendingResults}:{}),commanderRulesVersion:COMMANDER_RULES_VERSION,artifactVersion:4,endlessRulesVersion:3,elfAirTargeting:true});
+   const {run,profile}=await this.request('/player/runs',{factionId,replace,...(this.checkpointProtocol?{checkpointProtocol:this.checkpointProtocol}:{}),...(pendingResults.length?{pendingResults}:{}),commanderRulesVersion:COMMANDER_RULES_VERSION,artifactVersion:4,balanceVersion:2,endlessRulesVersion:3,elfAirTargeting:true});
    if(profile)this.applyProfile(profile);
    this.online=true;
    return {game:restoreRun(currentFactionData(factionId),run.snapshot),sequence:run.sequence,nextSequence:run.sequence};

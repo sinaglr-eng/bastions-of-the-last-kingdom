@@ -6,6 +6,7 @@ import {createSecretAnimation,releaseSecretAttack,updateSecretAnimation,resetSec
 import {geometricMetadata,beginGroundedDeath,animateGroundedDeath} from './geometric-motion.js';
 import {applyReconstructedAttack} from './reconstruction-adapter.js';
 import {createEnemyDeathMotion,resolveEnemyDeathId} from './model-death-motion.js';
+import {reviewedDeath} from './reviewed-enemy-motion.js';
 import {bindApprovedMotion,approvedMotionAnchor,releaseApprovedAttack,animateApprovedAttack,resetApprovedAttack,sampleApprovedAttack,disposeApprovedMotion,retireApprovedEnemyPose} from './approved-model-motion.js';
 
 const CLAN_AURAS=['#c85e43','#77bfd5','#93be69','#b287d3','#e2bb67'];
@@ -29,6 +30,12 @@ export function animateBossAura(root,time){
 // The same detailed figure falls, then rests on the terrain until the round ends.
 export function beginDeath(root,enemy){
   if(root.userData.death)return root;
+  const fall=reviewedDeath(root);
+  if(fall){
+    root.userData.modelDeath=fall;
+    root.userData.death={elapsed:0,duration:fall.duration,settled:false,kind:'reviewed-enemy'};
+    return root;
+  }
   const assetId=resolveEnemyDeathId(enemy,root,{assetId:root.userData.assetKey});
   if(root.userData.body?.userData.approvedMotionTemplate&&assetId){
     retireApprovedEnemyPose(root.userData.body);

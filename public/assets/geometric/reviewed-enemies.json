@@ -1,0 +1,564 @@
+{
+  "revision": "approved-enemies-v7",
+  "entries": [
+    {
+      "id": "host_01",
+      "kind": "enemy",
+      "wave": 1,
+      "file": "approved-enemies-v7/host_01.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_01.glb.gz",
+      "sha256": "cb70469a3512ae0c300f9278e2c5c931112fa055095105415a15184187313e01",
+      "approvalSha256": "482f973bed9fe471d0bbe2040baad0ed4d111e0675026d71c8fd468d833e7584"
+    },
+    {
+      "id": "host_02",
+      "kind": "enemy",
+      "wave": 2,
+      "file": "approved-enemies-v7/host_02.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_02.glb.gz",
+      "sha256": "da8b146dd4812a15dfe7e8094edd9fd4814989dd76217b57d48330a03653f15a",
+      "approvalSha256": "e2c9e719d74fa84a6db38678ff06f0b8237b8615910d3f4065cf9942c4813285",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_03",
+      "kind": "enemy",
+      "wave": 3,
+      "file": "approved-enemies-v7/host_03.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_03.glb.gz",
+      "sha256": "14bf15e18ea8334319a3651230c4ec08812a23ec7245ad4f52576f701ef80788",
+      "approvalSha256": "ecd59e844944aa998b4dcb6b5bf42f1efb20d754446df6f2165de5f100796b15",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_04",
+      "kind": "enemy",
+      "wave": 4,
+      "file": "approved-enemies-v7/host_04.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_04.glb.gz",
+      "sha256": "d68149dd16c420e98248cc222bf96bc4a9e52737bad27b7240c4aacf560aab9e",
+      "approvalSha256": "39ea4ec62077ca5a5335ddd04c8494040e706e916dda48e845ad4bcbe1f2c4be",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_05",
+      "kind": "enemy",
+      "wave": 5,
+      "file": "approved-enemies-v7/host_05.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_05.glb.gz",
+      "sha256": "d9e1ef2c5e747683a3f053f8ac49db7c72158a63a884108ec77e58fb1639d441",
+      "approvalSha256": "14e762fd025e2e38a96ffb2c8c1b69f82b81ab40b7e156739f46b35a58fd382e",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_06",
+      "kind": "enemy",
+      "wave": 6,
+      "file": "approved-enemies-v7/host_06.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_06.glb.gz",
+      "sha256": "c01516a91b4231720e9963e8110430007b713d7a2db029a077a9149fc21b5f44",
+      "approvalSha256": "3b8784aac715b62f22bdc99e0f8b498d00d7e8de837409ea164b2d6b9151555f",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_07",
+      "kind": "enemy",
+      "wave": 7,
+      "file": "approved-enemies-v7/host_07.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_07.glb.gz",
+      "sha256": "66f8771fa394f2bbd1dec9142e38faa401d1928c1fd29ae372eaf03d28ededd9",
+      "approvalSha256": "bb739f8242aa768e31fe0d762b655984b2d1bb3e90b77efd0f7ba638fd1a2b0d",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_08",
+      "kind": "enemy",
+      "wave": 8,
+      "file": "approved-enemies-v7/host_08.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_08.glb.gz",
+      "sha256": "d018274d5fd3a5fb4f60ab7b0d1fc72dc2d324443334eb9109920fc0713a9efb",
+      "approvalSha256": "01740d58dfa4f15f053db3fae0eb6354feac0b559922ff852d3a9263a5cee891",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_09",
+      "kind": "enemy",
+      "wave": 9,
+      "file": "approved-enemies-v7/host_09.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_09.glb.gz",
+      "sha256": "2a392141b838e54082414cabee3531e66555ae95b681cbfe016df8886685f434",
+      "approvalSha256": "ffbd7649c858d81c29e37c7223e7e13b80ced690d526e16822d989f9a65cde36",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_10",
+      "kind": "enemy",
+      "wave": 10,
+      "file": "approved-enemies-v7/host_10.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_10.glb.gz",
+      "sha256": "a1ff206a71ba7fc6203f0188fc95210fd0d1e5f46fe6de33c8cddbfd98bbd139",
+      "approvalSha256": "d5f4fd0a36bd24589e5350a8e338ce03ef38b44bf6d816093d06e7a2c4f8568c",
+      "baseSpeed": 1.65
+    },
+    {
+      "id": "host_11",
+      "kind": "enemy",
+      "wave": 11,
+      "file": "approved-enemies-v7/host_11.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_11.glb.gz",
+      "sha256": "a4c43357254a8d8a342cae1897d42745e853bb387434d129062d47818de57bf5",
+      "approvalSha256": "9c9e69e98bf487302d9679d5322500e2c78d1296e4255fe98fc871e338aafa74",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_12",
+      "kind": "enemy",
+      "wave": 12,
+      "file": "approved-enemies-v7/host_12.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_12.glb.gz",
+      "sha256": "0461868e9efd8bbce0705ff058591e197416c3e961786ff46d84f9b4682adb31",
+      "approvalSha256": "93fab00700192298b6dbc7ce510e3f83740abe18eeab540fa9d919fc588ac9e5",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_13",
+      "kind": "enemy",
+      "wave": 13,
+      "file": "approved-enemies-v7/host_13.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_13.glb.gz",
+      "sha256": "2308520e0e5ad25e3b5d6424d658900d381b89eb7aff41a1b198d94b7ca22772",
+      "approvalSha256": "fc236b6a5db4c654347837c21fb5b63bb6ac90908efbab0068b4534e91bdb0bb",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_14",
+      "kind": "enemy",
+      "wave": 14,
+      "file": "approved-enemies-v7/host_14.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_14.glb.gz",
+      "sha256": "ec0a5756ef06570e7fca937e45602a687f89a758a6be22599974aee87a319c98",
+      "approvalSha256": "d88413e2d8fe505da023c6dba30b589f266280286b1a52c35d0284e7c8b3aec3",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_15",
+      "kind": "enemy",
+      "wave": 15,
+      "file": "approved-enemies-v7/host_15.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_15.glb.gz",
+      "sha256": "cfaa89777e2474b59030abd3e10c304ffd5718a0ceb63fe9fb838ff88ecb45a6",
+      "approvalSha256": "cb8e2d113f2c489b48512e4465bc43ad3d9d7dfc1e7944e3f5c75de8d40883c2",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_16",
+      "kind": "enemy",
+      "wave": 16,
+      "file": "approved-enemies-v7/host_16.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_16.glb.gz",
+      "sha256": "937ba5b353061c7b97f668c9c596e10ba1e5640f2ec64d4309f6a42d7b796973",
+      "approvalSha256": "f9a7c96d9d9bf1943b4c1d3d1eb6d5e068ee38c6823bde3e48c214a4d64144c3",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_17",
+      "kind": "enemy",
+      "wave": 17,
+      "file": "approved-enemies-v7/host_17.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_17.glb.gz",
+      "sha256": "917a750577e00d9e1a032ec7d51d40271706870fb6e234d5a4211bd2278ed1ab",
+      "approvalSha256": "8644b822078f4c71896619c88a871b81efae7edbcf8a14d410d5cd08b23af98f",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_18",
+      "kind": "enemy",
+      "wave": 18,
+      "file": "approved-enemies-v7/host_18.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_18.glb.gz",
+      "sha256": "b91eca8c22e74bfe76b40564210706154a63d35f4be21ba74bb5730f0590b7b6",
+      "approvalSha256": "99b2c9a5f833729b074a98340a1854cb968210910f005859fd2e0ecd5474c7b3",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_19",
+      "kind": "enemy",
+      "wave": 19,
+      "file": "approved-enemies-v7/host_19.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_19.glb.gz",
+      "sha256": "eea99e501fb4b996ef8c6c835129bffb234d43504a28fe33de35140a31095162",
+      "approvalSha256": "875f3037057c4c71bc80267b6b5d40bc6eef21746583d9e1becefe02a12d779f",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_20",
+      "kind": "enemy",
+      "wave": 20,
+      "file": "approved-enemies-v7/host_20.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_20.glb.gz",
+      "sha256": "48a0df6d9d7e5530ab3e918f7a5861517bc86518ffdc91697531a9ad345dc64c",
+      "approvalSha256": "3ad097cbcdd941b137631b83b1ecdd5444c32c09a6fe2029d91bed9c6c25264c",
+      "baseSpeed": 1.65
+    },
+    {
+      "id": "host_21",
+      "kind": "enemy",
+      "wave": 21,
+      "file": "approved-enemies-v7/host_21.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_21.glb.gz",
+      "sha256": "966de838cd95a72e124a721e2f52b94088e469e64f152f727831a934b77f0e88",
+      "approvalSha256": "0ef7046d164604d4e8ff081832d9fe7f6eb53c5227ad9c865e4426dd566fcdbf",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_22",
+      "kind": "enemy",
+      "wave": 22,
+      "file": "approved-enemies-v7/host_22.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_22.glb.gz",
+      "sha256": "cf5deeaa6cd7d4323aaba2166958f2bfc3d9aa739e317d7fd496aace5cbeac43",
+      "approvalSha256": "e692572daefbf8f6900df5d53173d5d2702a48f0411cdba7c77208852ba246e6",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_23",
+      "kind": "enemy",
+      "wave": 23,
+      "file": "approved-enemies-v7/host_23.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_23.glb.gz",
+      "sha256": "e2ec46c0ed3ac0d0df33be513c3fe88ec5454b817c3b72f0b2912cca2abcbc50",
+      "approvalSha256": "173d02839b6562db2d26de56f118807500d7158141c0162d6c9a65ecca49954f",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_24",
+      "kind": "enemy",
+      "wave": 24,
+      "file": "approved-enemies-v7/host_24.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_24.glb.gz",
+      "sha256": "76f18ab13eca92c8be3e3680a7b168e50909d5e24dbb3c52940a6273ca259650",
+      "approvalSha256": "9ddc5ed8e8fa2b0f1e918d7a2bd2c6f765366754d96a26cea3bee383dcd56412",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_25",
+      "kind": "enemy",
+      "wave": 25,
+      "file": "approved-enemies-v7/host_25.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_25.glb.gz",
+      "sha256": "53c37cab0e685e869f19d83282c2a5964adeb2bdba08d068220233775bec12d9",
+      "approvalSha256": "bddbc984aeb65cbb091174126fc2e5995371c89013da67b0abf82c21d5569387",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_26",
+      "kind": "enemy",
+      "wave": 26,
+      "file": "approved-enemies-v7/host_26.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_26.glb.gz",
+      "sha256": "3c9593d60d0fe2d09ceb50532883a27d8b82e962d217eae14c0008fda4bf250a",
+      "approvalSha256": "795aec74373961986b40997449d0bb9fbe7dde41a3e81b2492b37740e6b1bd70",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_27",
+      "kind": "enemy",
+      "wave": 27,
+      "file": "approved-enemies-v7/host_27.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_27.glb.gz",
+      "sha256": "de917e73967d1df748694cfeead1ef16bfe922a8207ef8e584a6433c900be163",
+      "approvalSha256": "a603a721502450b3a3b3f0ff0427958c6a2846b45e2c673badb3712c1e38a338",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_28",
+      "kind": "enemy",
+      "wave": 28,
+      "file": "approved-enemies-v7/host_28.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_28.glb.gz",
+      "sha256": "8c10f51ac106e87230fc7f68e67d8f82c3a98836f2c72c1ff163e2bfb070d6ad",
+      "approvalSha256": "36c7e7126fcf1daad2dff813e98c8403249e0492d266bbe1f635de607797ca3a",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_29",
+      "kind": "enemy",
+      "wave": 29,
+      "file": "approved-enemies-v7/host_29.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_29.glb.gz",
+      "sha256": "122b6761d27b10d8779bc419464df1cabc2d3c712599aaa01190da92704f0aad",
+      "approvalSha256": "b70fa60f2cccc5b9e60d7434d8f5570fd0b0a4e7886a45567de41eb3cf7dbc40",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_30",
+      "kind": "enemy",
+      "wave": 30,
+      "file": "approved-enemies-v7/host_30.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_30.glb.gz",
+      "sha256": "0f458b6598741964f28aa29e30208a91e20a178e64f93e0a654d879518a6b947",
+      "approvalSha256": "4929db992f9f01a3d0012ca20d8c9ab2121e0ad4bb9316b0039cb720e432dda7",
+      "baseSpeed": 1.65
+    },
+    {
+      "id": "host_31-wraith",
+      "kind": "enemy",
+      "wave": 31,
+      "file": "approved-enemies-v7/host_31-wraith.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_31-wraith.glb.gz",
+      "sha256": "f533a2410ab9c396f03ee8378e0e20a789cb7ed60ea55461ef5ee711a72eb6ec",
+      "approvalSha256": "acbc3699c10972da0140e05ee89e7dfc589f4336307b492b424b802a88816cbf",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_31",
+      "kind": "enemy",
+      "wave": 31,
+      "file": "approved-enemies-v7/host_31.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_31.glb.gz",
+      "sha256": "0aafca361486f279227bf5a528b83ef01e2fa22866907f7eb0c7d29e50ddb032",
+      "approvalSha256": "acbc3699c10972da0140e05ee89e7dfc589f4336307b492b424b802a88816cbf",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_32",
+      "kind": "enemy",
+      "wave": 32,
+      "file": "approved-enemies-v7/host_32.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_32.glb.gz",
+      "sha256": "1e48a475881347b9164c53c03279efcd3277a97efeb96f326fe6cba0d89983aa",
+      "approvalSha256": "5f5187315be27bad6bfebbccb9558981736cd776f2b53f5b849bd4b777b4f08c",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_33",
+      "kind": "enemy",
+      "wave": 33,
+      "file": "approved-enemies-v7/host_33.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_33.glb.gz",
+      "sha256": "f8e997d7546fce0ae8233193a5a733521416840d6bdd54fe57233d538dd37335",
+      "approvalSha256": "c755c12a000fc248958e8aee14c6a9ec9afc347e5b7585536d46347e6216ae48",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_34",
+      "kind": "enemy",
+      "wave": 34,
+      "file": "approved-enemies-v7/host_34.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_34.glb.gz",
+      "sha256": "fa49f9a970ef298e1a51c8a694fa030a357def9376bdac10454f4d761c4e13c1",
+      "approvalSha256": "e380cb80ba97b00a7817c367172b3963971af88778c4e62a3dcd57f5b1245d2f",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_35-wraith",
+      "kind": "enemy",
+      "wave": 35,
+      "file": "approved-enemies-v7/host_35-wraith.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_35-wraith.glb.gz",
+      "sha256": "4406e95f40b521ca6010b233ecfe55faed2492c96b5db019a17b0502da1bcb3a",
+      "approvalSha256": "62e3dac67ad403f912e2baafdbfc9a1957c52e57f9c5cc021a9255b5413864f1",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_35",
+      "kind": "enemy",
+      "wave": 35,
+      "file": "approved-enemies-v7/host_35.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_35.glb.gz",
+      "sha256": "2ea308491ec9a1c15cd5b9a01a99dbbaf43747f8beb5607582f080b2ec8f6bf3",
+      "approvalSha256": "62e3dac67ad403f912e2baafdbfc9a1957c52e57f9c5cc021a9255b5413864f1",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_36-wraith",
+      "kind": "enemy",
+      "wave": 36,
+      "file": "approved-enemies-v7/host_36-wraith.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_36-wraith.glb.gz",
+      "sha256": "869a17936063ba28e078807e2b2ce33b948ff895a53a89aa428f1f526cac6df4",
+      "approvalSha256": "fc174852dcf7c543079ac8d390a772b25a3b6c6e0b0d1567a205c7846fc30826",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_36",
+      "kind": "enemy",
+      "wave": 36,
+      "file": "approved-enemies-v7/host_36.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_36.glb.gz",
+      "sha256": "f78f2fa6d34edc003a6e364c1c11152e2b1fbc2576cb09b3d456f6e74b80c786",
+      "approvalSha256": "fc174852dcf7c543079ac8d390a772b25a3b6c6e0b0d1567a205c7846fc30826",
+      "baseSpeed": 2.37
+    },
+    {
+      "id": "host_37",
+      "kind": "enemy",
+      "wave": 37,
+      "file": "approved-enemies-v7/host_37.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_37.glb.gz",
+      "sha256": "c8f80ffbbc018ef11fc6ec936a967d3a94ea55323cc9b842fdf41e6c27ed4ff8",
+      "approvalSha256": "412ade40ac1c53dfb9de98db162e5805738935d0f93c18426e4f02786460cfbe",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_38-wraith",
+      "kind": "enemy",
+      "wave": 38,
+      "file": "approved-enemies-v7/host_38-wraith.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_38-wraith.glb.gz",
+      "sha256": "c1905ff8729b25865c54b406499f4ed4ebdd6773920e70ac3cc61ba667dd8000",
+      "approvalSha256": "1b7c84ff17143e68194544e550925d8ea139a99466fcef21722f9542428106ef",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_38",
+      "kind": "enemy",
+      "wave": 38,
+      "file": "approved-enemies-v7/host_38.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_38.glb.gz",
+      "sha256": "2b236e88dd81721911ab204db0bc697b3e89c27976328e54bb256a4111b49ab5",
+      "approvalSha256": "1b7c84ff17143e68194544e550925d8ea139a99466fcef21722f9542428106ef",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_39",
+      "kind": "enemy",
+      "wave": 39,
+      "file": "approved-enemies-v7/host_39.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_39.glb.gz",
+      "sha256": "d356dd5b0423e60df522442d3ebe114d99118c4eb2a8450c0eb64a910fc40ae3",
+      "approvalSha256": "49f775b9657a54f3021900b3cb7e60af490a105123f672b4a808e93e67b887e2",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_40",
+      "kind": "enemy",
+      "wave": 40,
+      "file": "approved-enemies-v7/host_40.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_40.glb.gz",
+      "sha256": "28ab259642cef04dd4a6764d6cc9700977797f5be047b9742686eb8bc4db7c26",
+      "approvalSha256": "6180ce3e85fc29e4349eed4ea3790fbc34e6e43b458395a418e0273cf2e40eaf",
+      "baseSpeed": 1.65
+    },
+    {
+      "id": "host_41",
+      "kind": "enemy",
+      "wave": 41,
+      "file": "approved-enemies-v7/host_41.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_41.glb.gz",
+      "sha256": "698ebedf049d1aa898c829ba9d91650b036a7163f6c3fd15a1f30d4705993faf",
+      "approvalSha256": "0074a3a1ee319e119610d1cd06af066117bda268ef35c59a3ea7ca210eb23806",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_42",
+      "kind": "enemy",
+      "wave": 42,
+      "file": "approved-enemies-v7/host_42.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_42.glb.gz",
+      "sha256": "478adf354ba523af22a0aae18b5703940f786d8c427ebdf87843b5064a6daa40",
+      "approvalSha256": "98234013d6942229d988851eadfdb2ee458197f5bd55cb4f3a9a106013cda671",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_43",
+      "kind": "enemy",
+      "wave": 43,
+      "file": "approved-enemies-v7/host_43.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_43.glb.gz",
+      "sha256": "ce003230240c659357a9bb1d5a34957da77a59ec979f42030d7a852cedd9be0a",
+      "approvalSha256": "b4a0a8f71070127f3fce59baf5ef7677b88ec77642f06665f17847c6b95e7565",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_44",
+      "kind": "enemy",
+      "wave": 44,
+      "file": "approved-enemies-v7/host_44.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_44.glb.gz",
+      "sha256": "20a91d511e818bd540aab58a1726508fd38d13021347c4e22caa9bd6eaf26bf3",
+      "approvalSha256": "60b4c8a1499dbaa6c0252af838e37812e7fd3b5de66be8ef7a185af0e22cee78",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_45",
+      "kind": "enemy",
+      "wave": 45,
+      "file": "approved-enemies-v7/host_45.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_45.glb.gz",
+      "sha256": "edf587a3f2408cb5b5098adc380f2539e01ef51cbb02b87333ced9860091a4c3",
+      "approvalSha256": "3d423ca67c66d649b2b127de85f6ab06a028907b155afcd757ccf81ba6947b6e",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_46",
+      "kind": "enemy",
+      "wave": 46,
+      "file": "approved-enemies-v7/host_46.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_46.glb.gz",
+      "sha256": "d96a03aafcc6eb59d84c996064d563f09a93d7582f534c864614d42e893b2e6c",
+      "approvalSha256": "81cc7f8cd2bde71465274752ddfc7e3920dd1e4eacffe2268a22e033b4c6ad52",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_47",
+      "kind": "enemy",
+      "wave": 47,
+      "file": "approved-enemies-v7/host_47.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_47.glb.gz",
+      "sha256": "8ac683066a7f1261d5f2f4084ce4133752fd28b72e64e7a59d998a48ade3beaf",
+      "approvalSha256": "8daf93c926142433460fab2d1896b72aebf501b012d40d666ab2d9a28d4b986f",
+      "baseSpeed": 2.21
+    },
+    {
+      "id": "host_48",
+      "kind": "enemy",
+      "wave": 48,
+      "file": "approved-enemies-v7/host_48.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_48.glb.gz",
+      "sha256": "de48799e43f30bd4c8b72d1da3aa922f21b5f603b2de029d17b6d31532ff5181",
+      "approvalSha256": "df5536a083f18d3050e2d43c26520fd60ec274fe5206e7d2f5a500e28ee11246",
+      "baseSpeed": 2.5
+    },
+    {
+      "id": "host_49",
+      "kind": "enemy",
+      "wave": 49,
+      "file": "approved-enemies-v7/host_49.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_49.glb.gz",
+      "sha256": "b260db416d6d675685019e474df258bd1434406a12396f51bbce546e3eb34cf5",
+      "approvalSha256": "80b9bc343a7ab91a3f65e32263929f1327621a925bf090eadd8851110d1ed71f",
+      "baseSpeed": 2.05
+    },
+    {
+      "id": "host_50-devourer",
+      "kind": "enemy",
+      "wave": 50,
+      "file": "approved-enemies-v7/host_50-devourer.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_50-devourer.glb.gz",
+      "sha256": "0f2751211da2ae7baa25007df425b984cc4a0b4df65329d6e5d60d2606efb84c",
+      "approvalSha256": "89f8c1a1d66c2f49420c9103c8464c7de64b34433441859b1355205533f4149b",
+      "baseSpeed": 1.65
+    },
+    {
+      "id": "host_50-tyrant",
+      "kind": "enemy",
+      "wave": 50,
+      "file": "approved-enemies-v7/host_50-tyrant.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_50-tyrant.glb.gz",
+      "sha256": "295a82e034b11a97d2d47554fa8cd16802d8829f689d0244eb16e0482d2c57a7",
+      "approvalSha256": "89f8c1a1d66c2f49420c9103c8464c7de64b34433441859b1355205533f4149b",
+      "baseSpeed": 1.65
+    },
+    {
+      "id": "host_50",
+      "kind": "enemy",
+      "wave": 50,
+      "file": "approved-enemies-v7/host_50.glb.gz",
+      "packedFile": "assets/geometric/approved-enemies-v7/host_50.glb.gz",
+      "sha256": "9b823b542d0e19a3609fdc53ad22ce0d19b27d32581ad50b04b2df428c00c4c8",
+      "approvalSha256": "89f8c1a1d66c2f49420c9103c8464c7de64b34433441859b1355205533f4149b",
+      "baseSpeed": 1.65
+    }
+  ]
+}

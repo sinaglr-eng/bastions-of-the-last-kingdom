@@ -2,7 +2,23 @@
 
 See [current state](CURRENT_STATE.md) for the active Worker revision, verified release and source status.
 
-## Production 0.9.6.5 · Human Champions v7
+## Production 0.9.7 · FR-013 and 76 reviewed champions
+
+On December 30, 2026 at 10:56 UTC Cloudflare routed 100% of `forgedalliances.com` to `forged-alliances-production` revision `04b5d1c1-448d-4998-a543-0dbafd7ccf99`. The source fingerprint is `56fc0f88dcff71a511743ee2a8b525a1ba5db3f0e6ee8e991e16098f92fcae7c`. Locate the release commit with `git log -1 -S'56fc0f88dcff71a511743ee2a8b525a1ba5db3f0e6ee8e991e16098f92fcae7c' -- public/release.json` on the release branch. Staging remains on 0.9.6. The gallery stays local.
+
+- Use `node tools/import-reviewed-champions.mjs "<path to dwarf-champion-review>"` for the verified D01–D38 and E01–E38 sources. Keep the original reviews outside the production package.
+- New clients request `balanceVersion: 2` at run creation. Missing versions restore as 1. Keep both rule sets for pending journals and checkpoints. No D1 migrations or account data changes were needed.
+- Both builds and all 2,754 tests passed. Deployed with Wrangler 4.168.0, `wrangler.production.json` and `--keep-vars` after a dry run. The public release, runtime and offline manifests matched the build. Verified 76 compressed and decoded hashes, the current game bundle reference, health and guest session. The runtime manifest contains 2,371 files (738.1 MB).
+
+## Previous deployment 0.9.6.14 · Reviewed enemies and approved audio
+
+On December 27, 2026 at 08:42 UTC Cloudflare routed 100% of `forgedalliances.com` to `forged-alliances-production` revision `868f29c8-42b4-4a6a-94dc-4cdc10bc42a7`. Codex used Wrangler 4.168.0 with `--keep-vars` and the working tree above `b32199d5`. The new models and approved audio are uncommitted. Keep these changes together for the next build. No database or staging change.
+
+The game reads `public/assets/geometric/reviewed-enemies.json` and 56 packed GLBs under `approved-enemies-v7/`. Re-import only from the approved working copy with `node tools/import-reviewed-enemies.mjs "<path to enemy-wave-review>"`. The importer checks all 50 approvals and the original model and review hashes. A regular build only needs the packed files and manifest. The older V6 models remain local test inputs.
+
+All 2,742 tests passed. The build contained 2,371 runtime assets (839.6 MB). Public release, runtime and offline manifests matched the build. Verified 56 live GLBs after decompression, 34 attack effects and 272 lines against their hashes. Edge guest checks covered first placement and combat startup on waves 24, 35 and 50. Health and guest session endpoints responded successfully.
+
+## Previous deployment 0.9.6.5 · Human Champions v7
 
 Commit `aae90d1e` isolates the 38 Human Champions. Its successor `b77cdf35` on `main`, completes the production sources, including all 144 basic defenders and four-part release numbering. Use that successor as the baseline for 0.9.6.5. Run `pnpm release:check` before building. Recording the sources in Git did not redeploy the Worker.
 

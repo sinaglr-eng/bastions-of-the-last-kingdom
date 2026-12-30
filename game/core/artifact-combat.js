@@ -24,7 +24,7 @@ export function artifactDamageMultiplier(game,enemy){
 export function refreshArtifactTimedStatuses(c,enemy){
  if(!usesArtifactRulesV3(c.game)||!enemy.artifactTimedStatuses)return;
  for(const [key,rows]of Object.entries(enemy.artifactTimedStatuses)){
-  const allowed=statusEffectAllowed(enemy,key==='artifactShred'?'shred':key),active=allowed?rows.filter(row=>row.until>c.elapsed+eps):[];
+  const allowed=(c.game.data?.fr013?c.statusTransmission(enemy,key):statusEffectAllowed(enemy,key==='artifactShred'?'shred':key)),active=allowed?rows.filter(row=>row.until>c.elapsed+eps):[];
   if(!active.length){delete enemy.artifactTimedStatuses[key];delete enemy.statuses[key];continue;}
   enemy.artifactTimedStatuses[key]=active;
   const best=active.reduce((a,b)=>b.amount>a.amount||b.amount===a.amount&&b.until>a.until?b:a);
@@ -33,7 +33,7 @@ export function refreshArtifactTimedStatuses(c,enemy){
 }
 export function applyArtifactTimedStatus(c,enemy,key,{amount,time,source},origin='native'){
  if(!usesArtifactRulesV3(c.game))throw Error('Independent status timers require artifact rules v3.');
- if(!(amount>0)||!(time>0)||!statusEffectAllowed(enemy,key==='artifactShred'?'shred':key))return;
+ if(!(amount>0)||!(time>0)||!(c.game.data?.fr013?c.statusTransmission(enemy,key):statusEffectAllowed(enemy,key==='artifactShred'?'shred':key)))return;
  enemy.artifactTimedStatuses??={};let rows=enemy.artifactTimedStatuses[key];
  if(!rows){rows=enemy.artifactTimedStatuses[key]=[];const old=enemy.statuses[key];if(old?.time>0&&!old._artifactTimed)rows.push({amount:old.amount,until:c.elapsed+old.time,source:old.source,origin:'existing'});}
  const previous=rows.find(row=>row.origin===origin&&row.source===source&&row.amount===amount);

@@ -58,17 +58,15 @@ test('recorded attacks change live on the Sounds bus without affecting music, so
   }finally{h.audio.dispose();}
 });
 
-test('every fallback attack and impact mechanism and direct-hit effect is silent at Sounds zero, preserving relative envelopes',()=>{
-  const cases=[['druid','poison'],['worldfire','fire'],['stormcaller','arcane'],['soldier','physical'],['stonewarden','physical'],['cleric','holy'],['frostwarden','frost'],['mage','arcane'],['archer','physical']];
-  for(const [family,type]of cases){
-    const h=harness({recorded:false,categoryVolumes:{sounds:0}});try{
-      const payload={source:{family},stats:{type},visible:true};h.audio.play('shot',payload);h.advance(100);h.audio.play('impact',payload);h.advance(100);h.audio.play('hit',{directHit:true,damage:5,visible:true});
-      assert.ok(h.audio.voices.size>=4,`${family} creates its existing fallback mechanisms`);
-      for(const voice of h.audio.voices){assert.equal(voice.gain.connected,h.audio.soundsMaster);assert.ok(peak(voice)>0);assert.equal(peak(voice)*h.audio.soundsMaster.gain.value,0);}
-      const snapshots=[...h.audio.voices].map(voice=>[voice,[...voice.gain.gain.calls]]);h.audio.setCategoryVolume('sounds',60);
-      assert.equal(h.audio.soundsMaster.gain.value,.6);for(const [voice,calls]of snapshots)assert.deepEqual(voice.gain.gain.calls,calls);
-    }finally{h.audio.dispose();}
-  }
+test('missing recordings and direct hits stay silent even after raising Sounds',()=>{
+  const h=harness({recorded:false,categoryVolumes:{sounds:0}});
+  try{
+    for(const volume of [0,60,100]){
+      h.audio.setCategoryVolume('sounds',volume);
+      for(const event of ['shot','impact','hit'])h.audio.play(event,{source:{family:'soldier'},stats:{type:'physical'},visible:true,directHit:true,damage:5});
+      assert.equal(h.audio.voices.size,0);
+    }
+  }finally{h.audio.dispose();}
 });
 
 test('the Sounds slider leaves UI, crafting, death, leak and fallback victory cues at their prior gain paths',()=>{

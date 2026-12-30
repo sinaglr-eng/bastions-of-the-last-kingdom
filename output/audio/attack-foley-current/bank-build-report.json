@@ -1,0 +1,255 @@
+{
+  "status": "passed",
+  "revision": "attack-foley-6bfb05a213e7",
+  "effects": 34,
+  "newEffects": 34,
+  "preservedEffects": 0,
+  "music": 12,
+  "characterFamilies": 136,
+  "factionRankBindings": 258,
+  "uniqueRankBindings": 256,
+  "legacyCatalogueSha256": "17e851632fa643e8a6011d06b548eccdcf6e327da31d653f48e8b945a1704175",
+  "catalogueSha256": "de8e22dac2b4e9e75bbcccb3aa99b3dffa1d53d059acd572cdc98313eee71ad1",
+  "selected": [
+    {
+      "id": "sword",
+      "file": "public/assets/audio/combat-effects-current/foley_sword.mp3",
+      "sha256": "08a1b8f80d00c024a1d29f1b9e2294c69abfbc287f0f337bfbaca349bdabe0b0",
+      "bytes": 20204,
+      "durationSeconds": 0.9403333333333334
+    },
+    {
+      "id": "spear",
+      "file": "public/assets/audio/combat-effects-current/foley_spear.mp3",
+      "sha256": "2364b60ba17c2a3fc2bc26b213e38556d1bdbbff876f21cf73e09af6e54cb2e3",
+      "bytes": 9164,
+      "durationSeconds": 0.38635416666666667
+    },
+    {
+      "id": "axe",
+      "file": "public/assets/audio/combat-effects-current/foley_axe.mp3",
+      "sha256": "397e2d9e7e6b5db4284a2ad688d7b8d46a5b966149f1b9e8f58d3759f6ff7d65",
+      "bytes": 21644,
+      "durationSeconds": 1.0118541666666667
+    },
+    {
+      "id": "hammer",
+      "file": "public/assets/audio/combat-effects-current/foley_hammer.mp3",
+      "sha256": "a8e014bb4da16e600919b13b46c37649f39eec74ade5da00cca10ad7827f0ee5",
+      "bytes": 23084,
+      "durationSeconds": 1.0998333333333334
+    },
+    {
+      "id": "pickaxe",
+      "file": "public/assets/audio/combat-effects-current/foley_pickaxe.mp3",
+      "sha256": "f6a6cdc1839efb87415bc226a736f12d3691acbfbc859ab0251b76e5d1280211",
+      "bytes": 25964,
+      "durationSeconds": 1.2428541666666666
+    },
+    {
+      "id": "arrow",
+      "file": "public/assets/audio/combat-effects-current/foley_arrow.mp3",
+      "sha256": "8e5f1ff14067401b8ba8f28237f39f85d89edfa986b7f84c8b3d7c9074e4598e",
+      "bytes": 19244,
+      "durationSeconds": 0.909125
+    },
+    {
+      "id": "heavy_bolt",
+      "file": "public/assets/audio/combat-effects-current/foley_heavy_bolt.mp3",
+      "sha256": "a1edf10c3d00e380975449889cecccc01b6aee51035f53715fff7946f271fb91",
+      "bytes": 14444,
+      "durationSeconds": 0.6529375
+    },
+    {
+      "id": "stone",
+      "file": "public/assets/audio/combat-effects-current/foley_stone.mp3",
+      "sha256": "564503f195127563f4512d80e107ce4b5ed58c0de124ad76cf25677a7341b1a5",
+      "bytes": 28364,
+      "durationSeconds": 1.3551666666666666
+    },
+    {
+      "id": "grenade_throw",
+      "file": "public/assets/audio/combat-effects-current/foley_grenade_throw.mp3",
+      "sha256": "609588ad971edd58b5bbef85480851d5d1b4698a73208a5fd3aa74effed46e7b",
+      "bytes": 14924,
+      "durationSeconds": 0.6856666666666666
+    },
+    {
+      "id": "musket",
+      "file": "public/assets/audio/combat-effects-current/foley_musket.mp3",
+      "sha256": "346211bcd8ad4faacf23a5e9c2edc5cce905f3562254d496b1953bb2dc113a9f",
+      "bytes": 13964,
+      "durationSeconds": 0.6291666666666667
+    },
+    {
+      "id": "cannon",
+      "file": "public/assets/audio/combat-effects-current/foley_cannon.mp3",
+      "sha256": "721b548e1ae62db51d7127a72ea5c8fdffc9ceb1b596235d05e6a0968e44cea5",
+      "bytes": 22124,
+      "durationSeconds": 1.0520625
+    },
+    {
+      "id": "mortar",
+      "file": "public/assets/audio/combat-effects-current/foley_mortar.mp3",
+      "sha256": "02e548d3d54bc8cc43e9487091ee351db148850692a82a5c390ad895469cde95",
+      "bytes": 19244,
+      "durationSeconds": 0.8927083333333333
+    },
+    {
+      "id": "gatling",
+      "file": "public/assets/audio/combat-effects-current/foley_gatling.mp3",
+      "sha256": "6044e73ba11cfed7927a912d1aa747255e8bb6fee580f7b6c31ab1b4b300e70a",
+      "bytes": 29324,
+      "durationSeconds": 1.392375
+    },
+    {
+      "id": "claw",
+      "file": "public/assets/audio/combat-effects-current/foley_claw.mp3",
+      "sha256": "a2cb465f19ec1f839bdcdbf4be2f8f0eaef3ff5c2fa5bff3d6920c4ffb9f95b5",
+      "bytes": 14924,
+      "durationSeconds": 0.683
+    },
+    {
+      "id": "ent_slam",
+      "file": "public/assets/audio/combat-effects-current/foley_ent_slam.mp3",
+      "sha256": "1935b346d5c686056a2afdbc438ed711554032e71a5392306269e9ca31221887",
+      "bytes": 14924,
+      "durationSeconds": 0.6887083333333334
+    },
+    {
+      "id": "web_spit",
+      "file": "public/assets/audio/combat-effects-current/foley_web_spit.mp3",
+      "sha256": "16b6e70e34196657ff07d8ae96e4f8e57e26a03e397a3eea78f8099604d980e1",
+      "bytes": 10124,
+      "durationSeconds": 0.4381041666666667
+    },
+    {
+      "id": "war_drum",
+      "file": "public/assets/audio/combat-effects-current/foley_war_drum.mp3",
+      "sha256": "d543c89ad0a5f403eaf3342c7e6bbdb3d9246f79f90f518162b317f52b929237",
+      "bytes": 14444,
+      "durationSeconds": 0.6636458333333334
+    },
+    {
+      "id": "fire_breath",
+      "file": "public/assets/audio/combat-effects-current/foley_fire_breath.mp3",
+      "sha256": "1e7ea7d65091ab7bde1fb37d533efd04e017e93ad0c9a251d67d476ac24c96d0",
+      "bytes": 40844,
+      "durationSeconds": 1.9699583333333333
+    },
+    {
+      "id": "nozzle",
+      "file": "public/assets/audio/combat-effects-current/foley_nozzle.mp3",
+      "sha256": "2cf0b1532dfec75b6334c055bd5c710cf6d37192622824bce5846ea49fcf09bf",
+      "bytes": 50924,
+      "durationSeconds": 2.476958333333333
+    },
+    {
+      "id": "fire",
+      "file": "public/assets/audio/combat-effects-current/foley_fire.mp3",
+      "sha256": "29a22288537304cd2b988f73946383e56c88ca99c21df5f135c0c23ecdd42cce",
+      "bytes": 52844,
+      "durationSeconds": 2.581916666666667
+    },
+    {
+      "id": "electric_arc",
+      "file": "public/assets/audio/combat-effects-current/foley_electric_arc.mp3",
+      "sha256": "39e81499658e6df2b96b2624a83e18bc98526ef99a662827071f54b5d9dc8fb1",
+      "bytes": 15404,
+      "durationSeconds": 0.714875
+    },
+    {
+      "id": "storm_spear",
+      "file": "public/assets/audio/combat-effects-current/foley_storm_spear.mp3",
+      "sha256": "307040144ae1ca58aa6da18efec99b481253501aaf1b759fcc3c7850866a5b73",
+      "bytes": 14924,
+      "durationSeconds": 0.69425
+    },
+    {
+      "id": "nature",
+      "file": "public/assets/audio/combat-effects-current/foley_nature.mp3",
+      "sha256": "f539153c8a8a638b3f882cef1d314e7751332533729da154d75004d6a8dafc76",
+      "bytes": 18284,
+      "durationSeconds": 0.8493333333333334
+    },
+    {
+      "id": "arcane",
+      "file": "public/assets/audio/combat-effects-current/foley_arcane.mp3",
+      "sha256": "e39f08abbc8b44615e203287e20984c5072da8eb63d5dd069988677a3b8d76ff",
+      "bytes": 14924,
+      "durationSeconds": 0.6837291666666667
+    },
+    {
+      "id": "holy",
+      "file": "public/assets/audio/combat-effects-current/foley_holy.mp3",
+      "sha256": "d96983f93d9eb06c179415555538e6223213f2907e98cff4af401a9e8bf05dad",
+      "bytes": 25004,
+      "durationSeconds": 1.1792916666666666
+    },
+    {
+      "id": "runic_bolt",
+      "file": "public/assets/audio/combat-effects-current/foley_runic_bolt.mp3",
+      "sha256": "054a09d81c6327b645d9496f24cc1a4f51dd6c602776d8887c34ab79f0a119b3",
+      "bytes": 18284,
+      "durationSeconds": 0.8418125
+    },
+    {
+      "id": "dagger",
+      "file": "public/assets/audio/combat-effects-current/foley_dagger.mp3",
+      "sha256": "8ae597c5a80de8b9d925377e9c14ec07e8746bd008dd67246915edf79a01e049",
+      "bytes": 7724,
+      "durationSeconds": 0.3313125
+    },
+    {
+      "id": "fist",
+      "file": "public/assets/audio/combat-effects-current/foley_fist.mp3",
+      "sha256": "328dfdae1210b76f4de76b0f0772f02cb08443ae6a2bc7b736b295852d3a28b8",
+      "bytes": 14924,
+      "durationSeconds": 0.6815
+    },
+    {
+      "id": "dual_blade",
+      "file": "public/assets/audio/combat-effects-current/foley_dual_blade.mp3",
+      "sha256": "ea415a926167a45a7b345cade434c906acdd7bceebad6826aa50b39a60f3c0ed",
+      "bytes": 19244,
+      "durationSeconds": 0.8880833333333333
+    },
+    {
+      "id": "ice_spear",
+      "file": "public/assets/audio/combat-effects-current/foley_ice_spear.mp3",
+      "sha256": "d9969390419e1bea10f9c6c487f86621924cd9c6f8b675a4d5a42faf3597227f",
+      "bytes": 16364,
+      "durationSeconds": 0.7479583333333333
+    },
+    {
+      "id": "magic_arrow",
+      "file": "public/assets/audio/combat-effects-current/foley_magic_arrow.mp3",
+      "sha256": "3d21bd6cef2bae1505d33679ac7621ad9656740ff905c7ea4dcae71527d7baef",
+      "bytes": 31724,
+      "durationSeconds": 1.5244166666666668
+    },
+    {
+      "id": "anvil",
+      "file": "public/assets/audio/combat-effects-current/foley_anvil.mp3",
+      "sha256": "2b8d335e0d3cf09512d4d8b4af2cc01907a5aca46fdca61dcf42d6ef1d4af2cc",
+      "bytes": 9164,
+      "durationSeconds": 0.396875
+    },
+    {
+      "id": "banshee",
+      "file": "public/assets/audio/combat-effects-current/foley_banshee.mp3",
+      "sha256": "ca0e71b914732665682e048f702a1e4d33f71919e66855ed953f81e695c4c436",
+      "bytes": 61004,
+      "durationSeconds": 3
+    },
+    {
+      "id": "explosion",
+      "file": "public/assets/audio/combat-effects-current/foley_explosion.mp3",
+      "sha256": "c25bfb0d1913a93c4a0de4809c1247911dd1dbc4e4fe9df068af4b791a5d1a10",
+      "bytes": 21644,
+      "durationSeconds": 1.0209375
+    }
+  ],
+  "originalRecordingsUnchanged": true,
+  "newRecordingsHumanApproved": true
+}

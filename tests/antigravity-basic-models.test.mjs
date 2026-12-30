@@ -10,7 +10,7 @@ for(const faction of ['crown','forge','grove'])test(faction+' loads every basic 
   const data=currentFactionData(faction),keys=new Set();
   for(const entry of data.defenderAssets){
     const active=currentDefenderModel(entry);
-    if(data.towers[entry.family].advanced){if(faction!=='crown')assert.equal(active,entry);continue;}
+    if(data.towers[entry.family].advanced){if(faction!=='crown')assert.match(active.packedFile,/reviewed-champions-v1/);continue;}
     assert.ok(active.modelScale>0&&active.modelScale<2);
     assert.ok(active.attack.releasePhase>0&&active.attack.releasePhase<1);
     const raw=gunzipSync(readFileSync(new URL('../public/'+active.packedFile,import.meta.url)));

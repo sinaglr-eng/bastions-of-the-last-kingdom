@@ -15,8 +15,14 @@ export function statusEffectAllowed(enemy,effect){
   if(['poison','burn','healBlock','regenReduction'].includes(effect))return !enemy.magicImmune||enemy.statuses?.breachMagic?.time>0;
   return true;
 }
+export function statusImmunityTransmission(enemy,effect,coverage,data){
+  if(statusEffectAllowed(enemy,effect))return 1;
+  if(!data?.fr013)return 0;
+  const type=['slow','freeze','stun','root','gazeSlow'].includes(effect)?'physical':'magical';
+  return coverage?.[type]?.multiplier||0;
+}
 export const attackTargetAllowed=(stats,enemy)=>!enemy.flying||!(stats.melee||stats.groundOnly);
-export const slowAuraApplies=(stats,enemy)=>!!stats.slowAura&&statusEffectAllowed(enemy,'slow')&&(!stats.slowAuraGroundOnly||!enemy.flying);
+export const slowAuraApplies=(stats,enemy,transmission=statusEffectAllowed(enemy,'slow'))=>!!stats.slowAura&&!!transmission&&(!stats.slowAuraGroundOnly||!enemy.flying);
 export const effectDamageType=(stats,effect)=>ignoresDamageImmunity(stats)?'holy':effect==='bleed'?'physical':'magical';
 export function canonicalCombatStats(stats){
   const result={...stats,type:damageType(stats.type),projectileEffect:stats.projectileEffect||stats.type};

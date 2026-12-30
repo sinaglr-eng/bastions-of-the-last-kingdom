@@ -8,7 +8,7 @@ import {immunityAuraCoverage} from './immunity-auras.js';
 import {distance,damageDefenseBreakdown,readTowerStats as towerStats,combatTowerStats,offensiveAuraRange} from './math.js';
 import {enemyRevealed} from './visibility.js';
 import {enemyRulesFor,enemyDisarmActive} from './enemy-rules.js';
-import {damageType,effectDamageType,statusEffectAllowed,attackTargetAllowed,slowAuraApplies} from './combat-rules.js';
+import {damageType,effectDamageType,statusEffectAllowed,statusImmunityTransmission,attackTargetAllowed,slowAuraApplies} from './combat-rules.js';
 
 const poisonStatus=applications=>{
   return {dps:applications.reduce((sum,application)=>sum+application.dps,0),time:Math.max(...applications.map(application=>application.time)),stacks:applications.length,applications};
@@ -64,16 +64,22 @@ export class CombatManager {
     const ordered=candidates.sort(sorters[priority]||sorters.first),effect=stats.spreadEffect;
     if(!effect)return ordered;
     // Pending projectiles reserve their effect so rapid or allied shots spread first.
-    const unmarked=ordered.filter(e=>!(e.statuses?.[effect]?.time>0)&&!(effect==='poison'&&!statusEffectAllowed(e,'poison')));
-    const untouched=unmarked.filter(e=>!this.projectiles.some(s=>s.progress<1&&s.target===e&&(effect==='poison'?(s.stats.poisonDps||s.stats.poison):s.stats.shred)));
+    const unmarked=ordered.filter(e=>!(e.statuses?.[effect]?.time>0)&&this.statusTransmission(e,effect)>0);
+    const untouched=unmarked.filter(e=>!this.projectiles.some(s=>s.progress<1&&s.target===e&&(effect==='poison'?(s.stats.poisonDps||s.stats.poison):effect==='regenReduction'?s.stats.abilities?.some(a=>a.familyId==='anti-regeneration'):s.stats.shred)));
     if(untouched.length)return [...untouched,...ordered.filter(e=>!untouched.includes(e))];
     // Wait for the last unmarked targets' shots to land before ordinary targeting.
     return unmarked.length?[]:ordered;
   }
+  statusTransmission(enemy,key){
+    if(statusEffectAllowed(enemy,key))return 1;
+    const {data,towers}=this.game;
+    return data.fr013?statusImmunityTransmission(enemy,key,immunityAuraCoverage(enemy,towers,data),data):0;
+  }
   effectiveSlow(enemy,{skyAuras=null}={}){
     refreshArtifactTimedStatuses(this,enemy);
+    const transmission=this.statusTransmission(enemy,'slow');
     let slow=Math.max(enemy.statuses.slow?.time>0?enemy.statuses.slow.amount:0,enemy.statuses.gazeSlow?.time>0?enemy.statuses.gazeSlow.amount:0);
-    for(const tower of this.game.towers)if(tower.state==='active'&&!tower.attackPaused){const stats=towerStats(tower,this.game.data);if(slowAuraApplies(stats,enemy)&&distance(tower,enemy)<=offensiveAuraRange(stats,'slow'))slow=Math.max(slow,stats.slowAura);}
+    for(const tower of this.game.towers)if(tower.state==='active'&&!tower.attackPaused){const stats=towerStats(tower,this.game.data);if(slowAuraApplies(stats,enemy,transmission)&&distance(tower,enemy)<=offensiveAuraRange(stats,'slow'))slow=Math.max(slow,stats.slowAura*transmission);}
     const coverage=this.game.data.fr008&&enemy.flying&&enemy.physicalImmune?immunityAuraCoverage(enemy,this.game.towers,this.game.data):null,context={data:this.game.data,towers:this.game.towers,immunityCoverage:coverage};
     const sky=skyAuras||(this.game.data.fr005?this.game.towers.filter(t=>t.state==='active').map(tower=>({tower,stats:towerStats(tower,this.game.data)})).filter(({stats})=>skyHuntAura(stats)):[]);
     for(const {tower,stats}of sky)slow=Math.max(slow,skyHuntSlow(stats,tower,enemy,context));
@@ -134,7 +140,7 @@ export class CombatManager {
     const petrified=enemy.statuses.petrify&&type==='physical'?1+(enemy.statuses.petrify.physicalBonus||0):1;
     const artifactDot=!!stats._artifactDot,ownedSource=source&&source.kind!=='commander'&&this.game.towers.includes(source);result.beforeDefense=amount*frozen*bonus*petrified*(artifactDot?1:source?this.game.general?.multiplier('blood-wrath')||1:1)*(ownedSource&&!artifactDot?artifactDamageMultiplier(this.game,enemy):1);
     this.prepareArmor(enemy);
-    Object.assign(result,damageDefenseBreakdown(result.beforeDefense,type,enemy,stats,this.game.data.balance,immunityAuraCoverage(enemy,this.game.towers,this.game.data),ownedSource?artifactEffects(this.game).immunityReduction||0:0));
+    Object.assign(result,damageDefenseBreakdown(result.beforeDefense,type,stats._transmittedDot&&enemy.magicImmune?{...enemy,magicImmune:false}:enemy,stats,this.game.data.balance,immunityAuraCoverage(enemy,this.game.towers,this.game.data),ownedSource?artifactEffects(this.game).immunityReduction||0:0));
     result.shellBlock=stats.directHit?Math.min(result.afterArmor,Math.max(0,enemy.krakenShell||0)):0;
     result.afterShell=Math.max(0,result.afterArmor-result.shellBlock);
     if(enemy.healthScaleLog&&!stats._artifactStoredHP){result.afterShell*=Math.exp(-enemy.healthScaleLog);if(stats._scaledExecution&&!result.blockReason)result.afterShell=Math.max(result.afterShell,enemy.hp);}
@@ -159,39 +165,48 @@ export class CombatManager {
   applyEffects(enemy,stats,source,{landedDamage=true}={}) {
     if(enemy.dead)return;
     if(enemy.flying)stats={...stats,shred:Math.max(stats.shred||0,stats.antiAirShred||0),slow:Math.max(stats.slow||0,stats.antiAirSlow||0)};
-    if(!statusEffectAllowed(enemy,'slow'))stats={...stats,slow:0,freeze:0};
-    if(!statusEffectAllowed(enemy,'poison'))stats={...stats,burn:0,burnDps:0,poison:0,poisonDps:0,healingBlockDuration:0};
+    const physical=this.statusTransmission(enemy,'slow'),magic=this.statusTransmission(enemy,'poison');
+    if(physical<1)stats={...stats,slow:(stats.slow||0)*physical,freeze:physical>=.65?stats.freeze:0};
+    if(magic<1&&stats.healingBlockDuration)stats={...stats,healingBlockDuration:stats.healingBlockDuration*magic};
+    if(!magic)stats={...stats,burn:0,burnDps:0,poison:0,poisonDps:0,healingBlockDuration:0};
     if(!landedDamage)stats={...stats,burn:0,burnDps:0,poison:0,poisonDps:0};
     if(stats.slow){if(usesArtifactRulesV3(this.game))applyArtifactTimedStatus(this,enemy,'slow',{amount:stats.slow,time:stats.slowDuration||2,source});else{const previous=enemy.statuses.slow;enemy.statuses.slow={amount:Math.max(stats.slow,previous?.amount||0),time:stats.slowDuration||2,source:stats.slow>=(previous?.amount||0)?source:previous.source};}}
     if(stats.fr005CanonicalControl)applyCanonicalControlContact(this,source,enemy,stats);
-    else if(stats.freeze&&this.elapsed>=(enemy.stunRecoveryUntil||0)&&this.game.rng()<stats.freeze){applyArtifactAwareNativeControl(this,enemy,'freeze',(stats.freezeDuration||.8)*(enemy.boss ? .5 : 1),source);enemy.stunRecoveryUntil=this.elapsed+(stats.stunRecovery||0);}
+    else if(stats.freeze&&this.elapsed>=(enemy.stunRecoveryUntil||0)&&this.game.rng()<stats.freeze){applyArtifactAwareNativeControl(this,enemy,'freeze',(stats.freezeDuration||.8)*physical*(enemy.boss ? .5 : 1),source);enemy.stunRecoveryUntil=this.elapsed+(stats.stunRecovery||0);}
     for(const key of ['burn','poison','bleed'])if(stats[key]||(key==='poison'&&stats.poisonDps)||(key==='burn'&&stats.burnDps)) {
       const previous=enemy.statuses[key];
       const dps=key==='poison'&&stats.poisonDps?stats.poisonDps:key==='burn'&&stats.burnDps?stats.burnDps:stats.damage*stats[key];
-      if(key==='poison'){
-        // Every successful hit is a separate five-second stack. It cannot
-        // refresh any previous hit, including hits from this same defender.
+      if(key==='poison'||(key==='burn'&&this.game.data.fr013)){
         const applications=(previous?.applications||(previous?.time>0?[previous]:[])).filter(application=>application.time>0);
-        const application={dps,time:5,source,damageType:effectDamageType(stats,key)};
-        enemy.statuses.poison=poisonStatus([...applications,application]);
+        const application={dps:dps*magic,time:key==='poison'?5:3,source,damageType:effectDamageType(stats,key)};
+        if(this.game.data.fr013){
+          if(stats.fr002Packet)application.fr002Packet=stats.fr002Packet;
+          const limit=key==='poison'?4:3;
+          if(applications.length>=limit){
+            const weakest=applications.reduce((a,b)=>a.dps*a.time<=b.dps*b.time?a:b);
+            if(application.dps*application.time<weakest.dps*weakest.time)continue;
+            applications.splice(applications.indexOf(weakest),1);
+          }
+        }
+        enemy.statuses[key]=poisonStatus([...applications,application]);
       }else enemy.statuses[key]={dps:Math.max(dps,previous?.dps||0),time:stats.dotDuration||3,source:dps>=(previous?.dps||0)?source:previous.source,damageType:effectDamageType(stats,key)};
     }
     if(stats.shred){if(usesArtifactRulesV3(this.game))applyArtifactTimedStatus(this,enemy,'shred',{amount:stats.shred,time:stats.shredDuration||4,source});else{const previous=enemy.statuses.shred;enemy.statuses.shred={amount:Math.max(stats.shred,previous?.amount||0),time:4,source:stats.shred>=(previous?.amount||0)?source:previous.source};}}
     this.prepareArmor(enemy);
     if(stats.healingBlockDuration)enemy.statuses.healBlock={time:stats.healingBlockDuration,source};
   }
-  updatePoison(enemy,status,dt){
+  updatePoison(enemy,status,dt,key='poison'){
     let applications=status.applications,remaining=dt;
     // Split at actual expiry boundaries, including when one coarse tick spans
     // the transition from a stronger poison to a still-active weaker source.
     while(remaining>0&&applications.length&&!enemy.dead){
       const slice=Math.min(remaining,...applications.map(application=>application.time));
-      for(const application of applications){if(enemy.dead)break;this.damage(enemy,application.dps*slice,application.damageType||'magical',{effect:'poison',...application.fr002Packet,...(application.fr002Packet?{_fr002Slice:{key:'dot:poison',dt:slice,endAt:this.elapsed-remaining+slice}}:{})},application.source);}
+      for(const application of applications){if(enemy.dead)break;this.damage(enemy,application.dps*slice,application.damageType||'magical',{effect:key==='burn'?'fire':'poison',_transmittedDot:this.game.data.fr013,...application.fr002Packet,...(application.fr002Packet?{_fr002Slice:{key:'dot:'+key,dt:slice,endAt:this.elapsed-remaining+slice}}:{})},application.source);}
       for(const application of applications)application.time-=slice;
       applications=applications.filter(application=>application.time>1e-9);remaining-=slice;
     }
-    if(applications.length&&!enemy.dead)enemy.statuses.poison=poisonStatus(applications);
-    else delete enemy.statuses.poison;
+    if(applications.length&&!enemy.dead)enemy.statuses[key]=poisonStatus(applications);
+    else delete enemy.statuses[key];
   }
   landedProcs(stats,source,{landedDamage=true}={}) {
     if(['won','lost'].includes(this.game.phase))return;
@@ -205,7 +220,7 @@ export class CombatManager {
       const slice=Math.min(dt,gaze.remaining),s=gaze.stats;
       for(const e of this.enemies){
         if(e.dead||(!s.petrifyIgnoresImmunity&&e.magicImmune)||!this.canSee(e,tower)||distance(tower,e)>(s.stoneGazeRange||10)){gaze.facing.delete(e.id);continue;}
-        if(statusEffectAllowed(e,'gazeSlow')){const row={amount:s.stoneGazeSlow||.8,time:slice+.05,source:tower};if(usesArtifactRulesV3(this.game))applyArtifactTimedStatus(this,e,'gazeSlow',row,'gaze');else e.statuses.gazeSlow=row;}
+        const m=this.statusTransmission(e,'gazeSlow');if(m){const row={amount:(s.stoneGazeSlow||.8)*m,time:slice+.05,source:tower};if(usesArtifactRulesV3(this.game))applyArtifactTimedStatus(this,e,'gazeSlow',row,'gaze');else e.statuses.gazeSlow=row;}
         if(gaze.petrified.has(e.id))continue;
         const next=e.route[e.pathIndex],dx=(next?.x??e.x)-e.x,dz=(next?.z??e.z)-e.z;
         const toward=dx*(tower.x-e.x)+dz*(tower.z-e.z)>0;
@@ -246,7 +261,7 @@ export class CombatManager {
     let primaryResult=null;
     const landed=[],contacted=[];
     for(const enemy of victims)if(this.canSee(enemy,source)){
-      const result=this.resolveDamage(enemy,hitDamage,stats.type,hitStats,source);
+      const result=this.resolveDamage(enemy,enemy!==target&&stats.splashFraction?hitDamage*stats.splashFraction:hitDamage,stats.type,hitStats,source);
       if(enemy===target)primaryResult=result;
       if(result.contact){contacted.push(enemy);this.applyEffects(enemy,stats,source,{landedDamage:result.appliedDamage>0});}
       if(enemy===target)artifactPrimaryContact(this,result,stats,source);
@@ -254,7 +269,7 @@ export class CombatManager {
     }
     for(const enemy of landed)this.nearbyMagicProcs(source,enemy,stats);
     if(landed.length||(contacted.length&&stats.petrifyIgnoresImmunity))this.landedProcs(stats,source,{landedDamage:landed.length>0});
-    if(stats.cleave&&victims.length)for(const e of this.enemies)if(e!==target&&!e.dead&&this.canSee(e,source)&&distance(e,target)<=stats.cleaveRadius)this.damage(e,hitDamage*stats.cleave,stats.cleaveType||stats.type,{...stats,critical},source);
+    if(stats.cleave&&victims.length)for(const e of this.enemies)if(e!==target&&!e.dead&&(!this.game.data.fr013||attackTargetAllowed(stats,e))&&this.canSee(e,source)&&distance(e,target)<=stats.cleaveRadius)this.damage(e,hitDamage*stats.cleave,stats.cleaveType||stats.type,{...stats,critical},source);
     if(landed.length&&stats.effectsRadius)for(const e of this.enemies)if(!e.dead&&this.canSee(e,source)&&distance(e,target)<=stats.effectsRadius)this.applyEffects(e,{type:stats.type,slow:stats.slow,slowDuration:stats.slowDuration,healingBlockDuration:stats.healingBlockDuration},source);
     if(stats.chain&&(!stats.chainSequential||landed.length)&&(!stats.chainChance||this.game.rng()<stats.chainChance)) {
       if(stats.chainSequential){
@@ -296,7 +311,7 @@ export class CombatManager {
       if(enemy.dead)continue;
       refreshArtifactTimedStatuses(this,enemy);
       updateArtifactDots(this,enemy);if(enemy.dead)continue;
-      for(const key of ['slow','freeze','stun','root','gazeSlow','poison','burn','healBlock','regenReduction'])if(!statusEffectAllowed(enemy,key))delete enemy.statuses[key];
+      for(const key of ['slow','freeze','stun','root','gazeSlow','poison','burn','healBlock','regenReduction'])if(enemy.statuses[key]&&!this.statusTransmission(enemy,key))delete enemy.statuses[key];
       enemy.hit=Math.max(0,enemy.hit-dt);
       enemy.cloaked=!!(enemy.stealth||(enemy.cloakDaggers&&this.elapsed%R.cloak.period<R.cloak.hiddenDuration));
       enemy.reactiveStacks=Math.max(0,enemy.reactiveStacks-dt*R.reactive.decayPerSecond);
@@ -315,13 +330,13 @@ export class CombatManager {
       this.prepareArmor(enemy);
       const healingBlockedFor=Math.max(0,enemy.statuses.healBlock?.time||0),regenReduction={...enemy.statuses.regenReduction};
       const artifactPoisonTime=enemy.statuses.artifactPoison?.time||0,poisonTime=usesArtifactRulesV3(this.game)?Math.max(artifactPoisonTime,enemy.statuses.poison?.time||0):artifactPoisonTime;
-      if(poisonTime>0&&statusEffectAllowed(enemy,'healBlock')){
+      if(poisonTime>0&&this.statusTransmission(enemy,'healBlock')){
         if(usesArtifactRulesV3(this.game))regenReduction.applications=[{amount:regenReduction.amount||0,time:regenReduction.time||0},{amount:artifactEffects(this.game).healingReduction||0,time:poisonTime}];
         else{regenReduction.amount=Math.max(regenReduction.amount||0,artifactEffects(this.game).healingReduction||0);regenReduction.time=Math.max(regenReduction.time||0,poisonTime);}
       }
       for(const [key,status] of Object.entries(enemy.statuses)) {
         if(status._artifactTimed)continue;
-        if(key==='poison'&&status.applications){this.updatePoison(enemy,status,dt);continue;}
+        if((key==='poison'||key==='burn')&&status.applications){this.updatePoison(enemy,status,dt,key);continue;}
         if(status.dps){const slice=Math.min(dt,status.time);this.damage(enemy,status.dps*slice,status.damageType||(key==='bleed'?'physical':'magical'),{effect:key==='burn'?'fire':key,...status.fr002Packet,...(status.fr002Packet?{_fr002Slice:{key:'dot:'+key,dt:slice,endAt:this.elapsed-dt+slice}}:{})},status.source);}
         status.time-=dt;if(status.time<=0)delete enemy.statuses[key];
       }
@@ -332,7 +347,7 @@ export class CombatManager {
       let slow=usesArtifactRulesV3(this.game)?this.effectiveSlow(enemy,{skyAuras}):Math.max(enemy.statuses.slow?.amount||0,enemy.statuses.gazeSlow?.amount||0);
       this.prepareArmor(enemy);
       if(!usesArtifactRulesV3(this.game)){
-        for(const t of this.game.towers)if(t.state==='active'&&!t.attackPaused){const s=towerStats(t,this.game.data);if(slowAuraApplies(s,enemy)&&distance(t,enemy)<=offensiveAuraRange(s,'slow'))slow=Math.max(slow,s.slowAura);}
+        for(const t of this.game.towers)if(t.state==='active'&&!t.attackPaused){const s=towerStats(t,this.game.data);if(s.slowAura&&slowAuraApplies(s,enemy,this.statusTransmission(enemy,'slow'))&&distance(t,enemy)<=offensiveAuraRange(s,'slow'))slow=Math.max(slow,s.slowAura*this.statusTransmission(enemy,'slow'));}
         const skyContext={data:this.game.data,towers:this.game.towers,immunityCoverage:this.game.data.fr008&&enemy.flying&&enemy.physicalImmune?immunityAuraCoverage(enemy,this.game.towers,this.game.data):null};
         for(const {tower,stats} of skyAuras)slow=Math.max(slow,skyHuntSlow(stats,tower,enemy,skyContext));
         if(enemy.boss)slow*=this.game.data.balance.bossSlowMultiplier??.5;

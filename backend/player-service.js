@@ -22,7 +22,7 @@ import {factionCollectionAchievements} from '../game/core/faction-achievements.j
 import {currentSeason,FIRST_SEASON,seasonWindow} from '../game/core/seasons.js';
 import {killMilestone} from '../game/core/kill-milestones.js';
 import {advanceAchievementSeason,seasonAlbumProgress,seasonalRunTracker,seasonalRunSummary} from './achievement-seasons.js';
-import {replaySlice} from './replay-work.js';
+import {replaySlice,sameBalanceVersion} from './replay-work.js';
 
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -202,6 +202,7 @@ async function verifyBatch(db,user,id,b,{checkpoint=false,offer=false}={}){
  }
  let slice;
  try{slice=incremental?replaySlice(b.commands,cursor,b.replayLimit):{slice:b.commands,done:true};}catch{fail('Invalid player command stream.');}
+ if(state&&!sameBalanceVersion(state.snapshot,JSON.parse(run.snapshot_json)))fail('Replay balance version mismatch.');
  game=restoreVerifiedRun(currentFactionData(run.faction_id),state?{...run,snapshot_json:state.snapshot}:run);
  seasonProgress=seasonalRunTracker(game,state?{...run,progress_json:JSON.stringify({seasonActivity:state.activity})}:run,verifiedSeason);
  artifactKills=state?.bossKills||[];
@@ -310,6 +311,7 @@ export async function handlePlayer(request,env){
  if(['/api/player/purchase','/api/player/reset','/api/player/equip'].includes(path))return json(await walletMutation(db,user.id,b,path.split('/').at(-1)));
  if(path==='/api/player/achievements/claim')return json(await claimAchievement(db,user.id,b));
  if(path==='/api/player/runs'){
+  if(b.balanceVersion!==undefined&&b.balanceVersion!==2)fail('Unsupported balance version.');
   if(b.endlessRulesVersion!==undefined&&![2,3].includes(b.endlessRulesVersion))fail('Unsupported Endless rules.');
   if(Object.hasOwn(b,'elfAirTargeting')&&b.elfAirTargeting!==true)fail('Unsupported Elf targeting capability.');
   if(Object.hasOwn(b,'artifactVersion')&&![1,2,3,4].includes(b.artifactVersion))fail('Unsupported artifact capability.');
@@ -325,7 +327,7 @@ export async function handlePlayer(request,env){
   if(b.artifactVersion===1&&Object.values(p.artifacts.equipment).some(id=>!Object.hasOwn(ARTIFACT_CATALOG.legacyEffects.itemModifiers,id)))fail('Reload the game to use your new Commander equipment.');
   if(b.artifactVersion===2&&Object.values(p.artifacts.equipment).some(id=>!Object.hasOwn(ARTIFACT_CATALOG.compatibilityEffects['fr011-v2'].itemModifiers,id)))fail('Reload the game to use your new Commander equipment.');
   if(b.artifactVersion===3&&Object.values(p.artifacts.equipment).some(id=>!Object.hasOwn(ARTIFACT_CATALOG.compatibilityEffects['fr011-v3'].itemModifiers,id)))fail('Reload the game to use your new Commander equipment.');
-  const id=crypto.randomUUID(),seed=crypto.getRandomValues(new Uint32Array(1))[0],loadout=generalLoadout(p.skills,p.equipped),discoveries=[...p.grants,...p.eligible].filter(g=>g.id.startsWith(`champion:${b.factionId}:`)).map(g=>g.id.split(':').at(-1)),game=new Game(currentFactionData(b.factionId,{elfAirTargeting:b.elfAirTargeting===true}),{seed,mode:'endless',endlessRulesVersion:b.endlessRulesVersion??1,loadout,artifactEquipment:b.artifactVersion?p.artifacts.equipment:{},artifactVersion:b.artifactVersion===4?ARTIFACT_VERSION:b.artifactVersion===3?'fr011-v3':b.artifactVersion===2?'fr011-v2':'fr011-v1',discoveries:[...new Set([...discoveries,...(p.discoveries?.[b.factionId]||[])])],runId:id,accountId:user.id}),now=Date.now();
+  const id=crypto.randomUUID(),seed=crypto.getRandomValues(new Uint32Array(1))[0],loadout=generalLoadout(p.skills,p.equipped),discoveries=[...p.grants,...p.eligible].filter(g=>g.id.startsWith(`champion:${b.factionId}:`)).map(g=>g.id.split(':').at(-1)),game=new Game(currentFactionData(b.factionId,{balanceVersion:b.balanceVersion??1,elfAirTargeting:b.elfAirTargeting===true}),{seed,mode:'endless',endlessRulesVersion:b.endlessRulesVersion??1,loadout,artifactEquipment:b.artifactVersion?p.artifacts.equipment:{},artifactVersion:b.artifactVersion===4?ARTIFACT_VERSION:b.artifactVersion===3?'fr011-v3':b.artifactVersion===2?'fr011-v2':'fr011-v1',discoveries:[...new Set([...discoveries,...(p.discoveries?.[b.factionId]||[])])],runId:id,accountId:user.id}),now=Date.now();
   for(const skill of p.equipped)if(!skillGate(skill,p.skills[skill],p).allowed)fail('Your selected loadout requires a higher account level.');
   // A cached pre-cutover client does not send this capability. Freeze its
   // newly created run to legacy replay until the recorded adoption boundary.

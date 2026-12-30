@@ -28,8 +28,9 @@ function sourceDigest(scene){
   });return hash.digest('hex');
 }
 
-test('every real campaign and queued variant resolves to one of the 54 approved model identities without RNG',()=>{
-  const installed=new Map(entries.map(entry=>[entry.id,{}]));
+test('every real campaign and queued variant resolves to one of the 56 approved model identities without RNG',()=>{
+  const installed=new Map(readJSON(new URL('reviewed-enemies.json',assetRoot)).entries.map(entry=>[entry.id,{}]));
+  assert.equal(installed.size,56);
   for(let i=0;i<50;i++){
     const game={data:{enemies,waves},round:i+1,phase:'building',combat:{enemies:[],spawnQueue:[]}};
     const keys=neededEnemyModelKeys(game);assert.ok(keys.length>0);
@@ -43,7 +44,8 @@ test('every real campaign and queued variant resolves to one of the 54 approved 
       }
     }
   }
-  for(const [alias,source]of [['host_31-ember','host_31'],['host_35-ember','host_35'],['host_36-ember','host_36'],['host_50-tyrant','host_50'],['host_50-devourer','host_50']])assert.equal(enemyTemplateKey({type:source,visualAsset:alias}),source);
+  for(const source of ['host_31','host_35','host_36'])assert.equal(enemyTemplateKey({type:source,visualAsset:source+'-ember'}),source);
+  for(const visualAsset of ['host_50-tyrant','host_50-devourer'])assert.equal(enemyTemplateKey({type:'host_50',visualAsset}),visualAsset);
   assert.equal(enemyTemplateKey({type:'host_35',visualAsset:'host_35-wraith'}),'host_35-wraith','spectral geometry must remain distinct');
 });
 

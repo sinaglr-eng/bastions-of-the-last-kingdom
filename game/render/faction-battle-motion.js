@@ -15,8 +15,8 @@ const strokeSeconds={
 const aimPoint=new THREE.Vector3();
 function aim(rig,target){
   const player=rig.faction;
-  if(player.aimAt(aimPoint.set(target.x-18,0,target.z-18))&&rig.reverseFacing){
-    player.actor.rotateY(Math.PI);
+  if(player.aimAt(aimPoint.set(target.x-18,0,target.z-18))&&rig.facingOffset){
+    player.actor.rotateY(rig.facingOffset);
     player.actor.updateMatrixWorld(true);
   }
 }
@@ -41,7 +41,7 @@ export function factionBattleRig(actor,entry,stats){
   const weight=nativeAttack.weaponGroup==='lance'||nativeAttack.bodyType==='construct'?1.12:1;
   const naturalStroke=(strokeSeconds[nativeAttack.motionKind]??.8)*weight*(1+.025*(rank-1));
   return {faction:createFactionAttackPlayer(actor,{...entry,attack:runtimeAttack}),nativeAttack,runtimeAttack,
-    reverseFacing:entry.modelFacing==='-Z',materials:bindChampionMaterials(actor,entry),materialClock:0,
+    reverseFacing:entry.modelFacing==='-Z',facingOffset:entry.modelFacing==='+X'?-Math.PI/2:entry.modelFacing==='-Z'?Math.PI:0,materials:bindChampionMaterials(actor,entry),materialClock:0,
     strokeSeconds:naturalStroke,handIndex:0,lastMotionRelease:null,lastChannelStep:null,channelTarget:null,stage:'idle',active:false};
 }
 export function releaseFactionMotion(rig,payload){
